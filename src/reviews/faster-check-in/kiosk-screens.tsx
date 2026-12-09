@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 import type { Options as QRCodeStylingOptions } from "qr-code-styling";
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { KioskButton } from "@/components/kiosk/kiosk-button";
-import { FollowInstructionsScreen } from "@/components/kiosk/order/follow-instructions-screen";
 import { QRCode } from "@/components/shared-assets/qr-code";
 import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
@@ -279,39 +278,6 @@ const InfoRow = ({ icon: Icon, children }: { icon: typeof Clock; children: React
         {children}
     </li>
 );
-
-/**
- * Check-in takes payment (decided Dec 9). The kiosk hands off to the card terminal with the
- * order flow's own screen, so paying at check-in looks exactly like paying for food.
- */
-export const PayAtCheckInScreen = ({ booking }: { booking: TodayBooking }) => {
-    const amount = formatMoney(booking.due?.amount ?? 0);
-    return (
-        <div className="flex h-full w-full flex-col">
-            <FollowInstructionsScreen className="h-auto flex-1" heading={`Pay ${amount} on the terminal to finish checking in`} />
-            {/* Stands in for the order flow's totals rail: what's being paid, and a way out. */}
-            <div className="flex w-full flex-col gap-4 px-14 pb-14">
-                <div className="w-full rounded-3xl bg-secondary px-9 py-7 ring-1 ring-border-secondary ring-inset">
-                    <p className="flex items-center gap-2 text-[18px] font-semibold text-brand-secondary">
-                        <Flag01 className="size-5" aria-hidden="true" />
-                        {booking.time} · {booking.course}
-                    </p>
-                    <div className="mt-4 flex items-baseline justify-between text-[22px] text-secondary">
-                        <span>{booking.due?.label}</span>
-                        <span className="tabular-nums">{amount}</span>
-                    </div>
-                    <div className="mt-4 flex items-baseline justify-between border-t border-secondary pt-4">
-                        <span className="text-[24px] font-semibold text-primary">Total</span>
-                        <span className="text-[40px] font-bold text-primary tabular-nums">{amount}</span>
-                    </div>
-                </div>
-                <KioskButton tone="quiet" size="lg" isFullWidth>
-                    Cancel
-                </KioskButton>
-            </div>
-        </div>
-    );
-};
 
 /* ------------------------------------------------------------------ option A */
 

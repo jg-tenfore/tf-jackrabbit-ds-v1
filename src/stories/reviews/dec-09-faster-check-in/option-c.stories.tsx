@@ -7,7 +7,7 @@ import { REVIEW_MEMBER } from "@/reviews/faster-check-in/data";
 import { PhoneSignInScreen, WaitingApprovalScreen } from "@/reviews/faster-check-in/kiosk-screens";
 import { CraneApproveSheet } from "@/reviews/faster-check-in/ios-screens";
 import { RealDevice } from "@/reviews/faster-check-in/real-device";
-import { PayAtCheckIn, CheckedIn, Full, Phones, WelcomeBack } from "./shared";
+import { PayAtCheckIn, CheckedIn, ChooseHowToPay, Full, Phones, WelcomeBack } from "./shared";
 
 /**
  * **Option C — Approve on your phone.** The code runs the other way: the kiosk shows a QR and a
@@ -60,11 +60,18 @@ export const WelcomeBackStory: Story = {
     render: () => <WelcomeBack method="phone-approve" />,
 };
 
-/** Check-in takes what's due: the kiosk hands off to the card terminal, like any order. */
-export const PayStory: Story = { decorators: member, name: "4 · Pay on the terminal", render: () => <PayAtCheckIn /> };
+/** Check-in takes what's due through the kiosk's one checkout, the same modal every order and booking uses. */
+export const CheckoutStory: Story = {
+    decorators: member,
+    name: "4 · Where to pay",
+    render: () => <ChooseHowToPay method="phone-approve" />,
+};
+
+/** The kiosk's own terminal hand-off, as in every order flow: the totals rail stays put. */
+export const PayStory: Story = { decorators: member, name: "5 · Pay on the terminal", render: () => <PayAtCheckIn /> };
 
 export const CheckedInStory: Story = {
-    name: "5 · Checked in",
+    name: "6 · Checked in",
     decorators: member,
     render: () => <CheckedIn />,
 };

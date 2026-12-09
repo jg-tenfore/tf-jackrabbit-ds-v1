@@ -4,7 +4,7 @@ import { REVIEW_MEMBER } from "@/reviews/faster-check-in/data";
 import { NewCardScreen, ReadingScreen } from "@/reviews/faster-check-in/kiosk-screens";
 import { CraneProfileAddPass, LockScreenCheckedIn, LockScreenPassRaised } from "@/reviews/faster-check-in/ios-screens";
 import { RealDevice } from "@/reviews/faster-check-in/real-device";
-import { CheckedIn, Full, PayAtCheckIn, Phones, WelcomeWith } from "./shared";
+import { CheckedIn, ChooseHowToPay, Full, PayAtCheckIn, Phones, WelcomeWith } from "./shared";
 
 /**
  * **Option B — Tap your phone or member card.** The RFID idea from the Dec 8 call. A
@@ -47,11 +47,18 @@ export const Reading: Story = {
     ),
 };
 
-/** Check-in takes what's due: the kiosk hands off to the card terminal, like any order. */
-export const PayStory: Story = { decorators: member, name: "3 · Pay on the terminal", render: () => <PayAtCheckIn /> };
+/** Check-in takes what's due through the kiosk's one checkout, the same modal every order and booking uses. */
+export const CheckoutStory: Story = {
+    decorators: member,
+    name: "3 · Where to pay",
+    render: () => <ChooseHowToPay method="tap" />,
+};
+
+/** The kiosk's own terminal hand-off, as in every order flow: the totals rail stays put. */
+export const PayStory: Story = { decorators: member, name: "4 · Pay on the terminal", render: () => <PayAtCheckIn /> };
 
 /** One tee time today, so the tap checks in too. Nothing to press. */
-export const CheckedInStory: Story = { decorators: member, name: "4 · Checked in with a tap", render: () => <CheckedIn auto /> };
+export const CheckedInStory: Story = { decorators: member, name: "5 · Checked in with a tap", render: () => <CheckedIn auto /> };
 
 /** Decided Dec 9: with one tee time and nothing owed, the tap alone checks the golfer in. */
 export const NothingDue: Story = {

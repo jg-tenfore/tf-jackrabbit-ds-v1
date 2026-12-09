@@ -4,7 +4,7 @@ import { REVIEW_MEMBER } from "@/reviews/faster-check-in/data";
 import { CodeExpiredScreen } from "@/reviews/faster-check-in/kiosk-screens";
 import { CraneHomeTeeTimeToday, CraneKioskSignIn } from "@/reviews/faster-check-in/ios-screens";
 import { RealDevice } from "@/reviews/faster-check-in/real-device";
-import { CheckedIn, Full, PayAtCheckIn, Phones, WelcomeBack, WelcomeWith } from "./shared";
+import { CheckedIn, ChooseHowToPay, Full, PayAtCheckIn, Phones, WelcomeBack, WelcomeWith } from "./shared";
 
 /**
  * **Option A — Scan your Crane code, anytime.** No new hardware: the kiosk's scanner reads
@@ -39,11 +39,18 @@ export const WelcomeScreen: Story = {
 /** One scan: greeted by name, today's tee time, one button. */
 export const WelcomeBackStory: Story = { decorators: member, name: "2 · Welcome back", render: () => <WelcomeBack method="crane-code" /> };
 
-/** Check-in takes what's due: the kiosk hands off to the card terminal, like any order. */
-export const PayStory: Story = { decorators: member, name: "3 · Pay on the terminal", render: () => <PayAtCheckIn /> };
+/** Check-in takes what's due through the kiosk's one checkout, the same modal every order and booking uses. */
+export const CheckoutStory: Story = {
+    decorators: member,
+    name: "3 · Where to pay",
+    render: () => <ChooseHowToPay method="crane-code" />,
+};
+
+/** The kiosk's own terminal hand-off, as in every order flow: the totals rail stays put. */
+export const PayStory: Story = { decorators: member, name: "4 · Pay on the terminal", render: () => <PayAtCheckIn /> };
 
 /** The confirmation today's flow never shows. */
-export const CheckedInStory: Story = { decorators: member, name: "4 · Checked in", render: () => <CheckedIn /> };
+export const CheckedInStory: Story = { decorators: member, name: "5 · Checked in", render: () => <CheckedIn /> };
 
 /** Edge: the 30-second code rotated before it reached the scanner. The kiosk keeps scanning. */
 export const CodeExpired: Story = {
