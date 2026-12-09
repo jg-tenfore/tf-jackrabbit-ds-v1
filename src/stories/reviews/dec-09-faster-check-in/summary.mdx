@@ -1,0 +1,115 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Section } from "../../docs-kit/docs-kit";
+
+<Meta title="Reviews/Dec 9 – Faster check-in/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Review · Dec 9, 2026"
+    title="A faster check-in at the kiosk"
+    pills={<><Pill>JackRabbit kiosk · Crane iPhone app</Pill><Pill>Checked with the TF Crane session</Pill><Pill tone="mint">3 options to choose from</Pill></>}
+    actions={<><DocLink to="reviews-dec-9-faster-check-in-option-a-scan-your-crane-code--welcome-screen">Option A</DocLink><DocLink to="reviews-dec-9-faster-check-in-option-b-tap-phone-or-card--welcome-screen">Option B</DocLink><DocLink to="reviews-dec-9-faster-check-in-option-c-approve-on-your-phone--sign-in-with-phone">Option C</DocLink></>}
+>
+    On the Dec 8 call, Weston said self check-in is the JackRabbit focus for the year: it works, but it should be better, quicker and used more, and he wants usage data before big changes. Justin floated RFID. Here are three ways to sign in and check in faster, each using something from the Crane iPhone app: its QR code, a wallet pass tap, or approving on the phone.
+</Banner>
+
+<Section title="The case" intro="The same golfer in every option.">
+<DocTable
+    columns={["", "Detail"]}
+    widths={["24%", "76%"]}
+    rows={[
+        [<strong>The golfer</strong>, "Justin G., a Sagamore member with the Crane app, walking up to the pro shop kiosk."],
+        [<strong>The booking</strong>, "10:30 AM today on The Championship, 18 holes, 4 players, cart. $88.00 cart fee still due."],
+        [<strong>What he wants</strong>, "To be checked in for 10:30 with as little as possible between walking up and walking away."],
+    ]}
+/>
+</Section>
+
+<Section title="Today" intro="What the kiosk and Crane do now.">
+<DocTable
+    columns={["", "Today", "The friction"]}
+    widths={["18%", "44%", "38%"]}
+    rows={[
+        [<strong>At the kiosk</strong>, "Welcome screen → Check-in to course → “Do you want to log in?” → scan, or type a 6-digit code and an email → lands on the shop.", "Three or four steps before anything happens, and there's no “you're checked in” at the end. The tee time isn't on screen."],
+        [<strong>The words</strong>, "The green panel says “Log In · Tap your wallet below” over a QR scanner.", "“Tap” suggests a contactless reader the kiosk doesn't have."],
+        [<strong>On the phone</strong>, <>Crane › Profile › Sign in to Kiosk: a QR (<code>crane://kiosk-sign-in</code>) with a 16-character code, new every 30 seconds. A “Wallet Pass · Quick check-in at kiosk” card sits at the top of Profile, but its button only shows a message.</>, "The code is three taps deep and expires fast. There's no real wallet pass, and no NFC anywhere in Crane."],
+    ]}
+/>
+</Section>
+
+<Section title="Three options">
+<DocTable
+    columns={["Option", "How it works", "At the kiosk", "Good", "Watch out for"]}
+    widths={["15%", "33%", "14%", "19%", "19%"]}
+    rows={[
+        [<><strong>A. Scan your Crane code</strong><br /><DocLink to="reviews-dec-9-faster-check-in-option-a-scan-your-crane-code--welcome-screen">See it</DocLink></>, "The scanner listens on every screen, so there's no “Do you want to log in?” step. A scan says “Welcome back, Justin” with today's tee time and one Check in button. In Crane, the code moves to the top of Home on a course day and fills the Wallet Pass card.", "Scan, tap Check in & pay, choose Card or Mobile Pay, pay on the terminal", "No new hardware. Reads Crane's code exactly as it is today. Adds the missing “checked in” screen.", "The phone has to be out with Crane open. Codes expire after 30 seconds (the kiosk says so and keeps scanning)."],
+        [<><strong>B. Tap phone or card</strong><br /><DocLink to="reviews-dec-9-faster-check-in-option-b-tap-phone-or-card--welcome-screen">See it</DocLink></>, "A contactless reader in the kiosk: NFC for phones, RFID for member cards or bag tags. A tap signs in and, with one tee time today, goes straight to checkout for what's due, or checks in on its own when nothing is. A new card is linked once with a Crane code or email.", "Tap, choose Card or Mobile Pay, pay on the terminal (no presses when nothing is due)", "The fastest by far. Works with no phone at all (card or bag tag). The RFID idea from the call.", "A reader in every kiosk. Tappable wallet passes need approval from Apple. Cards get lost and need linking."],
+        [<><strong>C. Approve on your phone</strong><br /><DocLink to="reviews-dec-9-faster-check-in-option-c-approve-on-your-phone--sign-in-with-phone">See it</DocLink></>, "The kiosk shows a QR and a six-character code. The golfer scans it with the camera or Crane (or types it), then taps Approve with Face ID. “No app? Text me a code” covers guests.", "Scan with phone, Approve, tap Check in & pay, choose how, pay", "Nothing to find in the app first. Face ID makes it secure. Texting covers guests without Crane.", "Two devices in play, so it's slower than A when Crane is already open. Needs a small server handshake and a new Crane sheet."],
+    ]}
+/>
+
+<Callout title="Recommendation">
+    Start with <strong>A</strong>. It's software only, uses the scanner every kiosk already has, and reads Crane's code unchanged. It cuts check-in to a scan and one tap and finally shows “You're checked in”. Add <strong>C</strong> as the way in when the phone isn't ready: it replaces typing codes and emails, and texting covers guests. Then pilot <strong>B</strong> at one course once A gives us the usage data Weston asked for. That's the right time to decide whether readers and RFID cards are worth it.
+</Callout>
+</Section>
+
+<Section title="What Crane would need" intro="Checked with the TF Crane session (tf-crane-ds-v1). Nothing has changed in Crane yet.">
+<DocTable
+    columns={["", "Today in Crane", "What the options need"]}
+    widths={["20%", "40%", "40%"]}
+    rows={[
+        [<strong>Kiosk code</strong>, "Profile › Sign in to Kiosk: a 30-second rotating QR, also on Crane Web's My Account.", "A and B read it unchanged. A moves a shortcut to the top of Home on days you have a booking at that course."],
+        [<strong>Wallet pass</strong>, "A “Wallet Pass · Quick check-in at kiosk” card with an Add to Wallet button that does nothing yet.", "A: a real pass carrying the member's code. B: the same pass with NFC, which needs Apple's approval for tappable passes. B's phone screens follow Crane's iOS rules; the lock screen with a raised pass is a new pattern for Crane."],
+        [<strong>Approve sheet</strong>, "None.", "C: a sheet raised by scanning the kiosk's code: “Sign in to the Sagamore Spring kiosk?” with the course logo, Approve with Face ID, or Not me."],
+        [<strong>Short code</strong>, "Crane's 16-character code isn't meant to be typed.", "C adds a six-character code from the same alphabet (no I or O), shown as both the QR and the typed code. Each code is drawn from a cryptographic random source, like a one-time sign-in code, is new every 2 minutes, works at one kiosk and only once."],
+        [<strong>Code rules</strong>, "Dec 1: never a QR next to a barcode. Punch cards use a UPC-A barcode.", "All three keep to it: every code here is a lone QR. Check-in is per person, not per punch card."],
+    ]}
+/>
+</Section>
+
+<Section title="Measure it" intro="Weston wants usage data before bigger changes. Whichever option ships, log each check-in:">
+<DocTable
+    columns={["What to log", "Why"]}
+    widths={["40%", "60%"]}
+    rows={[
+        ["How they signed in: scan, tap, phone, typed code or email", "Shows which way in people actually use."],
+        ["Seconds from first touch to “checked in”", "The headline number. Today's flow sets the baseline."],
+        ["Expired codes, unknown cards and abandoned sessions", "Where it fails, and how often."],
+        ["Check-ins at the kiosk vs at the counter", "Whether faster means more used."],
+    ]}
+/>
+</Section>
+
+<Section title="Questions for Justin and Weston">
+<DocTable
+    columns={["Question", "Why it matters"]}
+    widths={["45%", "55%"]}
+    rows={[
+        [<><strong>Decided Dec 9:</strong> checking in marks the group arrived on the tee sheet <em>and</em> takes payment for anything still due.</>, "The Check in button says the amount (“Check in & pay $88.00”), payment goes through the kiosk's one checkout, the same as every order and booking (“Where would you like to check out?”, then the terminal screen with the totals rail), and the confirmation shows what was paid."],
+        [<><strong>Decided Dec 9:</strong> in B, with exactly one tee time today and nothing owed, the tap checks the golfer in on its own.</>, "Zero presses when nothing is due. When something is owed, the tap goes straight to the kiosk's checkout; there's no Check in button either way."],
+        [<><strong>Open:</strong> if the golfer picks “Or at the counter” at check-in, are they checked in?</>, "Recommended: mark the group arrived and leave the fee open for the counter, so the tee sheet is right either way. The kiosk session ends there, as it does for orders."],
+        ["Is there kiosk hardware for a B pilot, and do any courses already use RFID member cards or bag tags?", "Open, ask Weston and the courses (Dec 9). B needs a reader in the kiosk; existing cards would make linking easy. B stays a later pilot until we know."],
+        [<><strong>Decided Dec 9:</strong> yes. A guest who gets a code texted to the phone number on the booking can check in (and pay) for that tee time.</>, "Guests have no Crane account. With no booking under that number, text-a-code only starts an order, like today."],
+        [<><strong>Decided Dec 9:</strong> C keeps both the QR and the six-character code. They are the same code, random like a one-time sign-in code.</>, "Scan when the camera works, type it when it doesn't. A new code every 2 minutes, for one kiosk, used once."],
+        [<><strong>Decided Dec 9:</strong> Crane Home shows the kiosk-code card all day when the golfer has a tee time today.</>, "No location permission needed. Being at the course doesn't change it."],
+    ]}
+/>
+</Section>
+
+<Section title="References" intro="This review spans two design systems. The kiosk screens live here; Crane's copies of the iPhone screens live in Crane's own Storybook, built from Crane's components, so each side is reviewed where it ships. The Crane links work once its review is merged (locally: Crane Storybook on :6021).">
+<DocTable
+    columns={["What", "Where"]}
+    widths={["34%", "66%"]}
+    rows={[
+        ["JackRabbit kiosk (this Storybook)", <><DocLink href="https://jg-tenfore.github.io/tf-jackrabbit-ds-v1/?path=/docs/reviews-dec-9-faster-check-in-summary--docs">This summary</DocLink> · <DocLink href="https://github.com/jg-tenfore/tf-jackrabbit-ds-v1">GitHub repo</DocLink> · <DocLink href="https://github.com/jg-tenfore/tf-jackrabbit-ds-v1/tree/main/src/reviews/faster-check-in">Review source</DocLink></>],
+        ["Crane's side of this review", <><DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/docs/reviews-dec-9-faster-kiosk-check-in-summary--docs">Crane summary</DocLink> · <DocLink href="https://github.com/jg-tenfore/tf-crane-ds-v1">GitHub repo</DocLink> · <DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/docs/prototypes-iphone-app-screen-index--docs">iPhone App Screen Index</DocLink></>],
+        ["Option A in Crane", <><DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--a-home-tee-time-today">Home on a tee-time day</DocLink> · <DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--a-kiosk-sign-in">Kiosk Sign-In</DocLink></>],
+        ["Option B in Crane", <><DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--b-wallet-pass-on-profile">Wallet pass on Profile</DocLink> · <DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--b-lock-screen-pass-raised">Pass raised</DocLink> · <DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--b-lock-screen-checked-in">Checked in</DocLink></>],
+        ["Option C in Crane", <DocLink href="https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/reviews-dec-9-faster-kiosk-check-in-iphone-app--c-approve-sheet">Approve on your phone</DocLink>],
+        ["The iPhone screens here", "Each option's “On the phone” story shows them live in the ls.graphics iPhone 18 Pro, with a still image for sharing. Crane's copies sit on Crane's real Home (the tee sheet) and use Crane's sample date."],
+    ]}
+/>
+</Section>
+
+</DocPage>

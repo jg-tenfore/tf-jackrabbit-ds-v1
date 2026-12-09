@@ -1,0 +1,11 @@
+<svg viewBox="0 0 1024 1024" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <g id="phone">
+    <rect x="208" y="301" width="266" height="476" rx="58" />
+    <path d="M307 351H375" />
+  </g>
+  <g id="wireless-waves">
+    <path d="M555 441A132 132 0 0 1 555 639" />
+    <path d="M630 364A235 235 0 0 1 630 716" />
+    <path d="M700 280A347 347 0 0 1 700 800" />
+  </g>
+</svg>

@@ -47,6 +47,13 @@ const preview: Preview = {
                     // flows, because it is those flows under review again.
                     "Golf Courses",
                     ["Montgomery County Golf", "Memorial Park"],
+                    // Explorations for review, newest first: a dated folder per call, with a
+                    // Summary page and one folder per option. Not wired into the flows.
+                    "Reviews",
+                    [
+                        "Dec 9 – Faster check-in",
+                        ["Summary", "Option A – Scan your Crane code", "Option B – Tap phone or card", "Option C – Approve on your phone"],
+                    ],
                     // The ported Untitled UI library. Nothing in any flow imports
                     // it — a dependency trace from every flow story reaches zero
                     // of its 221 files — so it sits last and says so in its name.
