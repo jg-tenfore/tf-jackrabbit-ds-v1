@@ -1,0 +1,7 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <title>Golf booking glyph</title>
+  <g fill="#fff">
+    <path id="flag-and-pin" d="M416 838V138a35 35 0 0 1 70 0v25c62-9 103 9 153 39 66 39 134 69 212 61 26-4 40 24 23 44-49 56-116 92-188 95-40 2-77-5-117 4-31 6-59 19-83 38v394a35 35 0 0 1-70 0Z" />
+    <circle id="golf-ball" cx="624" cy="797" r="67" />
+  </g>
+</svg>
