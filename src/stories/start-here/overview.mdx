@@ -1,0 +1,73 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DocButton, DocPage, Grid, Hero, NavCard, Pill, Section, kioskPrototype } from "../docs-kit/docs-kit";
+import { HeroMockup, StandLineup } from "./mockup-gallery";
+import { P } from "./parts";
+
+<Meta title="Start Here/Overview" />
+
+<DocPage>
+
+<Hero
+    eyebrow="JackRabbit · Kiosk design system"
+    title="TenFore Golf's self-service kiosk, screen by screen."
+    pills={<><Pill tone="brand">Live prototype</Pill><Pill>750 × 1298 canvas</Pill><Pill>2 courses</Pill><Pill>Sample data only</Pill></>}
+    actions={<><DocButton href={kioskPrototype("attract")}>Open the kiosk prototype</DocButton><DocButton variant="secondary" to="start-here-how-to-review--docs">How to review</DocButton></>}
+    screens={<>
+        <HeroMockup name="mcg-floor-stand-with-topper-backdrop-left-1-attract" label="Welcome screen · MCG" />
+        <HeroMockup name="houston-pedestal-kiosk-straight-5-store-home" label="Store home · Memorial Park" />
+        <HeroMockup name="mcg-slim-floor-stand-straight-6-standby-board" label="Standby board · MCG" />
+    </>}
+    footnote="Product mockups from the prototype's own screens. The courses are real; every golfer, order and price is sample data."
+>
+    JackRabbit is the kiosk golfers walk up to at the course: check in, book a tee time or a bay, buy range balls, order food, join the standby list. This Storybook is where its screens are designed and reviewed before they're built.
+</Hero>
+
+<P>
+    Every screen is drawn at <strong>750 × 1298</strong> and scaled up, never stretched, to the real panel (1080 × 1920 portrait). The prototype runs the whole kiosk in a browser: open it beside Storybook, sign in with any 6-digit code, and click through. Storybook has every state, including the ones that are hard to reach by clicking.
+</P>
+
+<div style={{ marginTop: 24 }}>
+<Grid cols={4}>
+    <NavCard eyebrow="For decks" title="Product mockups" to="start-here-product-mockups--docs" cta="Open the mockups">
+        The kiosk on four stands, three angles each, at both courses. Pick one and download it.
+    </NavCard>
+    <NavCard eyebrow="The rules" title="Style guide" to="start-here-style-guide--docs" cta="Read the style guide">
+        The canvas, touch rules, the action rail, colour and type, and how a component becomes kiosk UI.
+    </NavCard>
+    <NavCard eyebrow="Your turn" title="How to review" to="start-here-how-to-review--docs" cta="Start reviewing">
+        Open the prototype beside Storybook and go through the flows that matter most, in order.
+    </NavCard>
+    <NavCard eyebrow="The calls" title="Reviews" to="reviews-dec-10-weston-feedback-summary--docs" cta="Open the latest">
+        Every review, newest first: what was said, what changed, and what's still open.
+    </NavCard>
+</Grid>
+</div>
+
+<Section title="What's in here" intro="Six folders in the sidebar, in this order.">
+<Grid cols={3}>
+    <NavCard eyebrow="Prototypes" title="Kiosk flows" to="prototypes-kiosk-screen-index--docs" cta="Screen index">
+        Every flow as numbered stories: welcome, check in, sign in, order food, range balls, tee times, bays and courts, the standby list. Plus both courses' branding.
+    </NavCard>
+    <NavCard eyebrow="Explorations" title="Ideas, not decided" to="explorations-check-in-upsell--nothing-added" cta="See the upsell">
+        Concepts mocked up to see how they feel before anyone commits: first, an upsell step at check-in.
+    </NavCard>
+    <NavCard eyebrow="Design System" title="Styles and components" to="design-system-styles-colors--brand" cta="Open Styles">
+        Tokens, the kiosk frame, buttons, keyboards, overlays, booking and store parts, and the app chrome.
+    </NavCard>
+    <NavCard eyebrow="Reviews" title="One folder per call" to="reviews-dec-10-weston-feedback-summary--docs" cta="Dec 10 – Weston feedback">
+        A Summary page, then a Changes folder with one before-and-after story for each point.
+    </NavCard>
+    <NavCard eyebrow="Archive" title="Untitled UI library" to="archive-untitled-ui-library-actions-button--sizes" cta="Open the archive">
+        The desktop components this system started from. Kept for reference; nothing on the kiosk uses them as-is.
+    </NavCard>
+    <NavCard eyebrow="Prototype" title="The whole kiosk, clickable" href={kioskPrototype("attract")} cta="Open the prototype">
+        Runs locally on :3000 and on GitHub Pages next to this Storybook. Any screen can be opened by link.
+    </NavCard>
+</Grid>
+</Section>
+
+<Section title="Four stands" intro="The same screens on each piece of hardware. More angles and every screen in Product mockups.">
+<StandLineup />
+</Section>
+
+</DocPage>

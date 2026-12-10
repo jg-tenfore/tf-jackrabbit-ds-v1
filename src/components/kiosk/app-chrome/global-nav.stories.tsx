@@ -8,7 +8,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "App Chrome/Global Nav",
+    title: "Design System/App Chrome/Global Nav",
     component: GlobalNav,
     parameters: {
         // "centered" pads and centres the story, which at 750x1298 overflows the

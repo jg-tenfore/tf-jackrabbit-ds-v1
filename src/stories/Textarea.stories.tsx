@@ -7,7 +7,7 @@ import { TextArea } from "@/components/base/textarea/textarea";
  * ink focus ring, no fill.
  */
 const meta = {
-    title: "Library (unused)/Forms/Textarea",
+    title: "Archive/Untitled UI library/Forms/Textarea",
     component: TextArea,
     parameters: { layout: "centered" },
     argTypes: {

@@ -7,7 +7,7 @@ import { Toggle } from "@/components/base/toggle/toggle";
  * state is near-black under the monochromatic theme.
  */
 const meta = {
-    title: "Library (unused)/Forms/Toggle",
+    title: "Archive/Untitled UI library/Forms/Toggle",
     component: Toggle,
     parameters: { layout: "centered" },
     argTypes: {

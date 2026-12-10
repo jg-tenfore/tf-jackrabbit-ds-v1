@@ -37,7 +37,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "User Flows/Book Activity",
+    title: "Prototypes/Kiosk/Book Activity",
     parameters: {
         layout: "fullscreen",
         docs: {

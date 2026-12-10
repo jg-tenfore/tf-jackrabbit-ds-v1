@@ -53,18 +53,21 @@ export const WaitingForApproval: Story = {
     ),
 };
 
-/** Approved: the same welcome as every option. */
-export const WelcomeBackStory: Story = {
-    name: "3 · Welcome back",
-    decorators: member,
-    render: () => <WelcomeBack method="phone-approve" />,
-};
-
-/** Check-in takes what's due through the kiosk's one checkout, the same modal every order and booking uses. */
+/**
+ * Approved: what's due comes first. Flipped with Welcome back on Dec 10 (Weston): the phone has
+ * already said who you are, so the kiosk goes straight to the one checkout every order uses.
+ */
 export const CheckoutStory: Story = {
     decorators: member,
-    name: "4 · Where to pay",
+    name: "3 · Where to pay",
     render: () => <ChooseHowToPay method="phone-approve" />,
+};
+
+/** Then the welcome, with today's tee time. Was step 3 before Dec 10. */
+export const WelcomeBackStory: Story = {
+    name: "4 · Welcome back",
+    decorators: member,
+    render: () => <WelcomeBack method="phone-approve" />,
 };
 
 /** The kiosk's own terminal hand-off, as in every order flow: the totals rail stays put. */

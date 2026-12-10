@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocPage, Pill, Section } from "../docs-kit/docs-kit";
+import { MockupGallery, StandLineup } from "./mockup-gallery";
+import { Code } from "./parts";
+
+<Meta title="Start Here/Product mockups" />
+
+<DocPage>
+
+<Banner
+    eyebrow="For presentations"
+    title="The kiosk on real hardware, ready for a slide."
+    pills={<><Pill>168 images</Pill><Pill>2 courses</Pill><Pill>4 stands × 3 angles</Pill><Pill>7 screens each</Pill></>}
+>
+    The walk-up flow on each kiosk stand, from the welcome screen to an order going through. Pick a course, a stand and an angle, then click any screen to see it large. Every image has a transparent background, so it sits on any slide colour.
+</Banner>
+
+<Section title="Browse and download">
+<MockupGallery />
+</Section>
+
+<Section title="All four stands" intro="The welcome screen at Memorial Park on each stand, for a which-hardware slide.">
+<StandLineup course="Memorial Park" />
+</Section>
+
+<Section title="Where they come from">
+<Callout title="Adding or replacing mockups">
+    The originals are large PNGs kept out of git in <Code>references/121026/TF-Kiosks</Code> (one folder per course, then stand). Run <Code>node scripts/build-mockups.mjs</Code> to trim them, shrink them to 1100 px tall WebP in <Code>public/docs/mockups</Code>, and rewrite the list this page reads. The screens on them are the prototype's own: Montgomery County Golf (MCG) and Memorial Park branding from Prototypes › Golf Courses.
+</Callout>
+</Section>
+
+</DocPage>

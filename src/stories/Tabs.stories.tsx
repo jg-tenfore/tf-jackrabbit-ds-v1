@@ -8,7 +8,7 @@ import { COURSES, TEE_TIMES, formatPrice, RATE_LABELS, STATUS_LABELS } from "@/d
  * courses. The monochromatic theme renders every variant in greyscale.
  */
 const meta = {
-    title: "Library (unused)/Navigation/Tabs",
+    title: "Archive/Untitled UI library/Navigation/Tabs",
     component: Tabs,
     parameters: { layout: "centered" },
 } satisfies Meta<typeof Tabs>;

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Marquee } from "@/components/kiosk/marquee";
 
 const meta = {
-    title: "Components/Marquee",
+    title: "Design System/Components/Marquee",
     component: Marquee,
     parameters: {
         layout: "padded",

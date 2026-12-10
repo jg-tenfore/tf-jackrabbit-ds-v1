@@ -7,7 +7,7 @@ const day = (offset: number, extra: { isAvailable?: boolean; hasInventory?: bool
 };
 
 const meta = {
-    title: "Components/Kiosk Booking/Date Circle",
+    title: "Design System/Components/Kiosk Booking/Date Circle",
     component: DateCircle,
     parameters: {
         layout: "centered",

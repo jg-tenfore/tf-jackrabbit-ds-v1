@@ -16,7 +16,7 @@ import { Button } from "@/components/base/buttons/button";
  * board do the talking.
  */
 const meta = {
-    title: "Library (unused)/Layout & Structure/Table",
+    title: "Archive/Untitled UI library/Layout & Structure/Table",
     component: Table,
     parameters: {
         layout: "padded",

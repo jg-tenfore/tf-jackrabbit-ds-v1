@@ -1,0 +1,100 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, DocButton, DocLink, DocPage, DocTable, Pill, Section, kioskPrototype } from "../stories/docs-kit/docs-kit";
+
+<Meta title="Prototypes/Kiosk/Screen index" />
+
+export const Row = ({ id, name, what, story }) => [
+    <DocLink href={kioskPrototype(id)}>{name}</DocLink>,
+    what,
+    story ? <DocLink to={story}>Stories</DocLink> : "",
+];
+
+<DocPage>
+
+<Banner
+    eyebrow="Prototypes · Kiosk"
+    title="Every screen in the prototype, with a link."
+    pills={<><Pill>32 screens</Pill><Pill>Opens on :3000 locally</Pill></>}
+    actions={<DocButton href={kioskPrototype("attract")}>Open the kiosk prototype</DocButton>}
+>
+    Each name opens that screen in the prototype. Screens that need a signed-in member or something in the bag start with sample ones. Stories has every state of the same flow.
+</Banner>
+
+<Section title="Welcome and sign in">
+<DocTable
+    columns={["Screen", "What it is", ""]}
+    widths={["28%", "58%", "14%"]}
+    rows={[
+        Row({ id: "attract", name: "Welcome screen", what: "The attract loop: the course photo and what you can do here.", story: "prototypes-kiosk-welcome-screen--attract" }),
+        Row({ id: "get-started", name: "Get started", what: "The hub once someone taps: shop, book, range, standby.", story: "prototypes-kiosk-welcome-screen--get-started" }),
+        Row({ id: "do-you-want-to-log-in", name: "Do you want to log in?", what: "Sign in for points and saved cards, or carry on as a guest.", story: "prototypes-kiosk-interstitials--do-you-want-to-log-in" }),
+        Row({ id: "wallet-interstitial", name: "Log in below", what: "Hold your wallet pass to the scanner.", story: "prototypes-kiosk-interstitials--log-in-below-for-everything" }),
+        Row({ id: "how-to-log-in", name: "How to log in", what: "Where to find the code in the app.", story: "prototypes-kiosk-auth-w-existing-user--how-to-log-in" }),
+        Row({ id: "enter-email", name: "Enter your email", what: "Signing in without the app, step 1.", story: "prototypes-kiosk-auth-w-existing-user--enter-your-email" }),
+        Row({ id: "enter-code", name: "Enter your code", what: "Step 2. Any 6 digits sign in.", story: "prototypes-kiosk-auth-w-existing-user--enter-your-code" }),
+    ]}
+/>
+</Section>
+
+<Section title="Check in" intro="New on Dec 10.">
+<DocTable
+    columns={["Screen", "What it is", ""]}
+    widths={["28%", "58%", "14%"]}
+    rows={[
+        Row({ id: "welcome-back", name: "Welcome back", what: "Where sign-in lands on a course day: today's reservation and Check in.", story: "prototypes-kiosk-check-in--welcome-back" }),
+        Row({ id: "reservations", name: "Today's reservations", what: "Every booking today, each with Check in.", story: "prototypes-kiosk-check-in--todays-reservations" }),
+        Row({ id: "check-in-extras", name: "Before you tee off", what: "Exploration: add food, a bucket or a membership to the check-in.", story: "explorations-check-in-upsell--nothing-added" }),
+    ]}
+/>
+</Section>
+
+<Section title="Shop and order">
+<DocTable
+    columns={["Screen", "What it is", ""]}
+    widths={["28%", "58%", "14%"]}
+    rows={[
+        Row({ id: "home", name: "Store home", what: "Categories, deals and new arrivals.", story: "prototypes-kiosk-order-sandwich--store-home" }),
+        Row({ id: "menu", name: "Menu", what: "A category's items, with filters.", story: "prototypes-kiosk-order-sandwich--menu" }),
+        Row({ id: "item-detail", name: "Item detail", what: "One item: photo, price, add to bag.", story: "prototypes-kiosk-order-sandwich--item-detail" }),
+        Row({ id: "customize", name: "Customise", what: "Modifiers for a food item.", story: "prototypes-kiosk-order-sandwich--customize-item" }),
+        Row({ id: "added-to-bag", name: "Added to bag", what: "Confirmation with a nudge to keep going.", story: "prototypes-kiosk-order-sandwich--item-added-to-bag" }),
+        Row({ id: "pro-shop", name: "Pro shop", what: "Merchandise grid.", story: "design-system-components-kiosk-store-pro-shop-grid--pro-shop" }),
+        Row({ id: "order-review", name: "Your order", what: "The bag: quantities, remove, totals.", story: "prototypes-kiosk-order-sandwich--your-order" }),
+        Row({ id: "takeout-choice", name: "Takeout or dine in", what: "The last question before paying.", story: "prototypes-kiosk-order-sandwich--takeout-choice" }),
+        Row({ id: "enter-name", name: "Enter your name", what: "For guests, so the counter can call it out.", story: "prototypes-kiosk-order-sandwich-guest--enter-your-name" }),
+    ]}
+/>
+</Section>
+
+<Section title="Pay">
+<DocTable
+    columns={["Screen", "What it is", ""]}
+    widths={["28%", "58%", "14%"]}
+    rows={[
+        Row({ id: "checkout-method", name: "Where would you like to check out?", what: "Pay here (card or mobile) or at the counter. One checkout for everything.", story: "prototypes-kiosk-order-sandwich--checkout" }),
+        Row({ id: "follow-instructions", name: "Pay on the terminal", what: "The hand-off to the card reader.", story: "prototypes-kiosk-order-sandwich--follow-instructions" }),
+        Row({ id: "order-successful", name: "Done", what: "Order placed, or “You're checked in” for a check-in.", story: "prototypes-kiosk-check-in--checked-in" }),
+    ]}
+/>
+</Section>
+
+<Section title="Range, booking and standby">
+<DocTable
+    columns={["Screen", "What it is", ""]}
+    widths={["28%", "58%", "14%"]}
+    rows={[
+        Row({ id: "range-balls", name: "Range balls", what: "Choose a bucket.", story: "prototypes-kiosk-buy-range-balls--choose-a-bucket" }),
+        Row({ id: "ball-code", name: "Ball code", what: "The code for the ball machine, by text or email.", story: "prototypes-kiosk-buy-range-balls--ball-code-sent" }),
+        Row({ id: "booking-when", name: "Book a time", what: "Day and time for a tee time, bay or court.", story: "prototypes-kiosk-book-tee-time--book-a-time-week-view" }),
+        Row({ id: "booking-duration", name: "How long", what: "Length, for a bay or court.", story: "prototypes-kiosk-book-activity--simulator-duration" }),
+        Row({ id: "booking-resource", name: "Which bay or court", what: "Pick the bay or court.", story: "prototypes-kiosk-book-activity--simulator-bay-location" }),
+        Row({ id: "booking-review", name: "Review booking", what: "Everything before paying.", story: "prototypes-kiosk-book-tee-time--review-booking" }),
+        Row({ id: "standby-board", name: "Standby board", what: "Who's waiting and who's ready.", story: "prototypes-kiosk-waitlist-reg--standby-board" }),
+        Row({ id: "waitlist-group-size", name: "Join the list", what: "How many in the group.", story: "prototypes-kiosk-waitlist-reg--group-size" }),
+        Row({ id: "waitlist-name", name: "Your name", what: "Name and phone for the text.", story: "prototypes-kiosk-waitlist-reg--enter-first-name" }),
+        Row({ id: "waitlist-added", name: "You're on the list", what: "Confirmation with your place.", story: "prototypes-kiosk-waitlist-reg--added-to-waitlist" }),
+    ]}
+/>
+</Section>
+
+</DocPage>

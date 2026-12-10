@@ -1,0 +1,75 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocLink, DocPage, DocTable, Pill, Section } from "../docs-kit/docs-kit";
+import { Code, P, Swatch } from "./parts";
+
+<Meta title="Start Here/Style guide" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Style guide"
+    title="A kiosk isn't a big phone."
+    pills={<><Pill>750 × 1298</Pill><Pill>64 px touch floor</Pill><Pill>No hover</Pill><Pill>On-screen keyboard</Pill></>}
+>
+    The rules every JackRabbit screen follows, and why. Tokens are the same as the Buck design system's (<Code>src/styles/theme.css</Code>), so a component moved between the two looks the same.
+</Banner>
+
+<Section title="The canvas" intro="Draw once at 750 × 1298, scale to the panel.">
+<P>
+    Every design is exported at exactly <strong>750 × 1298</strong>, and that's the space the code is written in: something at x = 64 in the design is at x = 64 in the build, so QA is a pixel diff, not a guess. Real panels are bigger (1080 × 1920 portrait is common). <Code>KioskFrame</Code> scales the canvas to fit, the same amount in both directions; the two shapes differ slightly, so the spare edge letterboxes instead of stretching.
+</P>
+<P>
+    <Code>KioskScreen</Code> owns the three parts of every screen: a fixed header rail, a body, and a pinned footer rail. Headers and footers land in the same place on every screen.
+</P>
+</Section>
+
+<Section title="Touch rules" intro="Three constraints decide most of what a component looks like here.">
+<DocTable
+    columns={["Rule", "Why", "In the code"]}
+    widths={["22%", "46%", "32%"]}
+    rows={[
+        [<strong>No hover</strong>, "There's no cursor, so the pressed state carries the whole affordance.", <>Use <Code>active:</Code> states; never rely on <Code>hover:</Code>.</>],
+        [<strong>64 px touch floor</strong>, "Kiosks are used standing, at arm's length, sometimes in gloves or bright sun. The web's 44 px is too small.", <Code>KIOSK_MIN_TOUCH_TARGET</Code>],
+        [<strong>No keyboard</strong>, "Every text field drives the on-screen keyboard: letters, email (with @ and .com) or numbers.", <>Layouts are data in <Code>layouts.ts</Code>.</>],
+        [<strong>Never clip</strong>, "Text and buttons always fit their screen. A body that's too long scrolls with a fade; nothing is cut off at the edge.", <><Code>overflow-x-hidden</Code> on every screen</>],
+    ]}
+/>
+</Section>
+
+<Section title="The action rail" intro="The footer isn't navigation: a kiosk session is one task.">
+<P>
+    Three things are always in the same place along the bottom: <strong>Start Over</strong> (end the session, back to the welcome screen), <strong>the bag</strong> with a running total, and <strong>sign in</strong> (the wallet card, or the member's name once signed in). See <DocLink to="design-system-app-chrome-global-nav--logged-in">Design System › App Chrome › Global Nav</DocLink>.
+</P>
+</Section>
+
+<Section title="Colour" intro="Semantic classes only (text-primary, bg-brand-solid…), never raw greys. Each course can swap the brand colour.">
+<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+    <Swatch color="#339C5D" name="Brand" value="#339C5D" use="Primary buttons, selected states, the rail's sign-in card." />
+    <Swatch color="#2C7C4D" name="Brand, deep" value="#2C7C4D" use="Pressed states, links in these docs." />
+    <Swatch color="#14211a" name="Ink" value="#14211a" use="Headings and the action rail's text." />
+</div>
+<P className="mt-4">
+    Course branding (logo, brand colour, welcome photo) comes from <Code>src/data/courses.ts</Code>. See <DocLink to="prototypes-golf-courses-montgomery-county-golf--attract">Montgomery County Golf</DocLink> and <DocLink to="prototypes-golf-courses-memorial-park--attract">Memorial Park</DocLink>.
+</P>
+</Section>
+
+<Section title="Words" intro="Read from a metre away, by someone with a queue behind them.">
+<DocTable
+    columns={["Do", "Don't"]}
+    widths={["50%", "50%"]}
+    rows={[
+        ["Say what happens: “Check in · $88.00”, “Continue to pay · $92.50”.", "Vague buttons: “Submit”, “Next”, “OK”."],
+        ["Plain payment words: “Credit, debit and mobile wallets accepted”.", "Words from other businesses' kiosks (“Arch Cards”)."],
+        ["Tell people when they're done: “You're checked in. Enjoy the round!”", "End on a screen that doesn't say what happened."],
+        ["Sentence case, numbers as digits, times as 10:30 AM.", "Title Case Everywhere, or “ten-thirty”."],
+    ]}
+/>
+</Section>
+
+<Section title="Making a component kiosk-ready">
+<Callout title="From the archive to a screen">
+    The Untitled UI library in <strong>Archive</strong> was built for a desktop app. Before anything from it is used on a screen: swap <Code>hover:</Code> for <Code>active:</Code>, raise touch targets to 64 px, and scale type and spacing for reading at arm's length on a 750-wide canvas. Then it moves into <strong>Design System › Components</strong> with its own stories.
+</Callout>
+</Section>
+
+</DocPage>

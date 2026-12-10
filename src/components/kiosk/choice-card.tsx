@@ -33,16 +33,17 @@ const styles = sortCx({
         image: "h-[140px]",
         eyebrow: "text-[16px]",
         title: "text-[19px]",
-        titleRow: "mt-0.5 gap-3",
-        arrow: "size-7",
+        titleRow: "-mt-0.5 gap-3",
+        // Negative margin: the 28px arrow mustn't make the 19px title's row taller.
+        arrow: "size-7 -my-1.5",
     },
     sm: {
         card: "h-[213px] w-[252px] bg-primary px-[10px] pt-[13px] pb-[10px]",
         image: "h-[130px]",
         eyebrow: "text-[15px]",
         title: "text-[17px]",
-        titleRow: "mt-0.5 gap-2",
-        arrow: "size-6",
+        titleRow: "-mt-0.5 gap-2",
+        arrow: "size-6 -my-1",
     },
 });
 
@@ -52,8 +53,11 @@ const styles = sortCx({
  * across a row. Titles are sized to keep the longest label on one line beside
  * its arrow — a wrap grows the block upward into the photo.
  *
- * Both lines set `leading-none` and sit 2px apart, so eyebrow and title read as
- * a single unit rather than two stacked labels.
+ * Both lines set `leading-none` and overlap their line boxes by 2px (the type's own
+ * ascender and descender space still keeps the glyphs apart), so eyebrow and title read as
+ * a single unit rather than two stacked labels. The arrow is taller than the
+ * title, so it takes a negative vertical margin: otherwise it sets the row's
+ * height and centring pushes the title a few pixels away from the eyebrow.
  *
  * Separating that unit from the photograph is a *second* adjustment, and it
  * comes from the photo being shorter than the space it sits in — not from

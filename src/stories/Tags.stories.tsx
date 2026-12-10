@@ -8,7 +8,7 @@ import { Tag, TagGroup, TagList } from "@/components/base/tags/tags";
  * multiple selection. Monochromatic and calm by default.
  */
 const meta = {
-    title: "Library (unused)/Forms/Tags",
+    title: "Archive/Untitled UI library/Forms/Tags",
     component: Tag,
     parameters: { layout: "centered" },
 } satisfies Meta<typeof Tag>;

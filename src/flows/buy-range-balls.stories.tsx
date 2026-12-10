@@ -19,7 +19,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "User Flows/Buy Range Balls",
+    title: "Prototypes/Kiosk/Buy Range Balls",
     parameters: {
         layout: "fullscreen",
         docs: {

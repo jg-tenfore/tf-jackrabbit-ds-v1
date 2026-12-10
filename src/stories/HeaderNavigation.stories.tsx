@@ -10,7 +10,7 @@ import { Header } from "@/components/marketing/header-navigation/header";
  * (`HeaderNavigationBase`) and the marketing-style `Header`.
  */
 const meta = {
-    title: "Library (unused)/Navigation/Header Navigations",
+    title: "Archive/Untitled UI library/Navigation/Header Navigations",
     parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

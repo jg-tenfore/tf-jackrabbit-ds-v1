@@ -1,1 +1,12 @@
+<!-- Old story ids (before the 10 Dec 2026 regroup) open their new pages. -->
+<script src="./legacy-redirects.js"></script>
 <link rel="icon" type="image/svg+xml" href="./screen-assets/brand/hero-logo.svg" />
+<!-- Inter, JackRabbit's typeface (src/styles/theme.css), for the kiosk screens and the docs pages. Loaded here so every viewer gets it, not just machines that have it installed. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<!-- Storybook's docs styles set their own heading font (Nunito Sans); docs-kit pages (.jr-doc) use Inter throughout. -->
+<style>
+    .jr-doc :is(h1, h2, h3, h4, h5, h6, p, li, td, th, a, button, code, figcaption) { font-family: inherit; }
+    .jr-doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>

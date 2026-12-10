@@ -10,7 +10,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "Components/Kiosk Store/Menu Collections",
+    title: "Design System/Components/Kiosk Store/Menu Collections",
     component: MenuScreen,
     parameters: { layout: "fullscreen" },
     decorators: [withKioskSession(), withKioskFrame()],

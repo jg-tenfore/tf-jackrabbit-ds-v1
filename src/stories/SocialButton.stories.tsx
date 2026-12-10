@@ -9,7 +9,7 @@ import { SocialButton } from "@/components/base/buttons/social-button";
  * called for.
  */
 const meta = {
-    title: "Library (unused)/Actions/Social Button",
+    title: "Archive/Untitled UI library/Actions/Social Button",
     component: SocialButton,
     parameters: { layout: "centered" },
     argTypes: {

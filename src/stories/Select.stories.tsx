@@ -17,7 +17,7 @@ import { COURSES, GOLFERS, RATE_LABELS, STATUS_LABELS, TEE_TIMES } from "@/data/
  * state.
  */
 const meta = {
-    title: "Library (unused)/Forms/Select",
+    title: "Archive/Untitled UI library/Forms/Select",
     component: Select,
     parameters: { layout: "centered" },
     argTypes: {

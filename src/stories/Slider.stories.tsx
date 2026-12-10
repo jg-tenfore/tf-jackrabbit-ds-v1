@@ -12,7 +12,7 @@ import { Slider } from "@/components/base/slider/slider";
  * without it the value renders as a percentage.
  */
 const meta = {
-    title: "Library (unused)/Forms/Slider",
+    title: "Archive/Untitled UI library/Forms/Slider",
     component: Slider,
     parameters: { layout: "centered" },
     argTypes: {

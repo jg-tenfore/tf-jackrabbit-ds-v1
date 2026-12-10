@@ -108,13 +108,15 @@ export const CheckoutMethodFullScreen = ({
                     {/* Start Over survives here even though the modal covers the
                         rail that normally carries it. A hard stop that also
                         removes the one control for abandoning the session strands
-                        a user who opened checkout by mistake. Left-aligned and
-                        quiet, matching the rail it stands in for. */}
+                        a user who opened checkout by mistake. Quiet, but centred
+                        under Go Back like everything else on this screen: it used
+                        to hang left, matching the rail, and read as a layout bug
+                        (Dec 10 review). */}
                     {onStartOver && (
                         <button
                             type="button"
                             onClick={onStartOver}
-                            className="mr-auto h-[45px] w-[386px] rounded-lg text-[18px] text-tertiary ring-1 ring-border-primary ring-inset transition duration-100 ease-linear active:bg-secondary"
+                            className="h-[45px] w-[355px] rounded-lg text-[18px] text-tertiary ring-1 ring-border-primary ring-inset transition duration-100 ease-linear active:bg-secondary"
                         >
                             Start Over
                         </button>
@@ -145,7 +147,7 @@ export const CheckoutMethodFullScreen = ({
                     </button>
                 ))}
 
-                <p className="text-center text-sm text-tertiary">Accepted Here (Credit &amp; Arch Cards only)</p>
+                <p className="text-center text-sm text-tertiary">Credit, debit and mobile wallets accepted</p>
             </div>
 
             <span className="text-2xl font-bold text-primary">Or</span>
@@ -153,8 +155,8 @@ export const CheckoutMethodFullScreen = ({
             {/* Wider than the card above it, as drawn: paying at the counter is
                 the equal alternative, not a footnote to the card. */}
             <KioskKey size="xl" variant="action" span={0} onPress={onPayAtCounter} className="h-[109px] w-full flex-col gap-1 bg-primary">
-                <span className="text-2xl font-bold text-primary">Or at the counter</span>
-                <span className="text-base font-normal text-tertiary">Cash &amp; Credit Accepted</span>
+                <span className="text-2xl font-bold text-primary">Pay at the counter</span>
+                <span className="text-base font-normal text-tertiary">Cash and cards accepted</span>
             </KioskKey>
         </div>
     </KioskFullScreenModal>

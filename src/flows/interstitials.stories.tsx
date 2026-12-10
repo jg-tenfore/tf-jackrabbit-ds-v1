@@ -6,7 +6,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "User Flows/Interstitials",
+    title: "Prototypes/Kiosk/Interstitials",
     parameters: {
         layout: "fullscreen",
         docs: {

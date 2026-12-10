@@ -530,6 +530,8 @@ export const OrderSuccessfulRoute = () => {
     // counter once they are — the kiosk cannot hand out a code for an unpaid
     // bucket.
     const owesBallCode = lines.some((l) => l.kind === "range");
+    // Checking in pays through this same checkout, so the sign-off says which it was.
+    const checkIn = lines.find((l) => l.checkInReservationId);
 
     return (
         <KioskScreen
@@ -543,7 +545,14 @@ export const OrderSuccessfulRoute = () => {
             }
         >
             <OrderSuccessfulScreen
-                subtitle={owesBallCode ? "Pay at the counter and they'll give you your ball code." : "Your order is on its way to the kitchen."}
+                heading={checkIn ? "You're checked in. Enjoy the round!" : undefined}
+                subtitle={
+                    checkIn
+                        ? `${checkIn.name.replace("Check-in · ", "")}: head to the first tee 10 minutes early.${lines.some((l) => l.kind !== "booking") ? " Your extras are being made." : ""}`
+                        : owesBallCode
+                          ? "Pay at the counter and they'll give you your ball code."
+                          : "Your order is on its way to the kitchen."
+                }
                 onDismiss={endSession}
             />
         </KioskScreen>

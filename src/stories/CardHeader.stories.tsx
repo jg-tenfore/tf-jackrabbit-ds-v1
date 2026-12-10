@@ -13,7 +13,7 @@ import { FeaturedIcon } from "@/components/foundations/featured-icon/featured-ic
  * "Sagamore" theme keeps everything greyscale.
  */
 const meta = {
-    title: "Library (unused)/Layout & Structure/Card Headers",
+    title: "Archive/Untitled UI library/Layout & Structure/Card Headers",
     component: CardHeader,
     parameters: { layout: "padded" },
     argTypes: {

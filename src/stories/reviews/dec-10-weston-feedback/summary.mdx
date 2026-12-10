@@ -1,0 +1,58 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocLink, DocPage, DocTable, Pill, Section, Status, kioskPrototype } from "../../docs-kit/docs-kit";
+
+<Meta title="Reviews/Dec 10 – Weston feedback/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Review · Dec 10, 2026"
+    title="Weston on check-in: show the reservation, then sell."
+    pills={<><Pill>JackRabbit kiosk</Pill><Pill tone="mint">6 changes</Pill><Pill tone="amber">2 still open</Pill><Pill>Not on Linear yet</Pill></>}
+    actions={<><DocButton href={kioskPrototype("attract")}>Try it in the prototype</DocButton><DocLink to="reviews-dec-10-weston-feedback-changes--land-on-the-reservation">See the changes</DocLink></>}
+>
+    A walk through the Dec 9 check-in options with Weston. He leans towards tapping a phone or card (Option B), wants the screen after sign-in to show the day's reservation instead of the three boxes, flagged the checkout words and alignment, and asked for the upsell to be mocked up so the team can feel it. Everything below is in the prototype: sign in with any 6-digit code.
+</Banner>
+
+<Section title="What changed" intro="Each row has a before-and-after story in Changes.">
+<DocTable
+    columns={["Weston said", "What changed", "", ""]}
+    widths={["30%", "46%", "12%", "12%"]}
+    rows={[
+        ["After signing in, replace the three boxes with the day's reservation and a clear Check in. Booking another time and ordering food come second.", "A member with a reservation today lands on Welcome back: the tee time, players, cart and what's due, one Check in button, then smaller tiles to book another round or order food. Two reservations: the next leads, the rest are under “See all”. None today: the shop, as before.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--land-on-the-reservation">Change 1</DocLink>],
+        ["The checkout copy is off (“Arch Cards”), and the alignment is a bug.", "“Credit, debit and mobile wallets accepted” and “Pay at the counter / Cash and cards accepted”. Start Over is centred under the buttons, at their width. One component, so every flow gets it.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--checkout-copy-and-centring">Change 2</DocLink>],
+        ["Check-in should end like check-in.", "When the cart holds a check-in, the done screen says “You're checked in. Enjoy the round!” and when to be at the first tee.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--checked-in-says-so">Change 3</DocLink>],
+        ["Steps 3 and 4 need to flip.", "Option C now goes Approve → Where to pay → Welcome back. The Dec 9 stories are renumbered.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--option-c-flipped">Change 4</DocLink>],
+        ["(On the call, typed codes got stuck on “invalid”.)", "In the prototype, any 6 digits sign in, as the sample member with a tee time today.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--any-code-signs-in">Change 5</DocLink>],
+        ["Mock up the upsell (membership savings, food, a coach, events) and go wild, then decide.", "“Before you tee off”: one screen between Check in and paying. Food for the turn, a warm-up bucket, member savings, a lesson and the next event, all on one payment. “No thanks, just check in” is right under the main button.", <Status tone="next">To review</Status>, <DocLink to="reviews-dec-10-weston-feedback-changes--upsell-mocked-up">Change 6</DocLink>],
+    ]}
+/>
+</Section>
+
+<Section title="Agreed, not changed" intro="Things the call settled that need nothing built.">
+<DocTable
+    columns={["", ""]}
+    widths={["30%", "70%"]}
+    rows={[
+        [<strong>The home screen</strong>, "Stays as it is, with booking a tee time as the default: it's what about 90% of people are there for. No separate “day-of check-in” landing page; the reservation shows only once someone signs in."],
+        [<strong>Two products, two places</strong>, "JackRabbit (kiosk) and Crane (golfer app) stay in separate Storybooks and Figma files, so the line between them stays clear."],
+        [<strong>This Storybook</strong>, "Cleaned up the same day: Start Here first, with the prototype link at the top of Overview, flows in Prototypes, ideas in Explorations, the borrowed desktop library in Archive."],
+    ]}
+/>
+</Section>
+
+<Section title="Still open">
+<DocTable
+    columns={["Question", "Who", "Notes"]}
+    widths={["36%", "16%", "48%"]}
+    rows={[
+        ["Is tap to sign in (Option B: NFC for phones, RFID for cards) doable?", "Weston", "His preferred option. Needs a reader in each kiosk, and wallet passes that tap need Apple's approval. Option A (scan the Crane code) works with today's hardware in the meantime."],
+        ["Keep the upsell, and what goes on it?", "Weston, Justin", "He worried it would need location services. At the kiosk it doesn't: the golfer has just checked in, so we know they're about to play. Open: which offers, and whether membership pricing can be shown."],
+    ]}
+/>
+<Callout tone="amber" title="Nothing posted to Linear">
+    These changes are for review here first. Tickets get written once they're agreed.
+</Callout>
+</Section>
+
+</DocPage>

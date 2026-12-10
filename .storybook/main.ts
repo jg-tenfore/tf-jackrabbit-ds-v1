@@ -6,6 +6,8 @@ const config: StorybookConfig = {
     framework: "@storybook/nextjs-vite",
     staticDirs: [
         "../public",
+        // legacy-redirects.js: old story ids → new pages (see manager-head.html).
+        "./static",
         // Reference exports served at a stable URL so stories can overlay a
         // design against the built component for pixel QA.
         { from: "../references/flows", to: "/reference-flows" },

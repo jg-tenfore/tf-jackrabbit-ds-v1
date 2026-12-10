@@ -15,7 +15,7 @@ import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 import { assetUrl } from "@/utils/asset-url";
 
 const meta = {
-    title: "User Flows/Waitlist Reg",
+    title: "Prototypes/Kiosk/Waitlist Reg",
     parameters: {
         layout: "fullscreen",
         docs: {

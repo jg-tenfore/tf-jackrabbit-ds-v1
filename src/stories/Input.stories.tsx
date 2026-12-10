@@ -8,7 +8,7 @@ import { Input } from "@/components/base/input/input";
  * border, ink focus ring, no fill.
  */
 const meta = {
-    title: "Library (unused)/Forms/Inputs/Input",
+    title: "Archive/Untitled UI library/Forms/Inputs/Input",
     component: Input,
     parameters: { layout: "centered" },
     argTypes: {
