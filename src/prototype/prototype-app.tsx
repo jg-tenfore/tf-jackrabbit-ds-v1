@@ -31,6 +31,7 @@ import {
     setOrderFlow,
     useOrderFlow,
 } from "./screens/order-screens";
+import { CheckInExtrasRoute, ReservationsRoute, WelcomeBackRoute } from "./screens/check-in-screens";
 import { BallCodeRoute, RangeBallsRoute } from "./screens/range-screens";
 import {
     AttractRoute,
@@ -64,6 +65,9 @@ const SCREENS: Record<ScreenId, ComponentType> = {
     "enter-code": EnterCodeRoute,
     "enter-email": EnterEmailRoute,
     home: HomeRoute,
+    "welcome-back": WelcomeBackRoute,
+    reservations: ReservationsRoute,
+    "check-in-extras": CheckInExtrasRoute,
     // Food
     menu: MenuRoute,
     "item-detail": ItemDetailRoute,
@@ -92,6 +96,9 @@ const SCREENS: Record<ScreenId, ComponentType> = {
     "waitlist-added": WaitlistAddedRoute,
     "standby-board": StandbyBoardRoute,
 };
+
+/** Screens that only make sense signed in: a direct link to one starts as the demo member. */
+const SIGNED_IN_SCREENS: ScreenId[] = ["home", "welcome-back", "reservations", "check-in-extras"];
 
 const CurrentScreen = () => {
     const { screen } = useNavigation();
@@ -130,7 +137,7 @@ const PrototypeSession = () => {
     }, [entry]);
 
     return (
-        <KioskSessionProvider initialMember={entry.link.screen === "home" ? MEMBERS[0] : null}>
+        <KioskSessionProvider initialMember={SIGNED_IN_SCREENS.includes(entry.link.screen) ? MEMBERS[0] : null}>
             <PrototypeProvider initialLines={entry.seed.lines} initialBooking={entry.seed.booking}>
                 <NavigationProvider initial={entry.link.screen} directEntry={entry.directEntry}>
                     <BookingActivityProvider initialChoice={entry.seed.choice}>

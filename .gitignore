@@ -61,3 +61,7 @@ screenshots/
 # public/menu-images. 571 files and growing, mostly duplicates and hash names.
 /references/food-imagery
 /references/cocktails
+
+# Large source images (mockup originals, design exports): kept locally, not in git.
+/references/103026/
+/references/121026/

@@ -7,6 +7,7 @@ import { DEMO_FAVORITE_IDS, DEMO_RECENT_IDS } from "@/data/menu-collections";
 import type { ModifierLevel } from "@/data/modifiers";
 import type { ProShopProduct } from "@/data/pro-shop-types";
 import type { RangeBucket } from "@/data/range-catalog";
+import type { Reservation } from "@/data/reservations";
 
 /**
  * The prototype's session — one cart, one identity, one booking in progress.
@@ -50,6 +51,8 @@ export interface CartLine {
     bookingDetail?: string;
     /** Range lines only: which bucket, so the ball code screen can label each code. */
     rangeBucketId?: string;
+    /** Booking lines only: set when this line is checking in to an existing reservation, not booking a new one. */
+    checkInReservationId?: string;
 }
 
 /** The party that joined the waitlist on this kiosk, as the board will show it. */
@@ -88,6 +91,8 @@ interface PrototypeValue {
     setBooking: (draft: BookingDraft | null) => void;
     /** Commits the in-progress booking to the cart and clears the draft. */
     confirmBooking: () => void;
+    /** Puts checking in to today's reservation in the cart (at what is still owed), once. */
+    addCheckIn: (reservation: Reservation) => void;
 
     addMenuItem: (item: MenuItem, levels?: Record<string, ModifierLevel>, modifierLabels?: string[]) => void;
     addProShopItem: (product: ProShopProduct) => void;
@@ -210,6 +215,25 @@ export const PrototypeProvider = ({
         setBooking(null);
     }, [booking]);
 
+    const addCheckIn = useCallback((reservation: Reservation) => {
+        setLines((prev) =>
+            prev.some((l) => l.checkInReservationId === reservation.id)
+                ? prev
+                : [
+                      ...prev,
+                      {
+                          lineId: nextLineId(),
+                          kind: "booking",
+                          name: `Check-in · ${reservation.time} ${reservation.kind.toLowerCase()}`,
+                          priceCents: Math.round((reservation.due?.amount ?? 0) * 100),
+                          quantity: 1,
+                          bookingDetail: reservation.due?.label ?? `${reservation.course} · ${reservation.players} players`,
+                          checkInReservationId: reservation.id,
+                      },
+                  ],
+        );
+    }, []);
+
     const addRangeBuckets = useCallback((bucket: RangeBucket, quantity: number) => {
         setLines((prev) => {
             // Never more buckets in one order than the ball code screen shows.
@@ -265,6 +289,7 @@ export const PrototypeProvider = ({
             booking,
             setBooking,
             confirmBooking,
+            addCheckIn,
             addMenuItem,
             addProShopItem,
             addRangeBuckets,
@@ -282,6 +307,7 @@ export const PrototypeProvider = ({
         toggleFavorite,
         booking,
         confirmBooking,
+        addCheckIn,
         addMenuItem,
         addProShopItem,
         addRangeBuckets,

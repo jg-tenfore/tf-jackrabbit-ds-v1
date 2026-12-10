@@ -8,7 +8,7 @@ import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
  * surface is ink-solid with white type, matching the monochromatic theme.
  */
 const meta = {
-    title: "Library (unused)/Feedback & Status/Tooltip",
+    title: "Archive/Untitled UI library/Feedback & Status/Tooltip",
     component: Tooltip,
     parameters: { layout: "centered" },
     argTypes: {

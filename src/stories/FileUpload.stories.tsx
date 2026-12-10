@@ -11,7 +11,7 @@ const noop = () => {};
  * the complete check and the failed-upload state.
  */
 const meta = {
-    title: "Library (unused)/Forms/File Upload",
+    title: "Archive/Untitled UI library/Forms/File Upload",
     component: FileUpload.DropZone,
     parameters: { layout: "padded" },
     argTypes: {

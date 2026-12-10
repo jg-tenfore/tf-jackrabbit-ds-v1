@@ -8,7 +8,7 @@ import { InputDate } from "@/components/base/input/input-date";
  * the active segment flips to the club's near-black.
  */
 const meta = {
-    title: "Library (unused)/Forms/Inputs/Input Date",
+    title: "Archive/Untitled UI library/Forms/Inputs/Input Date",
     component: InputDate,
     parameters: { layout: "centered" },
     argTypes: {

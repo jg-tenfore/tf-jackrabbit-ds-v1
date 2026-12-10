@@ -10,7 +10,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "Components/Kiosk Overlays/Full Screen",
+    title: "Design System/Components/Kiosk Overlays/Full Screen",
     component: KioskFullScreenModal,
     parameters: {
         // "centered" wraps the story in a padded box. At the kiosk viewport

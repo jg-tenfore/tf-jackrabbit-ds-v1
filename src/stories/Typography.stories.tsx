@@ -61,7 +61,7 @@ const TypeRow = ({ spec, text = SAMPLE, weightClassName, familyClassName }: Type
 };
 
 const meta = {
-    title: "Foundations/Typography",
+    title: "Design System/Styles/Typography",
     parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

@@ -9,7 +9,7 @@ import { RadioButton, RadioButtonBase, RadioGroup } from "@/components/base/radi
  * stays greyscale.
  */
 const meta = {
-    title: "Library (unused)/Forms/RadioButtons",
+    title: "Archive/Untitled UI library/Forms/RadioButtons",
     component: RadioGroup,
     parameters: { layout: "centered" },
     argTypes: {

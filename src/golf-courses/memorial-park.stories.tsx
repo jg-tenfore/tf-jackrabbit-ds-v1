@@ -3,7 +3,7 @@ import { MEMORIAL_PARK_GOLF } from "@/data/courses";
 import { courseStories, courseStoryDocs } from "@/golf-courses/course-stories";
 
 const meta = {
-    title: "Golf Courses/Memorial Park",
+    title: "Prototypes/Golf Courses/Memorial Park",
     parameters: {
         layout: "fullscreen",
         docs: {

@@ -1,7 +1,8 @@
 /**
- * Docs kit — the building blocks for JackRabbit's review pages. Ported from the Crane design
- * system (tf-crane-ds-v1, src/stories/docs-kit) so a review reads the same in both
- * Storybooks: cream cards, green eyebrows and links. Type is the kiosk's own body font.
+ * Docs kit — ported from the Crane Storybook (tf-crane-ds-v1) so the two read as siblings;
+ * kept in step by hand. Docs kit — the building blocks for JackRabbit's documentation pages (Start Here, Screen indexes,
+ * Reviews). One visual language across every docs page: warm-cream cards, TenFore-green
+ * eyebrows and links, Inter type (JackRabbit's own; Crane's kit uses Outfit).
  *
  * Links between pages: pass a Storybook id (`"start-here-style-guide--docs"` or a story id) as
  * `to`. Inside Storybook the link switches pages in place (no reload); opened in a new tab or
@@ -19,7 +20,7 @@ import { cx } from "@/utils/cx";
 /* ------------------------------------------------------------------ tokens */
 
 export const DOC = {
-    font: "inherit",
+    font: "'Inter', system-ui, sans-serif",
     ink: "#14211a",
     body: "#3f4b44",
     muted: "#6b7a70",
@@ -71,17 +72,14 @@ const linkProps = ({ to, href }: LinkTarget) =>
 const isLocal = () => typeof location !== "undefined" && /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 
 /**
- * Deep link into the kiosk prototype (query route, e.g. "range-balls"). Local: the Next dev
- * server on :3000. GitHub Pages: the sibling /prototype/ build.
+ * Deep link into the kiosk prototype (query route, e.g. "attract" or "enter-code").
+ * Local: `npm run dev` on :3000. GitHub Pages: the sibling /prototype/ build.
  */
-export const kioskPrototype = (screen = "") => {
-    const query = screen ? `?screen=${screen}` : "";
-    return isLocal() ? `${location.protocol}//${location.hostname}:3000/${query}` : `${managerBase().replace(/[^/]*$/, "")}prototype/${query}`;
-};
+export const kioskPrototype = (screen = "attract") =>
+    isLocal() ? `${location.protocol}//${location.hostname}:3000/?screen=${screen}` : `${managerBase().replace(/[^/]*$/, "")}prototype/?screen=${screen}`;
 
-/** The Crane iPhone app's own Storybook, for linking to its side of a review. */
-export const craneStory = (id: string) =>
-    isLocal() ? `${location.protocol}//${location.hostname}:6021/?path=/story/${id}` : `https://jg-tenfore.github.io/tf-crane-ds-v1/?path=/story/${id}`;
+/** Product mockup for presentations (public/docs/mockups/<name>.webp). */
+export const mockup = (name: string) => `docs/mockups/${name}.webp`;
 
 /** Screenshot captured for the docs (public/docs/screens/<name>.webp). */
 export const screen = (name: string) => `docs/screens/${name}.webp`;
@@ -120,7 +118,7 @@ export const DocButton = ({ children, variant = "primary", ...t }: LinkTarget & 
 
 /* -------------------------------------------------------------- primitives */
 
-/** Caps eyebrow in brand green. */
+/** Caps eyebrow in TenFore green. */
 export const Eyebrow = ({ children, color = DOC.brand }: { children: ReactNode; color?: string }) => (
     <span className="block text-xs font-bold tracking-[1.5px] uppercase" style={{ color }}>
         {children}
@@ -159,9 +157,9 @@ export const Status = ({ children, tone = "next" }: { children: ReactNode; tone?
     );
 };
 
-/** Root wrapper for a docs page: Outfit, ink colour, no prose styles. */
+/** Root wrapper for a docs page: Inter, ink colour, no prose styles. */
 export const DocPage = ({ children }: { children: ReactNode }) => (
-    <div className="not-prose sb-unstyled" style={{ fontFamily: DOC.font, color: DOC.body }}>
+    <div className="jr-doc not-prose sb-unstyled" style={{ fontFamily: DOC.font, color: DOC.body }}>
         {children}
     </div>
 );

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { StepMarker } from "@/components/kiosk/booking/step-marker";
 
 const meta = {
-    title: "Components/Kiosk Booking/Step Marker",
+    title: "Design System/Components/Kiosk Booking/Step Marker",
     component: StepMarker,
     parameters: {
         layout: "centered",

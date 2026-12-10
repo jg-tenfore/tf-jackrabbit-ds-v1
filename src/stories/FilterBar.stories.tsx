@@ -16,7 +16,7 @@ import { FilterBar } from "@/components/application/filter-bar/filter-bar";
  * stays greyscale to match the monochromatic Sagamore clubhouse theme.
  */
 const meta = {
-    title: "Library (unused)/Layout & Structure/Filter Bars",
+    title: "Archive/Untitled UI library/Layout & Structure/Filter Bars",
     component: FilterBar,
     parameters: { layout: "padded" },
     argTypes: {

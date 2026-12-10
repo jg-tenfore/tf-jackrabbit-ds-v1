@@ -7,7 +7,7 @@ import { PinInput } from "@/components/base/input/pin-input";
  * from compound parts: PinInput, .Label, .Group, .Slot, .Description.
  */
 const meta = {
-    title: "Library (unused)/Forms/Inputs/Pin Input",
+    title: "Archive/Untitled UI library/Forms/Inputs/Pin Input",
     component: PinInput,
     parameters: { layout: "centered" },
     argTypes: {

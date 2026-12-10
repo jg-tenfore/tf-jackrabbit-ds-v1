@@ -11,7 +11,7 @@ import type { Step } from "@/components/application/progress-steps/progress-step
  * booking advances.
  */
 const meta = {
-    title: "Library (unused)/Feedback & Status/Progress Steps",
+    title: "Archive/Untitled UI library/Feedback & Status/Progress Steps",
     component: ProgressSteps,
     parameters: { layout: "centered" },
 } satisfies Meta<typeof ProgressSteps>;

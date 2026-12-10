@@ -5,7 +5,7 @@ import { KEY_SIZES, PANEL_WIDTHS_MM, REFERENCE_PANEL, TOUCH_FLOOR_MM, type KeySi
 import { cx } from "@/utils/cx";
 
 const meta = {
-    title: "Foundations/Touch Targets",
+    title: "Design System/Styles/Touch Targets",
     parameters: {
         // "centered" pads the story; at the 750px kiosk viewport that padding
         // becomes 32px of horizontal overflow on a panel that cannot scroll.

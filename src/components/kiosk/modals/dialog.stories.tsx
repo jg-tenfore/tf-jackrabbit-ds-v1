@@ -14,7 +14,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "Components/Kiosk Overlays/Dialog (card)",
+    title: "Design System/Components/Kiosk Overlays/Dialog (card)",
     component: KioskDialog,
     parameters: {
         // "centered" wraps the story in a padded box. At the kiosk viewport

@@ -14,11 +14,14 @@ import { HowToLogInScreen } from "@/components/kiosk/screens/how-to-log-in-scree
 import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen";
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
+import { MANUAL_ENTRY_CODES } from "@/data/members";
 import { MENU_ITEMS } from "@/data/menu-catalog";
+import { reservationsFor } from "@/data/reservations";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
-import { type ScreenId, useNavigation } from "@/prototype/navigation";
+import { useNavigation } from "@/prototype/navigation";
 import { usePrototype } from "@/prototype/prototype-state";
 import { PrototypeGlobalNav, startBookingDraft, useBookingActivity } from "@/prototype/screens/booking-screens";
+import { useSignedInLanding } from "@/prototype/screens/check-in-screens";
 import { useEndSession } from "@/prototype/session-lifecycle";
 import { useKioskSession } from "@/providers/kiosk-session";
 
@@ -65,9 +68,11 @@ const DemoField = ({ label, onFill, children }: { label: string; onFill: () => v
  * where the flow goes next. So the screens that offer one watch for success and
  * decide that themselves.
  */
-const useScanAdvance = (target: ScreenId) => {
+const useScanAdvance = () => {
     const { scanStatus } = useKioskSession();
     const { go, screen } = useNavigation();
+    // A member with a reservation today lands on it; anyone else on the shop.
+    const target = useSignedInLanding();
 
     useEffect(() => {
         if (scanStatus === "success" && screen !== target) go(target);
@@ -116,7 +121,7 @@ export const AttractRoute = () => {
     const { go } = useNavigation();
     const { continueAsGuest } = useKioskSession();
     const selectStart = useGetStartedRouter();
-    useScanAdvance("home");
+    useScanAdvance();
 
     return (
         <KioskScreen
@@ -170,7 +175,7 @@ export const DoYouWantToLogInRoute = () => {
     const { go } = useNavigation();
     const { continueAsGuest } = useKioskSession();
     const endSession = useEndSession();
-    useScanAdvance("home");
+    useScanAdvance();
 
     return (
         <KioskScreen scroll={false}>
@@ -199,7 +204,7 @@ export const DoYouWantToLogInRoute = () => {
  */
 export const WalletInterstitialRoute = () => {
     const { go } = useNavigation();
-    useScanAdvance("home");
+    useScanAdvance();
 
     return (
         <KioskScreen
@@ -225,7 +230,7 @@ export const WalletInterstitialRoute = () => {
  */
 export const HowToLogInRoute = () => {
     const { goBack, canGoBack, go } = useNavigation();
-    useScanAdvance("home");
+    useScanAdvance();
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav className="shadow-none" />}>
@@ -237,15 +242,23 @@ export const HowToLogInRoute = () => {
 /**
  * Six-digit member code — the manual fallback for a wallet that will not scan.
  *
- * Really checked: the code is resolved against the member fixtures, a bad one
- * marks the field invalid, and a good one signs the session in. The rail carries
+ * Any code signs in, even a short one. The two fixture codes (482913, 771204) pick their member;
+ * anything else signs in as the demo member, who has a tee time today. It used to
+ * reject unknown codes, and in the Dec 10 review the person demoing it typed
+ * 000000 and 111111 and got stuck on a screen that only said "invalid". A demo
+ * that stops at the code a stakeholder types is a demo that stops. The rail carries
  * `isPromptExpanded` because scanning is still the faster way out of this screen.
  */
 export const EnterCodeRoute = () => {
     const { go, goBack, canGoBack } = useNavigation();
     const { submitManualCode } = useKioskSession();
     const [value, setValue] = useState("");
-    const [isInvalid, setIsInvalid] = useState(false);
+
+    const signIn = () => {
+        const knownMemberId = MANUAL_ENTRY_CODES[value];
+        submitManualCode(knownMemberId ? value : DEMO_INPUT.code);
+        go(reservationsFor(knownMemberId ?? MANUAL_ENTRY_CODES[DEMO_INPUT.code]).length > 0 ? "welcome-back" : "home");
+    };
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav isPromptExpanded />}>
@@ -253,25 +266,17 @@ export const EnterCodeRoute = () => {
                 title="Enter your code"
                 subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
                 field={
-                    <DemoField
-                        label="Fill demo member code"
-                        onFill={() => {
-                            setValue(DEMO_INPUT.code);
-                            setIsInvalid(false);
-                        }}
-                    >
-                        <CodeInput value={value} length={6} isMasked isInvalid={isInvalid} />
+                    <DemoField label="Fill demo member code" onFill={() => setValue(DEMO_INPUT.code)}>
+                        <CodeInput value={value} length={6} isMasked />
                     </DemoField>
                 }
                 value={value}
-                onChange={(next) => {
-                    setValue(next);
-                    setIsInvalid(false);
-                }}
+                onChange={setValue}
                 layout="numeric"
                 maxLength={6}
-                isContinueDisabled={value.length < 6}
-                onContinue={() => (submitManualCode(value) ? go("home") : setIsInvalid(true))}
+                // Any code continues, however many digits: this is a demo, not a login.
+                isContinueDisabled={value.length === 0}
+                onContinue={signIn}
                 onBack={() => (canGoBack ? goBack() : go("enter-email"))}
             />
         </KioskScreen>

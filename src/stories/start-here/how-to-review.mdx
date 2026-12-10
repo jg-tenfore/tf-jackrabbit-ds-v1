@@ -1,0 +1,64 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, DocButton, DocPage, DocTable, Grid, NavCard, Pill, Section, kioskPrototype } from "../docs-kit/docs-kit";
+import { Code, NumberedRow, P } from "./parts";
+
+<Meta title="Start Here/How to review" />
+
+<DocPage>
+
+<Banner
+    eyebrow="How to review"
+    title="Open the prototype beside Storybook, and go flow by flow."
+    pills={<><Pill>Any 6-digit code signs in</Pill><Pill>Every screen has a link</Pill><Pill>Keep · change · mix</Pill></>}
+    actions={<><DocButton href={kioskPrototype("attract")}>Open the kiosk prototype</DocButton><DocButton variant="secondary" to="prototypes-kiosk-screen-index--docs">Screen index</DocButton></>}
+>
+    You're judging how each screen works and reads from a metre away: what's on it, what's the one thing to tap, the words, and whether it's finished when it says it is.
+</Banner>
+
+<Section title="Set up">
+<NumberedRow
+    items={[
+        { title: "Side by side", body: "The prototype in one window, Storybook in the other. Storybook has every state, including the ones that are hard to reach by clicking." },
+        { title: "Sign in", body: <>On the welcome screen, tap Check-in, then type any 6 digits (or <Code>482913</Code> for the sample member). You'll land on today's tee time.</> },
+        { title: "Go in order", body: "Start with check-in, then the others below. For each screen, say whether to keep it, change it or mix it with something else." },
+    ]}
+/>
+</Section>
+
+<Section title="The flows, most important first">
+<Grid cols={3}>
+    <NavCard eyebrow="1 · Check in" title="Welcome back → checked in" href={kioskPrototype("welcome-back")} cta="Open in the prototype">
+        The reservation first, one Check in button, the upsell, then the one checkout. Stories: Prototypes › Kiosk › Check In.
+    </NavCard>
+    <NavCard eyebrow="2 · Sign in" title="Scan, code or email" href={kioskPrototype("do-you-want-to-log-in")} cta="Open in the prototype">
+        Do you want to log in? → scan your wallet, or type a code and an email. Stories: Auth w Existing User and Auth w New User.
+    </NavCard>
+    <NavCard eyebrow="3 · Order food" title="Menu → bag → pay" href={kioskPrototype("menu")} cta="Open in the prototype">
+        Browse, customise, review the bag, takeout or dine in, pay. Stories: Order Sandwich (member) and Order Sandwich Guest.
+    </NavCard>
+    <NavCard eyebrow="4 · Range balls" title="Bucket → ball code" href={kioskPrototype("range-balls")} cta="Open in the prototype">
+        Pick a bucket, pay, get the code for the ball machine by text or email. Stories: Buy Range Balls.
+    </NavCard>
+    <NavCard eyebrow="5 · Book" title="Tee times, bays, courts" href={kioskPrototype("booking-when")} cta="Open in the prototype">
+        Day, time, rate or length, bay or court, review, pay. Stories: Book Tee Time and Book Activity.
+    </NavCard>
+    <NavCard eyebrow="6 · Standby" title="The waitlist board" href={kioskPrototype("standby-board")} cta="Open in the prototype">
+        Join the list for the next open time and watch the board. Stories: Waitlist Reg.
+    </NavCard>
+</Grid>
+</Section>
+
+<Section title="Good to know">
+<DocTable
+    columns={["", ""]}
+    widths={["26%", "74%"]}
+    rows={[
+        [<strong>Scanning</strong>, "There's no camera here: the wallet scan is simulated, so every state (scanning, found, not found, expired) has a story."],
+        [<strong>Links</strong>, <>Any prototype screen opens directly with <Code>?screen=</Code>, e.g. <Code>?screen=check-in-extras</Code>. The Screen index lists them all.</>],
+        [<strong>Sample data</strong>, "The courses are real; every golfer, booking, order and price is made up."],
+        [<strong>Feedback</strong>, "Each review gets a folder in Reviews: a Summary, then a Changes story for each point. Nothing goes to Linear until it's been looked at here."],
+    ]}
+/>
+</Section>
+
+</DocPage>

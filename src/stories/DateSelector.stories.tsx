@@ -9,7 +9,7 @@ import { DateSelector } from "@/components/booking/date-selector";
  * Works controlled (`value` + `onChange`) or uncontrolled (`defaultValue`).
  */
 const meta = {
-    title: "Library (unused)/Forms/Date Selector",
+    title: "Archive/Untitled UI library/Forms/Date Selector",
     component: DateSelector,
     parameters: { layout: "padded" },
     argTypes: {

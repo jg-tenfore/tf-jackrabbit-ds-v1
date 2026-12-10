@@ -7,7 +7,7 @@ import { ProgressBar } from "@/components/base/progress-indicators/progress-indi
  * foreground under the monochromatic theme.
  */
 const meta = {
-    title: "Library (unused)/Feedback & Status/Progress Indicators",
+    title: "Archive/Untitled UI library/Feedback & Status/Progress Indicators",
     component: ProgressBar,
     parameters: { layout: "padded" },
     argTypes: {

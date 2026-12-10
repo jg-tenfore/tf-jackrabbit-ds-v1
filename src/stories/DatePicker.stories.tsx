@@ -15,7 +15,7 @@ const teeDate = today(getLocalTimeZone());
  * values (`CalendarDate` / `RangeValue`) for controlled defaults.
  */
 const meta = {
-    title: "Library (unused)/Forms/Date Picker",
+    title: "Archive/Untitled UI library/Forms/Date Picker",
     component: DatePicker,
     parameters: { layout: "centered" },
     argTypes: {

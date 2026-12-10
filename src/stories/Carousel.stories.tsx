@@ -11,7 +11,7 @@ import { cx } from "@/utils/cx";
  * alike. Every frame uses real Sagamore photography indexed from images/sagamore.
  */
 const meta = {
-    title: "Library (unused)/Media & Visuals/Carousel",
+    title: "Archive/Untitled UI library/Media & Visuals/Carousel",
     component: Carousel.Root,
     parameters: { layout: "centered" },
     argTypes: {

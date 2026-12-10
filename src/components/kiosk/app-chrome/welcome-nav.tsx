@@ -66,8 +66,10 @@ export const WelcomeNav = ({
                         aria-hidden="true"
                         className={cx("mt-2 h-[163px] w-[130px] object-contain", isScanning && "animate-pulse")}
                     />
-                    {/* Points down at the physical scanner, not a disclosure caret. */}
-                    <ChevronDown className="mt-2 size-9" aria-hidden="true" />
+                    {/* Points down at the physical scanner, not a disclosure caret. It bounces
+                        to draw the eye to the scanner, holds still while a pass is being read,
+                        and stays still for anyone who has reduced motion turned on. */}
+                    <ChevronDown className={cx("mt-2 size-9", !isScanning && "motion-safe:animate-bounce")} aria-hidden="true" />
                 </button>
 
                 <div className="flex min-w-0 flex-1 flex-col gap-[11px]">

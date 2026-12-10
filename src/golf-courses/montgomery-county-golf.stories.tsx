@@ -3,7 +3,7 @@ import { MONTGOMERY_COUNTY_GOLF } from "@/data/courses";
 import { courseStories, courseStoryDocs } from "@/golf-courses/course-stories";
 
 const meta = {
-    title: "Golf Courses/Montgomery County Golf",
+    title: "Prototypes/Golf Courses/Montgomery County Golf",
     parameters: {
         layout: "fullscreen",
         docs: {

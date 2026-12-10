@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
  * Monochromatic: the checked state is near-black, never coloured.
  */
 const meta = {
-    title: "Library (unused)/Forms/Checkbox",
+    title: "Archive/Untitled UI library/Forms/Checkbox",
     component: Checkbox,
     parameters: { layout: "centered" },
     argTypes: {

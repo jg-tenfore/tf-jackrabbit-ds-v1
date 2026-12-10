@@ -3,7 +3,7 @@ import { CalendarCheck01, CurrencyDollar, Mail01, SlashCircle01, Star01, UserPlu
 import { ActivityFeed } from "@/components/application/activity-feed/activity-feed";
 
 const meta = {
-    title: "Library (unused)/Feedback & Status/Activity Feed",
+    title: "Archive/Untitled UI library/Feedback & Status/Activity Feed",
     parameters: { layout: "padded" },
 } satisfies Meta;
 

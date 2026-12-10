@@ -89,7 +89,7 @@ export const WalletDrawer = ({
             {/* Always points down. It is not a disclosure triangle — it points at
                 the physical scanner below the screen, which is where "tap your
                 wallet below" is telling the user to reach. */}
-            <ChevronDown className={cx(isCompact ? "size-5" : "size-8")} aria-hidden="true" />
+            <ChevronDown className={cx(isCompact ? "size-5" : "size-8", !isScanning && "motion-safe:animate-bounce")} aria-hidden="true" />
         </button>
     );
 };

@@ -27,7 +27,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "User Flows/Book Tee Time",
+    title: "Prototypes/Kiosk/Book Tee Time",
     parameters: {
         layout: "fullscreen",
         docs: {

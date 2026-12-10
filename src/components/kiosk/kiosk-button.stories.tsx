@@ -6,7 +6,7 @@ const TONES: KioskButtonTone[] = ["primary", "quiet", "destructive"];
 const SIZES: KioskButtonSize[] = ["sm", "md", "lg", "xl"];
 
 const meta = {
-    title: "Components/Kiosk Button",
+    title: "Design System/Components/Kiosk Button",
     component: KioskButton,
     parameters: {
         layout: "padded",

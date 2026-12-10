@@ -18,7 +18,7 @@ import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 const meta = {
-    title: "User Flows/Order Sandwich Guest",
+    title: "Prototypes/Kiosk/Order Sandwich Guest",
     parameters: {
         layout: "fullscreen",
         docs: {

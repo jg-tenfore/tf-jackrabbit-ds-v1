@@ -4,6 +4,7 @@ import { MENU_CATEGORIES, MENU_DESTINATIONS, MENU_ITEMS, type MenuItem } from "@
 import { collectionItems } from "@/data/menu-collections";
 import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
 import { RANGE_BUCKETS } from "@/data/range-catalog";
+import { TODAY_RESERVATIONS } from "@/data/reservations";
 import { COURSES } from "@/data/sagamore";
 import type { BookingDraft, CartLine } from "./prototype-state";
 import type { ScreenLink } from "./screen-links";
@@ -40,8 +41,22 @@ export const deepLinkState = (link: ScreenLink) => {
     // The ball code screen issues codes for the range lines in the cart, so a
     // direct link to it brings a medium bucket along.
     const medium = RANGE_BUCKETS[1];
+    // A direct link to the upsell arrives already checking in to the 10:30 tee time.
+    const today = TODAY_RESERVATIONS[0];
     const lines: CartLine[] =
-        link.screen === "ball-code"
+        link.screen === "check-in-extras"
+            ? [
+                  {
+                      lineId: "demo-check-in",
+                      kind: "booking",
+                      name: `Check-in · ${today.time} ${today.kind.toLowerCase()}`,
+                      priceCents: Math.round((today.due?.amount ?? 0) * 100),
+                      quantity: 1,
+                      bookingDetail: today.due?.label,
+                      checkInReservationId: today.id,
+                  },
+              ]
+            : link.screen === "ball-code"
             ? [
                   {
                       lineId: "demo-bucket",

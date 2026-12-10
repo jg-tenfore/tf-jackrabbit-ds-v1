@@ -8,7 +8,7 @@ import { Button } from "@/components/base/buttons/button";
  * the primary action is near-black; everything else is greyscale.
  */
 const meta = {
-    title: "Library (unused)/Actions/Button",
+    title: "Archive/Untitled UI library/Actions/Button",
     component: Button,
     parameters: { layout: "centered" },
     argTypes: {

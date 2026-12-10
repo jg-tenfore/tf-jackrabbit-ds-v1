@@ -7,7 +7,7 @@ import { Badge } from "@/components/base/badges/badges";
  * the whole tee sheet stays calm and minimal.
  */
 const meta = {
-    title: "Library (unused)/Feedback & Status/Badge",
+    title: "Archive/Untitled UI library/Feedback & Status/Badge",
     component: Badge,
     parameters: { layout: "centered" },
     argTypes: {

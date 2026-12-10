@@ -53,8 +53,8 @@ export const ReviewWelcomeNav = ({ variant, onPress }: { variant: "scan" | "tap"
                         <TapGlyph />
                     </span>
                 )}
-                {/* Points down at the physical reader, not a disclosure caret. */}
-                <ChevronDown className={cx(variant === "scan" ? "mt-2" : "mt-3", "size-9")} aria-hidden="true" />
+                {/* Points down at the physical reader, not a disclosure caret. Bounces like the welcome screen's. */}
+                <ChevronDown className={cx(variant === "scan" ? "mt-2" : "mt-3", "size-9 motion-safe:animate-bounce")} aria-hidden="true" />
             </button>
 
             <div className="flex min-w-0 flex-1 flex-col gap-[11px]">
@@ -130,8 +130,8 @@ const IconBadge = ({ icon: Icon, tone = "brand", pulse = false }: { icon: typeof
 
 /** Today's tee time, as the member needs to confirm it before checking in. */
 export const TeeTimeCard = ({ booking }: { booking: TodayBooking }) => (
-    <div className="w-full rounded-3xl bg-secondary px-9 py-8 text-left ring-1 ring-border-secondary ring-inset">
-        <p className="flex items-center gap-2 text-[18px] font-semibold text-brand-secondary">
+    <div className="w-full rounded-3xl bg-secondary px-9 py-8 text-center ring-1 ring-border-secondary ring-inset">
+        <p className="flex items-center justify-center gap-2 text-[18px] font-semibold text-brand-secondary">
             <Flag01 className="size-5" aria-hidden="true" />
             Your tee time today
         </p>
@@ -139,7 +139,7 @@ export const TeeTimeCard = ({ booking }: { booking: TodayBooking }) => (
         <p className="mt-2 text-[22px] text-secondary">
             {booking.course} · {booking.holes} holes
         </p>
-        <div className="mt-5 flex gap-6 text-[19px] text-tertiary">
+        <div className="mt-5 flex justify-center gap-6 text-[19px] text-tertiary">
             <span className="flex items-center gap-2">
                 <Users01 className="size-5 text-fg-quaternary" aria-hidden="true" />
                 {booking.players} players
@@ -150,7 +150,7 @@ export const TeeTimeCard = ({ booking }: { booking: TodayBooking }) => (
             </span>
         </div>
         {booking.due && (
-            <div className="mt-6 flex items-baseline justify-between border-t border-secondary pt-5">
+            <div className="mt-6 flex items-baseline justify-center gap-4 border-t border-secondary pt-5">
                 <span className="text-[20px] text-secondary">Due at check-in · {booking.due.label}</span>
                 <span className="text-[28px] font-bold text-primary tabular-nums">{formatMoney(booking.due.amount)}</span>
             </div>
