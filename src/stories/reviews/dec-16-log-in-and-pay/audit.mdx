@@ -1,0 +1,119 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocPage, DocTable, Pill, Section } from "../../docs-kit/docs-kit";
+import { AuditPair, RailCloseUps } from "./audit-pair";
+
+<Meta title="Reviews/Dec 16 – Log in and pay/Component audit" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Audit · Dec 16, 2026"
+    title="Today's kiosk against the earlier designs"
+    pills={<><Pill>32 screens</Pill><Pill tone="amber">Bottom bar first</Pill><Pill>Nothing changed yet</Pill></>}
+>
+    Every screen in the prototype, as a guest and as a member, put next to the closest earlier design in the project's references folder. The bottom bar comes first because it's the most visible problem. Below that are the other places the build has drifted from the designs. Nothing here has been changed yet: this page is for deciding what to fix.
+</Banner>
+
+<Section title="The bottom bar" intro="Why it doesn't look clean on some screens.">
+
+The earlier designs never draw a line or a shadow above the bottom bar. On a plain screen the bar is the same white as the page. Where content runs underneath it, such as a list or the order, they fade that content to light grey just above the bar instead.
+
+Today it's the other way round. Every bar has a shadow and a thin grey line, even across empty white, and where content does run under a bar there is sometimes no fade at all.
+
+<RailCloseUps />
+
+<DocTable
+    columns={["What to change", "Why"]}
+    widths={["40%", "60%"]}
+    rows={[
+        ["Take the shadow and the line off the bottom bar.", "Matches every earlier design. It removes the grey band across empty white on takeout, range balls, welcome back, reservations, home and how to log in."],
+        ["Fade content to light grey only while there is more to scroll under the bar.", "That's what the designs draw on lists and the order. Today some screens use a white fade and some have none; the booking review cuts text off at Due Now."],
+        ["On step screens, use the small “Scan or tap to Log In” tab and put Back right above Start Over.", "The booking and waitlist steps today stack Back, a line, then a tall bar sized for the big tab, so the bottom third of the screen is mostly empty."],
+        ["Keep the bar the same height through a flow.", "Home's bar is 6px shorter than the menu's, so the edge jumps when you move between them."],
+        ["Start Over only, on Customize and the item page.", "The designs show no bag and no Log In there; today they carry the full bar."],
+    ]}
+/>
+
+</Section>
+
+<Section title="Earlier design and today, side by side" intro="The places with the biggest gaps. Each card shows the closest earlier design on the left.">
+
+<AuditPair title="Booking review: text runs into Due Now" severity="high" reference="3-bookTeeTime/🟢 Kiosk -_ Scrolled-1.png" current="booking-review-scrolled" owner="booking-screens.tsx · booking-review-sections.tsx">
+    Scrolling the review slides the policy text and the occasion chips under the Due Now bar with no fade, so they look cut off. The design fades them to grey above the totals.
+</AuditPair>
+
+<AuditPair title="Step screens: a tall empty band with a line through it" severity="high" reference="3-bookTeeTime/🟢 Week View Expander.png" current="booking-when" owner="global-nav.tsx · wallet-drawer.tsx">
+    Back sits above a grey line, then a bar sized for the big Log In tab. In the design, Back is right above Start Over and the small “Scan or tap to Log In” tab sits beside it. The same goes for booking length, course, review and waitlist group size.
+</AuditPair>
+
+<AuditPair title="Waitlist: same step footer" severity="high" reference="5-WaitlistRegistration/Kiosk-3.png" current="waitlist-group-size" owner="global-nav.tsx · wallet-drawer.tsx">
+    The same stacked footer as the booking steps. The design keeps Go Back and Continue directly above Start Over and the small tab.
+</AuditPair>
+
+<AuditPair title="Takeout: a shadow across empty white" severity="medium" reference="2-2-order-a-chickenSandwich-guestLogin/Kiosk-11.png" current="takeout-choice" owner="global-nav.tsx (shadow and border-t)">
+    Nothing scrolls under this bar, yet the shadow and the line cut the white page in two between Go Back and Start Over. The design has no edge there.
+</AuditPair>
+
+<AuditPair title="Range balls: a long blank page, then the line" severity="medium" reference={null} current="range-balls" owner="global-nav.tsx · range-screens.tsx">
+    No earlier design for this screen. It shows the same problem as takeout: about 800px of white, then a shadow and a line above the bar.
+</AuditPair>
+
+<AuditPair title="Welcome back: the same line under the tiles" severity="medium" reference={null} current="welcome-back-member" owner="global-nav.tsx">
+    No earlier design. The shadow sits in the empty space between “Something else?” and Start Over.
+</AuditPair>
+
+<AuditPair title="Home: the bar is shorter than the menu's" severity="medium" reference="1-0-User Account Authentication with New User/Kiosk-9.png" current="home-member" owner="session-screens.tsx (HomeRoute) · order-screens.tsx (BrowseNav)">
+    The design's Good Morning screen shows the bag, $0.00 and View My Order. Today home leaves that row out, so its bar is 6px shorter than the menu's and the edge moves between the two.
+</AuditPair>
+
+<AuditPair title="Enter code: two edges around the green band" severity="medium" reference="1-1-User Account Authentication with Existing User/Kiosk-5.png" current="enter-code" owner="global-nav.tsx (SignInPrompt)">
+    The shadow falls on the keypad above the green “Scan your code” band, and a grey line sits under it. The design's band has clean edges. The design also uses the full keyboard here, not a number pad.
+</AuditPair>
+
+<AuditPair title="Customize: a heavier bar than the design" severity="medium" reference="2-2-order-a-chickenSandwich-guestLogin/Kiosk-7.png" current="customize" owner="order-screens.tsx (CustomizeRoute)">
+    The design has only Start Over under Cancel and Save Changes. Today the full bar with the bag and the Log In tab squeezes the ingredient list to about six rows.
+</AuditPair>
+
+<AuditPair title="Item page: a dialog instead of a page" severity="medium" reference="2-2-order-a-chickenSandwich-guestLogin/Kiosk-6.png" current="item-detail" owner="order-screens.tsx (ItemDetailRoute) · dialog-variants.tsx">
+    The design is a full white page with only Start Over below. Today it's a dialog over the dimmed menu, with the dimmed bar and its shadow still showing behind it.
+</AuditPair>
+
+<AuditPair title="Get started: the last row looks disabled" severity="medium" reference="4-bookActivity/Kiosk-2.png" current="get-started" owner="get-started-screen.tsx">
+    A white fade washes out Pickleball and Golf Simulator, so they read as unavailable. The design shows all six tiles at full strength.
+</AuditPair>
+
+<AuditPair title="How to log in: a line under “Ok, I got it”" severity="low" reference="1-0-User Account Authentication with New User/Kiosk.png" current="how-to-log-in" owner="global-nav.tsx (border-t)">
+    The shadow was already removed here, but the grey line stayed. The design has neither.
+</AuditPair>
+
+</Section>
+
+<Section title="Other drift, by component">
+<DocTable
+    columns={["Component", "Earlier design vs today", "Size", "Where"]}
+    widths={["18%", "50%", "10%", "22%"]}
+    rows={[
+        ["Go Back buttons", "Always a white outlined button in the designs. Today the entry screens, how to log in, checkout and the order use a grey keyboard-style key, so there are two Go Back styles.", "Medium", "entry-screen · full-screen-variants · order-review-screen"],
+        ["Brand green", "The designs use a brighter green (#079455). The build uses #328355, darkened on purpose for contrast, but it reads muted beside the designs.", "Decide", "theme.css"],
+        ["Headings and logo", "Entry headings are 44px against about 56px in the designs; the logo mark is about 30px against 38–44px.", "Low", "entry-screen · brand-mark"],
+        ["Tee sheet", "The design has a course card and a Home / Deals / Members sidebar; today has neither.", "Medium", "tee-time-booking"],
+        ["Booking length", "3 options against 8 in the simulator design, in a different step order.", "Low", "activity-step-screens"],
+        ["Keyboard", "Today's keys are larger and full width; the designs use a smaller, centred keyboard.", "Low", "keyboard/*"],
+        ["Menu tabs", "The designs use outlined category pills with scroll arrows; today the active one is filled.", "Low", "menu-screen"],
+        ["Added to bag", "Shows the price with tax ($16.23); the design shows the item price ($14.99).", "Low", "added-to-bag-screen"],
+        ["Standby board", "The design has Start Over and the small Log In tab under the board; today has “Back to Home” inside it.", "Low", "standby-board-screen"],
+        ["Check-in extras, ball code", "No earlier design. A signed-in person mid-flow has no Start Over or Log out on these screens.", "Low", "check-in-screens · range-screens"],
+    ]}
+/>
+<Callout tone="mint" title="What already matches">
+    The attract screen, the wallet page, “Do you want to log in?”, added to bag, the order review, the terminal screen and the order-complete screen are close to their designs. Start Over sits in the same place on every bar. Nothing was found clipping the Log In tab.
+</Callout>
+</Section>
+
+<Section title="How this was done">
+
+Each of the prototype's 32 screens was opened as a guest, and as a member where the screen differs, at the kiosk's real size (750 × 1298). Each was then matched by eye to the closest design in `references/flows`. Six screens have no earlier design. Lines and shadows were checked by sampling pixel brightness down the screen, not just by eye. The demo data differs from the designs (a cheeseburger instead of a fried chicken sandwich, today's date), and that was ignored. The round “N” at the bottom right of today's screenshots is the development server's badge, not part of the kiosk.
+
+</Section>
+
+</DocPage>

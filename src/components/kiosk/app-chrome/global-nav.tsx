@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { KioskButton } from "@/components/kiosk/kiosk-button";
+import { BarFade } from "@/components/kiosk/app-chrome/bar-fade";
+import { useIsCompactBar } from "@/components/kiosk/app-chrome/compact-bar";
 import { SignInPrompt, SignedInCard, WalletDrawer } from "@/components/kiosk/app-chrome/wallet-drawer";
+import { KioskButton } from "@/components/kiosk/kiosk-button";
 import { useKioskSession } from "@/providers/kiosk-session";
 import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
@@ -36,6 +38,8 @@ export const GlobalNav = ({
     onViewOrder,
     onStartOver,
     onHowToLogIn,
+    /** What the wallet drawer does when tapped closed. Omit to open the prompt and scan in place. */
+    onLogIn,
     /**
      * Whether an order exists at all. Defaults to "there is something in it",
      * but must be settable independently: the reference draws the bag with a 0
@@ -45,6 +49,8 @@ export const GlobalNav = ({
     hasOrder: hasOrderProp,
     /** Force the expanded prompt open — for stories and for the scan step. */
     isPromptExpanded,
+    /** The compact step-screen bar. Defaults to on inside a StepFooter. */
+    isCompact: isCompactProp,
     /** Height of the expanded sign-in band. See SignInPrompt. */
     promptHeight,
     className,
@@ -56,9 +62,13 @@ export const GlobalNav = ({
     onViewOrder?: () => void;
     onStartOver?: () => void;
     onHowToLogIn?: () => void;
+    onLogIn?: () => void;
     isPromptExpanded?: boolean;
+    isCompact?: boolean;
     className?: string;
 }) => {
+    const isCompactInStep = useIsCompactBar();
+    const isCompact = isCompactProp ?? isCompactInStep;
     const { member, mode, signOut, resetSession } = useKioskSession();
     const [isExpandedInternal, setIsExpandedInternal] = useState(false);
 
@@ -78,7 +88,8 @@ export const GlobalNav = ({
         // z-50 + a shadow cast upward: the rail always sits above screen
         // content, and the shadow is what makes that legible when the content
         // behind it is white — a border alone reads as a divider, not a layer.
-        <nav aria-label="Kiosk navigation" className={cx("relative z-50 w-full max-w-full shadow-[0_-4px_16px_rgba(0,0,0,0.08)]", className)}>
+        <nav aria-label="Kiosk navigation" className={cx("relative z-50 w-full max-w-full", className)}>
+            <BarFade />
             {isExpanded && !isAuthenticated && <SignInPrompt onHowToLogIn={onHowToLogIn} height={promptHeight} />}
 
             <div className="relative bg-primary">
@@ -86,9 +97,15 @@ export const GlobalNav = ({
                     the rail reserves its width with padding instead. */}
                 <div className="absolute right-16 bottom-0">
                     {isAuthenticated ? (
-                        <SignedInCard firstName={member.firstName} onSignOut={signOut} />
+                        <SignedInCard firstName={member.firstName} onSignOut={signOut} className={isCompact ? "h-[90px] gap-1.5 pt-2.5 pb-2" : undefined} />
                     ) : (
-                        <WalletDrawer isExpanded={isExpanded} onExpandedChange={setIsExpandedInternal} />
+                        <WalletDrawer
+                            isExpanded={isExpanded}
+                            onExpandedChange={setIsExpandedInternal}
+                            // Every Log In tab, open band or not, goes to "Do you want to log in?" (Dec 16).
+                            onLogIn={onLogIn}
+                            isCompact={isCompact && !isExpanded}
+                        />
                     )}
                 </div>
 
@@ -98,10 +115,17 @@ export const GlobalNav = ({
                     The content column is a fixed 387 so Start Over ends where
                     View My Order does — they are aligned in the reference, and
                     a full-width button would run past it toward the drawer. */}
-                <div data-nav-rail
-                    className={cx("flex flex-col justify-end gap-6 border-t border-secondary px-16 py-7", isExpanded && !isAuthenticated ? "min-h-[114px]" : "min-h-[244px]")}>
+                <div
+                    data-nav-rail
+                    className={cx(
+                        "flex flex-col justify-end gap-6 px-16 py-7",
+                        // No top border: the bar's edge is the fade above it (BarFade).
+                        isExpanded && !isAuthenticated ? "min-h-[114px]" : isCompact ? "pt-3" : "min-h-[244px]",
+                    )}
+                >
                     <div className="flex w-[387px] flex-col gap-6">
-                        {hasOrder && (
+                        {/* The compact step bar has no bag row: Start Over sits under the step's own buttons. */}
+                        {hasOrder && !isCompact && (
                             <div className="flex items-end justify-between gap-6">
                                 <div className="relative flex items-end gap-2">
                                     <img src={ASSET("golf-bag.svg")} alt="" aria-hidden="true" className="h-[117px] w-[50px] object-contain" />

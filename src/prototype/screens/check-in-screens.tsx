@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { CheckInExtrasScreen } from "@/components/kiosk/screens/check-in-extras-screen";
-import { ReservationsScreen, WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
+import { CheckedInHelpDialog, ReservationsScreen, WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
 import { CHECK_IN_EXTRAS, CHECK_IN_WARM_UP } from "@/data/check-in-extras";
+import { personaById } from "@/data/demo-personas";
 import type { MenuItem } from "@/data/menu-catalog";
 import { type Reservation, reservationsFor } from "@/data/reservations";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
+import { startCreatingAccount } from "@/prototype/account-intent";
+import { useDemoScenario } from "@/prototype/demo-scenarios";
 import { useNavigation } from "@/prototype/navigation";
 import { usePrototype } from "@/prototype/prototype-state";
 import { PrototypeGlobalNav, startBookingDraft, useBookingActivity } from "@/prototype/screens/booking-screens";
@@ -53,16 +57,54 @@ export const WelcomeBackRoute = () => {
     const { member } = useKioskSession();
     const checkIn = useCheckIn();
     const bookAnother = useBookAnotherRound();
+    const reservations = reservationsFor(member?.id);
+    const [isHelpOpen, setIsHelpOpen] = useState(false);
+
+    return (
+        <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
+            <CheckedInHelpDialog isOpen={isHelpOpen} onOpenChange={setIsHelpOpen} reservation={reservations[0]} />
+            <WelcomeBackScreen
+                firstName={member?.firstName ?? "there"}
+                reservations={reservations}
+                onCheckIn={checkIn}
+                onGetHelp={() => setIsHelpOpen(true)}
+                onSeeAll={() => go("reservations")}
+                onBookTeeTime={bookAnother}
+                onOrderFood={() => go("menu")}
+            />
+        </KioskScreen>
+    );
+};
+
+/**
+ * Booking found by its confirmation number, no account (Dec 16).
+ *
+ * The welcome-back layout, not signed in: the tee time and what is owed, then
+ * Guest Check In stacked over Create account. Guest Check In goes on to the same check-in
+ * as anyone else, as a guest. Create account takes the email and the code, and lands
+ * on Welcome back signed in, the screen someone with an account gets straight away.
+ */
+export const BookingFoundRoute = () => {
+    const { go } = useNavigation();
+    const { continueAsGuest } = useKioskSession();
+    const { active } = useDemoScenario();
+    const checkIn = useCheckIn();
+    // A direct link with nobody picked shows the booked-by-phone guest.
+    const persona = active?.noAccount ? active : personaById("booked-no-account");
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
             <WelcomeBackScreen
-                firstName={member?.firstName ?? "there"}
-                reservations={reservationsFor(member?.id)}
-                onCheckIn={checkIn}
-                onSeeAll={() => go("reservations")}
-                onBookTeeTime={bookAnother}
-                onOrderFood={() => go("menu")}
+                firstName={persona?.member?.firstName ?? "there"}
+                reservations={persona?.reservations ?? []}
+                onCreateAccount={() => {
+                    startCreatingAccount();
+                    go("enter-email");
+                }}
+                onCheckIn={(reservation) => {
+                    continueAsGuest();
+                    checkIn(reservation);
+                }}
             />
         </KioskScreen>
     );
@@ -90,8 +132,10 @@ const WARM_UP = CHECK_IN_WARM_UP;
 export const CheckInExtrasRoute = () => {
     const { go } = useNavigation();
     const { lines, addMenuItem, addRangeBuckets, removeLine, totalCents } = usePrototype();
+    const { member } = useKioskSession();
 
-    const lineFor = (item: MenuItem) => lines.find((l) => (item.id === WARM_UP.id ? l.rangeBucketId === WARM_UP.id : l.kind === "menu" && l.name === item.name));
+    const lineFor = (item: MenuItem) =>
+        lines.find((l) => (item.id === WARM_UP.id ? l.rangeBucketId === WARM_UP.id : l.kind === "menu" && l.name === item.name));
     const addedIds = [...EXTRAS, WARM_UP].filter((item) => lineFor(item)).map((item) => item.id);
 
     const toggle = (item: MenuItem) => {
@@ -120,6 +164,8 @@ export const CheckInExtrasRoute = () => {
                 onContinue={() => go("checkout-method")}
                 onSkip={skip}
                 onMembership={() => go("menu")}
+                // A member is not offered the membership they already have.
+                showMembershipOffer={member?.tier !== "member"}
             />
         </KioskScreen>
     );

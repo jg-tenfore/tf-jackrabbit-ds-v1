@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { KioskButton } from "@/components/kiosk/kiosk-button";
+import { BarFade } from "@/components/kiosk/app-chrome/bar-fade";
 import { SignedInCard, WalletDrawer } from "@/components/kiosk/app-chrome/wallet-drawer";
+import { KioskButton } from "@/components/kiosk/kiosk-button";
 import { useKioskSession } from "@/providers/kiosk-session";
 import { cx } from "@/utils/cx";
 
@@ -43,6 +44,8 @@ export const OrderSummaryNav = ({
      * prompt at checkout.
      */
     showWalletDrawer = false,
+    /** What the wallet drawer does when tapped. The prototype opens "Do you want to log in?". */
+    onLogIn,
     className,
 }: {
     subtotalCents: number;
@@ -52,6 +55,7 @@ export const OrderSummaryNav = ({
     onStartOver?: () => void;
     isCompleteDisabled?: boolean;
     showWalletDrawer?: boolean;
+    onLogIn?: () => void;
     className?: string;
 }) => {
     const { member, mode, signOut, resetSession } = useKioskSession();
@@ -69,12 +73,9 @@ export const OrderSummaryNav = ({
         // pixels tall.
         <nav
             aria-label="Order summary"
-            className={cx(
-                "relative z-50 flex min-h-[420px] w-full max-w-full flex-col bg-primary px-16 pt-[112px] pb-7",
-                "shadow-[0_-4px_16px_rgba(0,0,0,0.08)]",
-                className,
-            )}
+            className={cx("relative z-50 flex min-h-[420px] w-full max-w-full flex-col bg-primary px-16 pt-[112px] pb-7", className)}
         >
+            <BarFade />
             <dl className="ml-auto w-[421px]">
                 <SummaryRow label="Sub Total" value={money(subtotalCents)} />
                 <SummaryRow label="Tax" value={money(taxCents)} />
@@ -119,7 +120,13 @@ export const OrderSummaryNav = ({
             ) : (
                 showWalletDrawer && (
                     <div className="absolute right-16 bottom-0">
-                        <WalletDrawer isCompact isExpanded={isDrawerExpanded} onExpandedChange={setIsDrawerExpanded} caption="Scan or tap to" />
+                        <WalletDrawer
+                            isCompact
+                            isExpanded={isDrawerExpanded}
+                            onExpandedChange={setIsDrawerExpanded}
+                            caption="Scan or tap to"
+                            onLogIn={onLogIn}
+                        />
                     </div>
                 )
             )}

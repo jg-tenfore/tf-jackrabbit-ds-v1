@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
 import { CodeInput } from "@/components/kiosk/keyboard/code-input";
-import { HomeScreen, POPULAR_MIX_IDS } from "@/components/kiosk/screens/home-screen";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
+import { HomeScreen, POPULAR_MIX_IDS } from "@/components/kiosk/screens/home-screen";
 import { HowToLogInScreen } from "@/components/kiosk/screens/how-to-log-in-screen";
 import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen";
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
-import { MENU_ITEMS } from "@/data/menu-catalog";
 import { MEMBERS } from "@/data/members";
+import { MENU_ITEMS } from "@/data/menu-catalog";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -26,7 +26,7 @@ The decision point is deliberately even-handed: Enter Code and No Thanks carry e
 
 "How to log in" is the explainer for the member who has the app but has never used a kiosk. It is a screen rather than an overlay because it tells the user to scan their wallet — an overlay would explain the gesture while hiding its target.
 
-Manual entry is the same \`EntryScreen\` template the existing-user flow uses; the stories below walk its **states** rather than its variants, because the reference draws each keystroke stage separately: empty, one character in, and complete with Continue live. The green scan band is \`<GlobalNav isPromptExpanded />\` — band and drawer are one control, so a screen asks the nav for both or neither.
+Manual entry is the same \`EntryScreen\` template the existing-user flow uses; the stories below walk its **states** rather than its variants, because the reference draws each keystroke stage separately: empty, one character in, and complete with Continue live. The bar is the normal one (Dec 16): no green scan band, and its Log In tab opens "Do you want to log in?".
 
 Every story here is assembled from existing components. Only the signed-in landing needed new markup (\`AuthSignedInHomeScreen\`), and even that is \`CategoryRail\` + \`ProductCard\` fed data.`,
             },
@@ -81,7 +81,7 @@ export const HowToLogIn: Story = {
 export const EnterYourEmail: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
             <EntryScreen
                 title="Enter your email"
                 subtitle="Enter your email address to get started."
@@ -105,7 +105,7 @@ export const EmailEntered: Story = {
     render: function Email() {
         const [value, setValue] = useState("hello@girardjustin.com");
         return (
-            <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+            <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
                 <EntryScreen
                     title="Enter your email"
                     subtitle="Enter your email address to get started."
@@ -125,7 +125,7 @@ export const EmailEntered: Story = {
 export const EnterYourCode: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
             <EntryScreen
                 title="Enter your code"
                 subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
@@ -149,7 +149,7 @@ export const EnterYourCode: Story = {
 export const CodePartiallyEntered: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
             <EntryScreen
                 title="Enter your code"
                 subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
@@ -171,7 +171,7 @@ export const CodeComplete: Story = {
     render: function Code() {
         const [value, setValue] = useState("482913");
         return (
-            <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+            <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
                 <EntryScreen
                     title="Enter your code"
                     subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."

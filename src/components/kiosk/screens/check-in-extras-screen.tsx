@@ -31,6 +31,8 @@ export interface CheckInExtrasScreenProps {
     onToggle?: (item: MenuItem) => void;
     /** What today's round costs members less, for the savings line. */
     memberSavings?: { amount: string; price: string };
+    /** The membership offer. Off for someone who is already a member. */
+    showMembershipOffer?: boolean;
     /** What the Continue button will charge, formatted ("$103.00"). */
     total: string;
     onContinue?: () => void;
@@ -59,7 +61,9 @@ const AddButton = ({ isAdded, onPress, label }: { isAdded: boolean; onPress?: ()
     </button>
 );
 
-const SectionLabel = ({ children }: { children: string }) => <p className="mb-3 text-left text-[17px] font-semibold tracking-wide text-tertiary uppercase">{children}</p>;
+const SectionLabel = ({ children }: { children: string }) => (
+    <p className="mb-3 text-left text-[17px] font-semibold tracking-wide text-tertiary uppercase">{children}</p>
+);
 
 export const CheckInExtrasScreen = ({
     items,
@@ -67,6 +71,7 @@ export const CheckInExtrasScreen = ({
     addedIds,
     onToggle,
     memberSavings = { amount: "$22", price: "$49 a month" },
+    showMembershipOffer = true,
     total,
     onContinue,
     onSkip,
@@ -92,7 +97,7 @@ export const CheckInExtrasScreen = ({
                             <div
                                 key={item.id}
                                 className={cx(
-                                    "flex flex-col gap-2 rounded-2xl bg-secondary p-3 ring-inset transition duration-100 ease-linear",
+                                    "flex flex-col gap-2 rounded-2xl bg-secondary p-3 transition duration-100 ease-linear ring-inset",
                                     isAdded ? "ring-2 ring-brand" : "ring-1 ring-border-secondary",
                                 )}
                             >
@@ -108,7 +113,12 @@ export const CheckInExtrasScreen = ({
 
             <div className="mt-8 w-full">
                 <SectionLabel>Warm up</SectionLabel>
-                <div className={cx("flex items-center gap-4 rounded-2xl bg-secondary p-3 pr-4 ring-inset", bucketAdded ? "ring-2 ring-brand" : "ring-1 ring-border-secondary")}>
+                <div
+                    className={cx(
+                        "flex items-center gap-4 rounded-2xl bg-secondary p-3 pr-4 ring-inset",
+                        bucketAdded ? "ring-2 ring-brand" : "ring-1 ring-border-secondary",
+                    )}
+                >
                     <ProductImage src={bucket.image} alt={bucket.name} className="size-[96px] shrink-0 rounded-xl" imgClassName="size-full object-cover" />
                     <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
                         <span className="text-[20px] font-semibold text-primary">{bucket.name}</span>
@@ -122,23 +132,27 @@ export const CheckInExtrasScreen = ({
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={onMembership}
-                className="mt-8 flex w-full items-center gap-4 rounded-2xl bg-brand-solid px-6 py-5 text-left text-white transition duration-100 ease-linear active:scale-[0.99]"
-            >
-                <Star01 className="size-9 shrink-0" aria-hidden="true" />
-                <span className="flex flex-1 flex-col leading-snug">
-                    <span className="text-[22px] font-bold">Members save {memberSavings.amount} on a round like today's</span>
-                    <span className="text-[17px] text-white/80">Unlimited weekday golf from {memberSavings.price}. Ask the pro shop, or tap to see plans.</span>
-                </span>
-            </button>
+            {showMembershipOffer && (
+                <button
+                    type="button"
+                    onClick={onMembership}
+                    className="mt-8 flex w-full items-center gap-4 rounded-2xl bg-brand-solid px-6 py-5 text-left text-white transition duration-100 ease-linear active:scale-[0.99]"
+                >
+                    <Star01 className="size-9 shrink-0" aria-hidden="true" />
+                    <span className="flex flex-1 flex-col leading-snug">
+                        <span className="text-[22px] font-bold">Members save {memberSavings.amount} on a round like today's</span>
+                        <span className="text-[17px] text-white/80">
+                            Unlimited weekday golf from {memberSavings.price}. Ask the pro shop, or tap to see plans.
+                        </span>
+                    </span>
+                </button>
+            )}
 
-            <div className="mt-3 grid w-full grid-cols-2 gap-3">
+            <div className={cx("grid w-full grid-cols-2 gap-3", showMembershipOffer ? "mt-3" : "mt-8")}>
                 <button
                     type="button"
                     onClick={onLesson}
-                    className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-left ring-1 ring-border-secondary ring-inset transition duration-100 ease-linear active:bg-secondary"
+                    className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-left ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:bg-secondary"
                 >
                     <GraduationHat02 className="size-8 shrink-0 text-fg-brand-primary" aria-hidden="true" />
                     <span className="flex flex-col leading-tight">
@@ -149,7 +163,7 @@ export const CheckInExtrasScreen = ({
                 <button
                     type="button"
                     onClick={onEvent}
-                    className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-left ring-1 ring-border-secondary ring-inset transition duration-100 ease-linear active:bg-secondary"
+                    className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-left ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:bg-secondary"
                 >
                     <Calendar className="size-8 shrink-0 text-fg-brand-primary" aria-hidden="true" />
                     <span className="flex flex-col leading-tight">

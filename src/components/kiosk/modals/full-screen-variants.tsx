@@ -132,23 +132,28 @@ export const CheckoutMethodFullScreen = ({
         <div className="mx-auto mt-2 flex w-[531px] flex-col items-center gap-12">
             {/* Narrower than the counter button below it: the card is a discrete
                 object being offered, not a section of the page. */}
-            <div className="flex w-[435px] flex-col gap-8 rounded-2xl px-8 py-10 ring-1 ring-border-secondary">
-                <h3 className="text-center text-2xl font-bold text-primary">Pay Right Here</h3>
+            {/* One tap target, the whole card (Dec 16). Card and Mobile Pay both
+                happen on the integrated terminal beside the screen, so the kiosk
+                has nothing to ask about which one: tapping anywhere on the card
+                hands off to it. Only the two rows used to respond, and a tap on
+                the heading or the space between them did nothing. */}
+            <button
+                type="button"
+                onClick={() => onPayHere?.("card")}
+                aria-label="Pay right here by card or mobile pay"
+                className="flex w-[435px] flex-col gap-8 rounded-2xl bg-primary px-8 py-10 ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:scale-[0.99] active:bg-secondary"
+            >
+                <span className="text-center text-2xl font-bold text-primary">Pay Right Here</span>
 
                 {PAY_METHODS.map((method) => (
-                    <button
-                        key={method.id}
-                        type="button"
-                        onClick={() => onPayHere?.(method.id)}
-                        className="flex items-center justify-between gap-4 rounded-xl px-2 transition duration-100 ease-linear active:bg-secondary"
-                    >
+                    <span key={method.id} className="flex items-center justify-between gap-4 px-2">
                         <span className="text-2xl text-primary">{method.label}</span>
                         <img src={assetUrl(`screen-assets/checkout/${method.art}`)} alt="" aria-hidden="true" className="size-[140px] shrink-0" />
-                    </button>
+                    </span>
                 ))}
 
-                <p className="text-center text-sm text-tertiary">Credit, debit and mobile wallets accepted</p>
-            </div>
+                <span className="text-center text-sm text-tertiary">Credit, debit and mobile wallets accepted</span>
+            </button>
 
             <span className="text-2xl font-bold text-primary">Or</span>
 

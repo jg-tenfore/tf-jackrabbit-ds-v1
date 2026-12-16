@@ -20,6 +20,8 @@ const nextConfig = {
     // a redirect it cannot perform.
     trailingSlash: true,
     images: { unoptimized: true },
+    // Local dev only: keeps Next's badge off the demo scenario list on the left.
+    devIndicators: { position: "bottom-right" },
     // Pin the workspace root to THIS project. Without it, Next detects the
     // stray ~/package-lock.json and infers the home dir as the root, which can
     // mislocate public/ and node_modules.

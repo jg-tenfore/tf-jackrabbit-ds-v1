@@ -1,11 +1,12 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { SignedOutCard } from "@/components/kiosk/app-chrome/wallet-drawer";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { OrderSummaryNav } from "@/components/kiosk/app-chrome/order-summary-nav";
+import { SignedOutCard } from "@/components/kiosk/app-chrome/wallet-drawer";
 import { CheckoutMethodFullScreen } from "@/components/kiosk/modals/full-screen-variants";
 import { FollowInstructionsScreen } from "@/components/kiosk/order/follow-instructions-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
-import { ReservationsScreen, WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
+import { CheckedInHelpDialog, ReservationsScreen, WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
 import { MEMBERS } from "@/data/members";
 import { TODAY_RESERVATIONS } from "@/data/reservations";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
@@ -57,6 +58,24 @@ export const WelcomeBackTwoReservations: Story = {
     ),
 };
 
+/**
+ * Already checked in (Dec 16), on the phone or earlier at the kiosk: a banner with the time,
+ * Check in switched off, and Get help beside it. Get help says to ask at the pro shop.
+ */
+export const WelcomeBackAlreadyCheckedIn: Story = {
+    name: "1 · Welcome back, already checked in",
+    render: function AlreadyCheckedIn() {
+        const reservation = { ...TEE_TIME, due: undefined, checkedInAt: "9:55 AM" };
+        const [isHelpOpen, setIsHelpOpen] = useState(false);
+        return (
+            <KioskScreen scroll={false} footer={<GlobalNav hasOrder={false} />}>
+                <CheckedInHelpDialog isOpen={isHelpOpen} onOpenChange={setIsHelpOpen} reservation={reservation} />
+                <WelcomeBackScreen firstName={MEMBER.firstName} reservations={[reservation]} onGetHelp={() => setIsHelpOpen(true)} />
+            </KioskScreen>
+        );
+    },
+};
+
 /** "See all reservations": every booking today, each with its own Check in. */
 export const TodaysReservations: Story = {
     name: "2 · Today's reservations",
@@ -82,7 +101,19 @@ export const WhereToPay: Story = {
 export const PayOnTheTerminal: Story = {
     name: "4 · Pay on the terminal",
     render: () => (
-        <KioskScreen scroll={false} footer={<OrderSummaryNav subtotalCents={DUE_CENTS} taxCents={0} onCompleteOrder={() => {}} onStartOver={() => {}} />}>
+        <KioskScreen
+            scroll={false}
+            footer={
+                <OrderSummaryNav
+                    subtotalCents={DUE_CENTS}
+                    taxCents={0}
+                    onCompleteOrder={() => {}}
+                    onOrderMore={() => {}}
+                    onStartOver={() => {}}
+                    showWalletDrawer
+                />
+            }
+        >
             <FollowInstructionsScreen />
         </KioskScreen>
     ),
@@ -102,7 +133,11 @@ export const CheckedIn: Story = {
                 </div>
             }
         >
-            <OrderSuccessfulScreen heading="You're checked in. Enjoy the round!" subtitle="10:30 AM tee time: head to the first tee 10 minutes early." onDismiss={() => {}} />
+            <OrderSuccessfulScreen
+                heading="You're checked in. Enjoy the round!"
+                subtitle="10:30 AM tee time: head to the first tee 10 minutes early."
+                onDismiss={() => {}}
+            />
         </KioskScreen>
     ),
 };

@@ -1,0 +1,56 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocLink, DocPage, DocTable, Pill, Section, Status, kioskPrototype } from "../../docs-kit/docs-kit";
+
+<Meta title="Reviews/Dec 16 – Log in and pay/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Review · Dec 16, 2026"
+    title="One way into logging in, and a terminal screen that holds still."
+    pills={<><Pill>JackRabbit kiosk</Pill><Pill tone="mint">16 changes</Pill><Pill>Not on Linear yet</Pill></>}
+    actions={<><DocButton href={kioskPrototype("wallet-interstitial")}>Try it in the prototype</DocButton><DocLink to="reviews-dec-16-log-in-and-pay-changes--log-in-asks-first">See the changes</DocLink><DocLink to="reviews-dec-16-log-in-and-pay-component-audit--docs">Component audit</DocLink></>}
+>
+    Log In no longer starts a scan where it's tapped. Every Log In on the kiosk now asks “Do you want to log in?” first, so someone whose QR code won't come up can type the PIN from their wallet pass. At checkout, the whole Pay Right Here card hands off to the terminal, and the terminal screen stays up with the Log In tab for a guest or the signed-in card for a member. A failed scan or code now goes straight to How to log in, in place of the red band.
+</Banner>
+
+<Section title="What changed" intro="Each row has a before-and-after story in Changes.">
+<DocTable
+    columns={["Asked", "What changed", "", ""]}
+    widths={["30%", "46%", "12%", "12%"]}
+    rows={[
+        ["Getting stuck on the wallet page. Every Log In should go to “Do you want to log in?”, so a guest who can't get the QR code up can use the PIN on their pass.", "The big Log In panel (attract and the wallet page), the Log In tab on the bottom bar and the one at checkout all open the question screen. Logging in or saying No Thanks partway through an order goes back to that order.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--log-in-asks-first">Change 1</DocLink>],
+        ["Clicking the Pay Right Here card should show the terminal screen.", "The whole card is one button. Only the Card and Mobile Pay rows used to respond.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--pay-right-here-is-one-button">Change 2</DocLink>],
+        ["Add the Log In state for a guest on the terminal screen.", "The screen waits for Complete Order instead of leaving after 2.6 seconds. Its bar matches the order review: Order More, Complete Order, Start Over and the Scan or tap to Log In tab.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--terminal-screen-guest">Change 3</DocLink>],
+        ["If they're already logged in, make sure that's there.", "Signed in, the same corner shows the member's name and Log out.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--terminal-screen-signed-in">Change 4</DocLink>],
+        ["Not a fan of the red error state. Then: get rid of the error card and the green Scan your code band in every flow; link to the original How to log in.", "A failed scan, on any screen, or a code that finds nobody opens How to log in. No error card, no red band or tab. Enter Code and Enter Email use the normal bar without the green band.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--failed-log-in-goes-to-how-to-log-in">Change 5</DocLink>],
+        ["Booked by phone said 10:40 but showed 10:30. Honor each case's details on every screen.", "A typed code used to sign in as the demo member whoever was picked. Now it finds the picked person. All 16 cases were checked across Welcome back, reservations, check-in, the terminal and the done screen.", <Status tone="done">Done</Status>, <DocLink to="reviews-dec-16-log-in-and-pay-changes--code-finds-the-picked-person">Change 6</DocLink>],
+        ["How to log in should lead to account log-in. No extra banner; keep the original artwork.", "The screen is unchanged. Ok, I got it now opens Log in with email instead of going back, so someone who couldn't scan moves straight on to their TenFore Golf account.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("how-to-log-in")}>Open</DocButton>],
+        ["A thin line kept showing where the band meets the Log In tab.", "With the band open, the bar drops its grey top border and the tab reaches 2px up under the band, so no gap shows when the kiosk is scaled. Same fix for the green and red tab.", <Status tone="done">Done</Status>, <DocLink to="design-system-app-chrome-global-nav--sign-in-prompt-expanded">Global Nav</DocLink>],
+        ["Found in testing: members were offered a membership on check-in.", "“Members save $22 on a round like today's” now shows only to someone who isn't a member.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("check-in-extras")}>Open</DocButton>],
+        ["No Thanks should open a guest browse view with the bag, where they log in or check out.", "No Thanks on “Do you want to log in?” opens the shop's home as a guest. Its bar is the menu's: the bag at 0 and $0.00, View My Order, Start Over and the Log In tab, so the two ways on are logging in or checking out. Signed in, the same bar shows the member's card.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("do-you-want-to-log-in")}>Open</DocButton>],
+        ["Bottom bar top edge: no line, fade content.", "The grey line and the upward shadow are gone from the bar, the order summary and the step footers. Content that scrolls under the bar fades to white just above it, as in the earlier designs; over white nothing shows.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("menu")}>Open</DocButton>],
+        ["This Log In button needs to always link to “Do you want to log in?”.", "The tab under the open green band (Enter Code, Enter Email) used to start a scan. It now opens the question screen like every other Log In.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("enter-code")}>Open</DocButton>],
+        ["Step screens: compact bar.", "Under Go Back / Continue, the bar is the compact one from the earlier designs: Start Over right under the step's buttons, the short 90px Log In tab (or the member's card), no bag row. About 150px goes back to the screen. Every step screen gets it through the step footer.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("waitlist-group-size")}>Open</DocButton>],
+        ["Already checked in: a banner with the time, and a switched-off Check in or Get help.", "Welcome back shows “You're checked in · Checked in at 9:55 AM”. Check in reads Checked in and is off; Get help beside it says to ask at the pro shop counter to change the group, tee time or payment.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("welcome-back")}>Open</DocButton>],
+        ["Booked by phone: enter the confirmation number on the number pad, with room for more than 6 digits.", "For someone booked by phone with no account, Check-in to course on the attract screen (and How to log in → Ok) goes straight to “Enter your confirmation #”: the email screen's wide field with the code screen's number pad. It takes up to 10 digits and shows them in threes (538 117 902). With an account, Continue lands on Welcome back, the same screen as a returning customer. With none, “We found your booking” shows Robin's 10:40 tee time with Guest Check In stacked over Create account · $142.00: Guest Check In goes on to check in as a guest; Create account takes the email, then the code, which says it was sent to that email (“We sent a 6-digit code to robin@example.com”), then Welcome back signed in. Everyone else still goes to email, then the code.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("attract&who=booked-no-account")}>Open</DocButton>],
+        ["First time here: make an account with email and an emailed code, not the wallet pitch.", "The First time here card goes to “Create an account”: enter your email and we'll send a 6-digit code to confirm it. The code screen then says “We sent a 6-digit code to jordan@example.com”, and the code signs them in to the new account on the shop. The log-in paths keep their own wording (the code in the TenFore Golf app).", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("attract&who=first-time")}>Open</DocButton>],
+    ]}
+/>
+</Section>
+
+<Section title="Still open">
+<DocTable
+    columns={["Question", "Notes"]}
+    widths={["36%", "64%"]}
+    rows={[
+        ["Should Enter Code go straight to the 6-digit PIN?", "It asks for an email first, then the code, as the new-user flow drew it. The wallet pass shows a PIN code, so going straight to it may be simpler."],
+        ["Start Order on the wallet page", "“Continue without logging in” still leads to the log-in question, so both buttons there go to the same screen. It could go straight to ordering as a guest instead."],
+    ]}
+/>
+<Callout tone="amber" title="Nothing posted to Linear">
+    These changes are for review here first. Tickets get written once they're agreed.
+</Callout>
+</Section>
+
+</DocPage>

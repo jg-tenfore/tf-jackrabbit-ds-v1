@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
 import { CodeInput } from "@/components/kiosk/keyboard/code-input";
-import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
+import { CONFIRMATION_MAX_DIGITS, ConfirmationField, EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import {
     ATTRACT_OPTIONS_WITH_ACTIVITIES_AND_RANGE,
     GET_STARTED_OPTIONS_WITH_ACTIVITIES_AND_RANGE,
@@ -18,11 +18,23 @@ import { MANUAL_ENTRY_CODES } from "@/data/members";
 import { MENU_ITEMS } from "@/data/menu-catalog";
 import { reservationsFor } from "@/data/reservations";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
+import {
+    emailedAddress,
+    finishAccountIntent,
+    isCreatingAccount,
+    newAccountFor,
+    rememberEmail,
+    startCreatingAccount,
+    startLoggingIn,
+} from "@/prototype/account-intent";
+import { useDemoScenario } from "@/prototype/demo-scenarios";
+import { useShowLogInTrouble } from "@/prototype/log-in-trouble";
 import { useNavigation } from "@/prototype/navigation";
 import { usePrototype } from "@/prototype/prototype-state";
 import { PrototypeGlobalNav, startBookingDraft, useBookingActivity } from "@/prototype/screens/booking-screens";
 import { useSignedInLanding } from "@/prototype/screens/check-in-screens";
-import { useEndSession } from "@/prototype/session-lifecycle";
+import { BrowseNav } from "@/prototype/screens/order-screens";
+import { takeLoginReturn, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
 import { useKioskSession } from "@/providers/kiosk-session";
 
 /**
@@ -75,7 +87,11 @@ const useScanAdvance = () => {
     const target = useSignedInLanding();
 
     useEffect(() => {
-        if (scanStatus === "success" && screen !== target) go(target);
+        if (scanStatus !== "success") return;
+        // Logged in partway through an order: back to it, now signed in.
+        const back = takeLoginReturn();
+        if (back) return go(back);
+        if (screen !== target) go(target);
     }, [scanStatus, screen, target, go]);
 };
 
@@ -90,13 +106,21 @@ const useGetStartedRouter = () => {
     const { go } = useNavigation();
     const { setBooking } = usePrototype();
     const { setActivity, setTeeRate, setDurationHours } = useBookingActivity();
+    const { active } = useDemoScenario();
 
     return (id: string) => {
         // A first-timer gets the case for the wallet before the question, which
         // is the order the reference flows draw it in; someone checking in has
         // heard it and goes straight to the scan.
-        if (id === "first-time") return go("wallet-interstitial");
-        if (id === "check-in") return go("do-you-want-to-log-in");
+        // First time here goes straight to making an account (Dec 16): email, then
+        // the code emailed to it. The wallet pitch used to come first.
+        if (id === "first-time") {
+            startCreatingAccount();
+            return go("enter-email");
+        }
+        // Booked by phone, no wallet to scan: Check-in goes straight to the
+        // confirmation number from the booking (Dec 16).
+        if (id === "check-in") return go(active?.noAccount ? "enter-confirmation" : "do-you-want-to-log-in");
         if (id === "shop") return go("menu");
         if (id === "range-balls") return go("range-balls");
 
@@ -121,6 +145,7 @@ export const AttractRoute = () => {
     const { go } = useNavigation();
     const { continueAsGuest } = useKioskSession();
     const selectStart = useGetStartedRouter();
+    const openLogIn = useOpenLogIn();
     useScanAdvance();
 
     return (
@@ -128,6 +153,7 @@ export const AttractRoute = () => {
             scroll={false}
             footer={
                 <WelcomeNav
+                    onLogIn={openLogIn}
                     onStartOrder={() => {
                         continueAsGuest();
                         go("get-started");
@@ -184,10 +210,14 @@ export const DoYouWantToLogInRoute = () => {
                 // Email first, then the code — the order the new-user flow
                 // draws it in. Scanning stays the one-tap path for a member who
                 // has the wallet; typing is for the one who does not.
-                onEnterCode={() => go("enter-email")}
+                onEnterCode={() => {
+                    startLoggingIn();
+                    go("enter-email");
+                }}
                 onDecline={() => {
                     continueAsGuest();
-                    go("home");
+                    // Declined partway through an order: back to it as a guest.
+                    go(takeLoginReturn() ?? "home");
                 }}
                 onHowToLogIn={() => go("how-to-log-in")}
                 onStartOver={endSession}
@@ -204,6 +234,7 @@ export const DoYouWantToLogInRoute = () => {
  */
 export const WalletInterstitialRoute = () => {
     const { go } = useNavigation();
+    const openLogIn = useOpenLogIn();
     useScanAdvance();
 
     return (
@@ -213,7 +244,7 @@ export const WalletInterstitialRoute = () => {
                 // Moving on from the pitch lands on the log-in question rather
                 // than skipping it — the interstitial argues for the wallet, and
                 // the question is where that argument is answered.
-                <WelcomeNav onStartOrder={() => go("do-you-want-to-log-in")} onJoinWaitlist={() => go("waitlist-group-size")} />
+                <WelcomeNav onLogIn={openLogIn} onStartOrder={() => go("do-you-want-to-log-in")} onJoinWaitlist={() => go("waitlist-group-size")} />
             }
         >
             <WalletInterstitialScreen />
@@ -229,12 +260,82 @@ export const WalletInterstitialRoute = () => {
  * runs to the rail's edge and the upward shadow would fall across it.
  */
 export const HowToLogInRoute = () => {
-    const { goBack, canGoBack, go } = useNavigation();
+    const { go } = useNavigation();
+    const { active } = useDemoScenario();
     useScanAdvance();
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav className="shadow-none" />}>
-            <HowToLogInScreen onDismiss={() => (canGoBack ? goBack() : go("do-you-want-to-log-in"))} />
+            {/* Ok, I got it goes on to Log in with email (Dec 16): someone who needed
+                these instructions usually can't scan, so the email step is next.
+                Someone booked by phone has no account to log in to, so they go to the
+                confirmation number from their booking instead (Dec 16). */}
+            <HowToLogInScreen
+                onDismiss={() => {
+                    startLoggingIn();
+                    go(active?.noAccount ? "enter-confirmation" : "enter-email");
+                }}
+            />
+        </KioskScreen>
+    );
+};
+
+const DEMO_CONFIRMATION = "538117902";
+
+/** The demo fill when someone with no account at all makes one. */
+const NEW_ACCOUNT_EMAIL = "jordan@example.com";
+
+/**
+ * Confirmation number: finding a booking made by phone (Dec 16).
+ *
+ * Email's wide field with the code screen's number pad, in one step. Someone with
+ * no account has no email or 6-digit code on file, but the booking confirmation
+ * has a number (Confirmation #538117902), and that is all the kiosk needs to find
+ * the tee time. The field takes up to 10 digits, not 6.
+ *
+ * Like the code screen, any number continues in the demo. With a scenario picked,
+ * it finds that person's booking: with an account it signs in to Welcome back; with
+ * none it shows the booking with Create account or Guest Check In. With nobody to
+ * find, it goes to How to log in.
+ */
+export const EnterConfirmationRoute = () => {
+    const { go, goBack, canGoBack } = useNavigation();
+    const { submitManualCode, signInAs } = useKioskSession();
+    const { active } = useDemoScenario();
+    const showHowToLogIn = useShowLogInTrouble();
+    const [value, setValue] = useState("");
+
+    const find = () => {
+        if (active) {
+            if (!active.member) return showHowToLogIn();
+            // The booking is found but there is no account to sign in to: offer one,
+            // or check in as a guest (Dec 16).
+            if (active.noAccount) return go("booking-found");
+            signInAs(active.member);
+            return go(takeLoginReturn() ?? (reservationsFor(active.member.id).length > 0 ? "welcome-back" : "home"));
+        }
+        submitManualCode(DEMO_INPUT.code);
+        go(takeLoginReturn() ?? "welcome-back");
+    };
+
+    return (
+        <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
+            <EntryScreen
+                title="Enter your confirmation #"
+                subtitle="It's in the email or text you got when you booked."
+                field={
+                    <DemoField label="Fill demo confirmation number" onFill={() => setValue(DEMO_CONFIRMATION)}>
+                        <ConfirmationField value={value} />
+                    </DemoField>
+                }
+                value={value}
+                onChange={setValue}
+                layout="numeric"
+                maxLength={CONFIRMATION_MAX_DIGITS}
+                isContinueDisabled={value.length === 0}
+                onContinue={find}
+                onBack={() => (canGoBack ? goBack() : go("how-to-log-in"))}
+            />
         </KioskScreen>
     );
 };
@@ -246,25 +347,59 @@ export const HowToLogInRoute = () => {
  * anything else signs in as the demo member, who has a tee time today. It used to
  * reject unknown codes, and in the Dec 10 review the person demoing it typed
  * 000000 and 111111 and got stuck on a screen that only said "invalid". A demo
- * that stops at the code a stakeholder types is a demo that stops. The rail carries
- * `isPromptExpanded` because scanning is still the faster way out of this screen.
+ * that stops at the code a stakeholder types is a demo that stops. The rail is the
+ * normal bar (Dec 16): no green scan band; its Log In tab asks the question.
  */
 export const EnterCodeRoute = () => {
     const { go, goBack, canGoBack } = useNavigation();
-    const { submitManualCode } = useKioskSession();
+    const { submitManualCode, signInAs } = useKioskSession();
+    const { active } = useDemoScenario();
+    const showHowToLogIn = useShowLogInTrouble();
     const [value, setValue] = useState("");
+    const creating = isCreatingAccount(active);
+    const email = emailedAddress() ?? active?.member?.email ?? NEW_ACCOUNT_EMAIL;
+
+    // Logged in partway through an order goes back to it; otherwise the usual landing.
+    const land = (memberId: string | undefined) => go(takeLoginReturn() ?? (reservationsFor(memberId).length > 0 ? "welcome-back" : "home"));
 
     const signIn = () => {
+        // Making an account: the emailed code confirms it, and they are signed in to
+        // it. Someone booked by phone keeps their booking; a first-timer has nothing
+        // booked yet and lands on the shop.
+        if (creating) {
+            const account = active?.member ?? newAccountFor(email);
+            finishAccountIntent();
+            signInAs(account);
+            return land(account.id);
+        }
+        // Demo: with someone picked in the scenario list, the code is theirs. It finds
+        // whoever the kiosk could find for them (an account, or a booking made by phone),
+        // and nobody for a first-timer or a pass from another course.
+        if (active) {
+            if (active.member) {
+                signInAs(active.member);
+                return land(active.member.id);
+            }
+            // Nobody to find: the trouble card says so and offers help (Dec 16).
+            showHowToLogIn();
+            return;
+        }
         const knownMemberId = MANUAL_ENTRY_CODES[value];
         submitManualCode(knownMemberId ? value : DEMO_INPUT.code);
-        go(reservationsFor(knownMemberId ?? MANUAL_ENTRY_CODES[DEMO_INPUT.code]).length > 0 ? "welcome-back" : "home");
+        land(knownMemberId ?? MANUAL_ENTRY_CODES[DEMO_INPUT.code]);
     };
 
     return (
-        <KioskScreen scroll={false} footer={<PrototypeGlobalNav isPromptExpanded />}>
+        <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
             <EntryScreen
                 title="Enter your code"
-                subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
+                subtitle={
+                    // Making an account (Dec 16): there is no app yet, so the code went
+                    // to the email they just typed.
+                    creating
+                        ? `We sent a 6-digit code to ${email}. Enter it to finish creating your account.`
+                        : "Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
+                }
                 field={
                     <DemoField label="Fill demo member code" onFill={() => setValue(DEMO_INPUT.code)}>
                         <CodeInput value={value} length={6} isMasked />
@@ -284,7 +419,9 @@ export const EnterCodeRoute = () => {
 };
 
 /**
- * Email entry — the first half of logging in without the app.
+ * Email entry — the first half of logging in without the app, or of making an
+ * account (Dec 16: First time here, or Create account on a found booking). Making
+ * one, it says so and promises the emailed code the next screen asks for.
  *
  * The keyboard swaps to the layout carrying `@`, `.` and `.com`. Any address is
  * accepted, because there is no account fixture to check one against and a demo
@@ -293,23 +430,30 @@ export const EnterCodeRoute = () => {
  */
 export const EnterEmailRoute = () => {
     const { go, goBack, canGoBack } = useNavigation();
+    const { active } = useDemoScenario();
     const [value, setValue] = useState("");
+    const creating = isCreatingAccount(active);
+    // The demo fill types the picked person's address, so the screen matches who is there.
+    const demoEmail = active?.member?.email ?? (creating ? NEW_ACCOUNT_EMAIL : DEMO_INPUT.email);
 
     return (
-        <KioskScreen scroll={false} footer={<PrototypeGlobalNav isPromptExpanded />}>
+        <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
             <EntryScreen
-                title="Enter your email"
-                subtitle="Enter your email address to get started."
+                title={creating ? "Create an account" : "Enter your email"}
+                subtitle={creating ? "Enter your email and we'll send you a 6-digit code to confirm it." : "Enter your email address to get started."}
                 field={
-                    <DemoField label="Fill demo email" onFill={() => setValue(DEMO_INPUT.email)}>
+                    <DemoField label="Fill demo email" onFill={() => setValue(demoEmail)}>
                         <EntryTextField value={value} placeholder="you@example.com" />
                     </DemoField>
                 }
                 value={value}
                 onChange={setValue}
                 layout="email"
-                onContinue={() => go("enter-code")}
-                onBack={() => (canGoBack ? goBack() : go("do-you-want-to-log-in"))}
+                onContinue={() => {
+                    rememberEmail(value);
+                    go("enter-code");
+                }}
+                onBack={() => (canGoBack ? goBack() : go(creating ? "attract" : "do-you-want-to-log-in"))}
             />
         </KioskScreen>
     );
@@ -319,7 +463,8 @@ export const EnterEmailRoute = () => {
 const FEATURED = MENU_ITEMS.filter((item) => ["cheeseburger", "chicken-sandwich", "soft-pretzel"].includes(item.id));
 
 /**
- * Where an authenticated session lands: greeted, and put in front of the shop.
+ * The shop's front page. Where an authenticated session lands, and where a guest
+ * goes after choosing not to log in.
  *
  * Every tile and every featured item leads to the menu rather than straight to
  * an item detail. The detail screen belongs to the ordering flow and reads the
@@ -330,7 +475,9 @@ export const HomeRoute = () => {
     const { go } = useNavigation();
 
     return (
-        <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
+        // The shop's own bar: the bag shows from the start, at 0 and $0.00, as on
+        // the menu (Dec 16), so the order is visible before anything is in it.
+        <KioskScreen scroll={false} footer={<BrowseNav />}>
             <HomeScreen featuredTitle="New This Week" featuredItems={FEATURED} onSelectCategory={() => go("menu")} onSelectItem={() => go("menu")} />
         </KioskScreen>
     );

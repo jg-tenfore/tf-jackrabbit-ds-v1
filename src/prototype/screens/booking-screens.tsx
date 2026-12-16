@@ -32,7 +32,7 @@ import { COURSES } from "@/data/sagamore";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { useNavigation } from "@/prototype/navigation";
 import { type BookingDraft, usePrototype } from "@/prototype/prototype-state";
-import { registerSessionReset, useEndSession } from "@/prototype/session-lifecycle";
+import { registerSessionReset, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
 
 /**
  * The booking flow — one set of screens serving a tee time, a simulator bay and
@@ -262,6 +262,8 @@ export const PrototypeGlobalNav = ({ isPromptExpanded, className }: { isPromptEx
     const { itemCount, totalCents } = usePrototype();
     const { go } = useNavigation();
     const endSession = useEndSession();
+    // Log In from inside a task asks the same question as from the attract screen.
+    const openLogIn = useOpenLogIn();
 
     return (
         <GlobalNav
@@ -272,6 +274,7 @@ export const PrototypeGlobalNav = ({ isPromptExpanded, className }: { isPromptEx
             className={className}
             onViewOrder={() => go("order-review")}
             onHowToLogIn={() => go("how-to-log-in")}
+            onLogIn={openLogIn}
             onStartOver={endSession}
         />
     );

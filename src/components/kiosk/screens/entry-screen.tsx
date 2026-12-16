@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { KioskKey } from "@/components/kiosk/keyboard/kiosk-key";
-import { OnScreenKeyboard } from "@/components/kiosk/keyboard/on-screen-keyboard";
 import type { LayoutName } from "@/components/kiosk/keyboard/layouts";
+import { OnScreenKeyboard } from "@/components/kiosk/keyboard/on-screen-keyboard";
 import { cx } from "@/utils/cx";
 
 /**
@@ -84,13 +84,7 @@ export const EntryScreen = ({
                 <KioskKey size="xl" variant="action" onPress={onBack} className="flex-1">
                     Go Back
                 </KioskKey>
-                <KioskKey
-                    size="xl"
-                    variant="primary"
-                    onPress={onContinue}
-                    isDisabled={isContinueDisabled ?? value.length === 0}
-                    className="flex-1"
-                >
+                <KioskKey size="xl" variant="primary" onPress={onContinue} isDisabled={isContinueDisabled ?? value.length === 0} className="flex-1">
                     {continueLabel}
                 </KioskKey>
             </div>
@@ -105,15 +99,7 @@ export const EntryScreen = ({
  * keyboard, so a focused `<input>` would only fight it for focus and risk the
  * OS keyboard appearing over the UI on some panels.
  */
-export const EntryTextField = ({
-    value,
-    placeholder,
-    isInvalid = false,
-}: {
-    value: string;
-    placeholder?: string;
-    isInvalid?: boolean;
-}) => (
+export const EntryTextField = ({ value, placeholder, isInvalid = false }: { value: string; placeholder?: string; isInvalid?: boolean }) => (
     <div
         role="textbox"
         aria-readonly="true"
@@ -124,4 +110,17 @@ export const EntryTextField = ({
     >
         {value || placeholder}
     </div>
+);
+
+/** Confirmation numbers run longer than the 6-digit member code: 538117902 is typical. */
+export const CONFIRMATION_MAX_DIGITS = 10;
+
+/**
+ * A booking's confirmation number (Dec 16): the email screen's wide field, fed by
+ * the number pad. Digits show in threes ("538 117 902") so a long number can be
+ * checked against the confirmation email at a glance, which six code cells could
+ * not hold.
+ */
+export const ConfirmationField = ({ value, isInvalid }: { value: string; isInvalid?: boolean }) => (
+    <EntryTextField value={value.replace(/(\d{3})(?=\d)/g, "$1 ")} placeholder="Confirmation #" isInvalid={isInvalid} />
 );

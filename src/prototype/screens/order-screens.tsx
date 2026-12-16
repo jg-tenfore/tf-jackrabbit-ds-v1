@@ -23,7 +23,7 @@ import type { ProShopProduct } from "@/data/pro-shop-types";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { type ScreenId, useNavigation } from "@/prototype/navigation";
 import { type CartLine, usePrototype } from "@/prototype/prototype-state";
-import { registerSessionReset, useEndSession } from "@/prototype/session-lifecycle";
+import { registerSessionReset, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
 import { useKioskSession } from "@/providers/kiosk-session";
 
 /**
@@ -125,6 +125,7 @@ export const BrowseNav = () => {
     const { itemCount, totalCents } = usePrototype();
     const { go } = useNavigation();
     const startOver = useEndSession();
+    const openLogIn = useOpenLogIn();
 
     return (
         <GlobalNav
@@ -137,6 +138,7 @@ export const BrowseNav = () => {
             onViewOrder={() => go("order-review")}
             onStartOver={startOver}
             onHowToLogIn={() => go("how-to-log-in")}
+            onLogIn={openLogIn}
         />
     );
 };
@@ -379,6 +381,7 @@ const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
     const { lines, subtotalCents, taxCents, setQuantity, removeLine } = usePrototype();
     const { go } = useNavigation();
     const startOver = useEndSession();
+    const openLogIn = useOpenLogIn();
 
     return (
         <KioskScreen
@@ -397,6 +400,7 @@ const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
                     // Ignored when signed in, where the identity card takes the
                     // corner instead — see OrderSummaryNav.
                     showWalletDrawer
+                    onLogIn={openLogIn}
                 />
             }
         >
@@ -437,9 +441,10 @@ export const TakeoutChoiceRoute = () => {
     const { go, goBack } = useNavigation();
     const { member } = useKioskSession();
     const startOver = useEndSession();
+    const openLogIn = useOpenLogIn();
 
     return (
-        <KioskScreen scroll={false} footer={<GlobalNav onStartOver={startOver} onHowToLogIn={() => go("how-to-log-in")} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onStartOver={startOver} onHowToLogIn={() => go("how-to-log-in")} onLogIn={openLogIn} />}>
             {/* A guest has to be asked what to call out; a member was asked
                 nothing because the wallet scan already answered it. Sending
                 everyone through the name step would ask a signed-in customer
@@ -481,29 +486,38 @@ export const CheckoutMethodRoute = () => {
  * The terminal hand-off.
  *
  * Deliberately empty below the sentence — no spinner, no progress bar — because
- * the thing that needs attention is a separate piece of hardware. What stands in
- * for the terminal answering is a timer, and Complete Order on the unchanged
- * rail skips the wait for anyone demoing this who does not want to stand there.
+ * the thing that needs attention is the integrated terminal beside the screen,
+ * where the guest taps, inserts or swipes a card or holds up a phone.
+ *
+ * It stays until Complete Order (Dec 16). It used to move on by itself after
+ * 2.6 seconds, standing in for the terminal approving, which left no time to
+ * look at it in a demo. The rail is the order review's: Order More, Complete
+ * Order, Start Over, and the Log In tab for a guest or the identity card once
+ * signed in, so someone who remembers their wallet at the last step can still
+ * log in and come back here.
  */
-const TERMINAL_DWELL_MS = 2600;
-
 export const FollowInstructionsRoute = () => {
     const { subtotalCents, taxCents, lines } = usePrototype();
     // Paid for buckets get their codes before anything else.
     const paidTo = lines.some((l) => l.kind === "range") ? "ball-code" : "order-successful";
-    const { replace, isDirectEntry } = useNavigation();
+    const { replace, go } = useNavigation();
     const startOver = useEndSession();
-
-    useEffect(() => {
-        if (isDirectEntry) return;
-        const timer = setTimeout(() => replace(paidTo), TERMINAL_DWELL_MS);
-        return () => clearTimeout(timer);
-    }, [replace, isDirectEntry, paidTo]);
+    const openLogIn = useOpenLogIn();
 
     return (
         <KioskScreen
             scroll={false}
-            footer={<OrderSummaryNav subtotalCents={subtotalCents} taxCents={taxCents} onCompleteOrder={() => replace(paidTo)} onStartOver={startOver} />}
+            footer={
+                <OrderSummaryNav
+                    subtotalCents={subtotalCents}
+                    taxCents={taxCents}
+                    onCompleteOrder={() => replace(paidTo)}
+                    onOrderMore={() => go("menu")}
+                    onStartOver={startOver}
+                    showWalletDrawer
+                    onLogIn={openLogIn}
+                />
+            }
         >
             <FollowInstructionsScreen />
         </KioskScreen>
