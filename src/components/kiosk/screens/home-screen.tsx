@@ -132,6 +132,7 @@ export const HomeScreen = ({
         <CategoryRail
             destinations={[...MENU_DESTINATIONS]}
             categories={[...MENU_CATEGORIES]}
+            activeCategoryId="home"
             onSelect={onSelectCategory}
             logoSrc={assetUrl("screen-assets/brand/hero-logo.svg")}
             className="top-12"

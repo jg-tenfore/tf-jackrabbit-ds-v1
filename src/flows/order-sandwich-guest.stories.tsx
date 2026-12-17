@@ -6,14 +6,14 @@ import { ProductDetailDialog } from "@/components/kiosk/modals/dialog-variants";
 import { CheckoutMethodFullScreen } from "@/components/kiosk/modals/full-screen-variants";
 import { FollowInstructionsScreen } from "@/components/kiosk/order/follow-instructions-screen";
 import { MenuScreen } from "@/components/kiosk/order/menu-screen";
-import { HomeScreen } from "@/components/kiosk/screens/home-screen";
-import { OrderReviewScreen, type OrderLine } from "@/components/kiosk/order/order-review-screen";
+import { type OrderLine, OrderReviewScreen } from "@/components/kiosk/order/order-review-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { TakeoutChoiceScreen } from "@/components/kiosk/order/takeout-choice-screen";
 import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
+import { HomeScreen } from "@/components/kiosk/screens/home-screen";
 import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
-import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -52,15 +52,6 @@ const totals = (lines: OrderLine[]) => {
 };
 
 /**
- * The featured row the reference labels "New Hats". There is no hat
- * photography in the catalogue yet, so the row is fed the sleeves that do have
- * pack shots — it is data, and swapping it is a one-line change.
- */
-const FEATURED = ["titleist-pro-v1-sleeve", "taylormade-tp5-sleeve", "titleist-avx-sleeve"]
-    .map((id) => PRO_SHOP_PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is (typeof PRO_SHOP_PRODUCTS)[number] => Boolean(p));
-
-/**
  * Where "Start Order" lands a guest.
  *
  * The same landing surface the signed-in flow opens onto, with the rail in its
@@ -73,7 +64,7 @@ export const StoreHome: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
         <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} />}>
-            <HomeScreen featuredTitle="New Arrivals" featuredItems={FEATURED} />
+            <HomeScreen sections={STORE_HOME_SECTIONS} />
         </KioskScreen>
     ),
 };
