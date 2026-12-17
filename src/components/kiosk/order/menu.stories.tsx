@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { ProductDetailDialog } from "@/components/kiosk/modals/dialog-variants";
 import { MenuScreen } from "@/components/kiosk/order/menu-screen";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import type { MenuItem } from "@/data/menu-catalog";
 import { DEMO_FAVORITE_IDS, DEMO_RECENT_IDS } from "@/data/menu-collections";
 import { KioskScreen } from "@/kiosk/kiosk-frame";

@@ -1,7 +1,7 @@
 "use client";
 
-import { assetUrl } from "@/utils/asset-url";
 import { BrandMark } from "@/components/kiosk/brand-mark";
+import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
 
 export type TakeoutChoice = "for-here" | "to-go";
@@ -53,7 +53,7 @@ export const TakeoutChoiceScreen = ({
                         // flex-col + items-start on the cross axis: a bare <button>
                         // centres its content, which dropped the label into the middle
                         // of the card underneath the artwork.
-                        className="relative flex h-[336px] flex-col items-center overflow-hidden rounded-2xl bg-primary pt-[42px] ring-1 ring-border-secondary ring-inset transition duration-75 ease-linear active:scale-[0.99] active:bg-secondary"
+                        className="relative flex h-[336px] flex-col items-center overflow-hidden rounded-2xl bg-primary pt-[42px] ring-1 ring-border-secondary transition duration-75 ease-linear ring-inset active:scale-[0.99] active:bg-secondary"
                     >
                         {/* z-10: the artwork is absolutely placed and would otherwise
                             paint over the label, since it comes later in the DOM. */}
@@ -72,7 +72,7 @@ export const TakeoutChoiceScreen = ({
             <button
                 type="button"
                 onClick={onBack}
-                className="mt-[164px] h-[49px] w-full rounded-xl text-[22px] text-tertiary ring-1 ring-border-secondary ring-inset transition duration-100 ease-linear active:bg-secondary"
+                className="mt-[164px] h-[49px] w-full rounded-xl text-[22px] text-tertiary ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:bg-secondary"
             >
                 Go Back
             </button>

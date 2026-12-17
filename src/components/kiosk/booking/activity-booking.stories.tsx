@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { ActivityBooking } from "@/components/kiosk/booking/activity-booking";
 import { PICKLEBALL_CONFIG, SIMULATOR_CONFIG } from "@/components/kiosk/booking/activity-config";
-import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 

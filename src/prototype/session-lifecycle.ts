@@ -63,6 +63,30 @@ export const useEndSession = () => {
 };
 
 /**
+ * The Start Over button (Dec 17).
+ *
+ * Signed out, it ends the session like an order finishing does. Signed in, it
+ * clears the bag and whatever flow was in progress but keeps the person signed
+ * in, and puts them back on the Get Started menu so they can pick again: check
+ * in, book, shop. That menu drops the "First time here" card once someone is
+ * signed in. Signing out is the drawer's Log out.
+ */
+export const useStartOver = () => {
+    const endSession = useEndSession();
+    const { resetOrder } = usePrototype();
+    const { mode } = useKioskSession();
+    const { reset, go } = useNavigation();
+
+    return useCallback(() => {
+        if (mode !== "authenticated") return endSession();
+        resetters.forEach((resetFlow) => resetFlow());
+        resetOrder();
+        reset();
+        go("get-started");
+    }, [mode, endSession, resetOrder, reset, go]);
+};
+
+/**
  * Where a successful log-in returns to, when it interrupted an order.
  *
  * Logging in from the checkout or the menu with something in the bag should

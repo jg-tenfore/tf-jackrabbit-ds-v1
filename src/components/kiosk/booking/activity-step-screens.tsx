@@ -94,7 +94,7 @@ export const ActivityStepFrame = ({
 
         {/* Fades out at the foot while more slots are below, rather than
             slicing the last visible row of buttons in half. */}
-        <ScrollFade className="mt-10" contentClassName="pr-[59px] pb-8 pl-[219px]">
+        <ScrollFade className="mt-10" contentClassName="pr-4 pb-8 pl-[219px]">
             {children}
         </ScrollFade>
     </div>
@@ -152,7 +152,7 @@ export const ActivityDurationList = ({
                     onClick={() => onSelect?.(option.hours)}
                     aria-pressed={option.hours === value}
                     className={cx(
-                        "flex h-[84px] w-full items-center rounded-xl bg-primary px-4 text-left text-xl font-semibold text-primary ring-1 ring-border-secondary transition duration-100 ease-linear active:bg-secondary",
+                        "flex h-[84px] w-full items-center rounded-2xl bg-primary px-4 text-left text-xl font-semibold text-primary shadow-sm ring-2 ring-border-primary transition duration-100 ease-linear ring-inset active:bg-secondary",
                         option.hours === value && "ring-2 ring-brand",
                     )}
                 >
@@ -278,7 +278,7 @@ export const ActivityResourceCard = ({
             onClick={onSelect}
             aria-pressed={isSelected}
             className={cx(
-                "flex min-h-[130px] w-full flex-col gap-1 rounded-xl bg-primary p-4 text-left ring-1 ring-border-secondary transition duration-100 ease-linear",
+                "flex min-h-[130px] w-full flex-col gap-1 rounded-2xl bg-primary p-4 text-left shadow-sm ring-2 ring-border-primary transition duration-100 ease-linear ring-inset",
                 isAvailable ? "active:bg-secondary" : "cursor-not-allowed opacity-50",
                 isSelected && "ring-2 ring-brand",
             )}
@@ -313,10 +313,13 @@ export const ActivityResourceCard = ({
  *
  * It shares the body's left margin rather than the canvas's, so it lines up
  * under the content column instead of under the rail — the rail is chrome and
- * Back belongs to the step.
+ * Back belongs to the step. The right edge stops where the cards stop, inside
+ * the scrollbar (16px list padding + 36px bar + 16px margin = 68px), so Back
+ * is exactly as wide as the column above it (Dec 17). A screen whose column
+ * starts elsewhere (the tee sheet, at 232px) passes its own `pl-*`.
  */
-export const ActivityBackBar = ({ onBack, label = "Back" }: { onBack?: () => void; label?: string }) => (
-    <div className="flex bg-primary pt-4 pr-[47px] pb-2 pl-[219px]">
+export const ActivityBackBar = ({ onBack, label = "Back", className }: { onBack?: () => void; label?: string; className?: string }) => (
+    <div className={cx("flex bg-primary pt-4 pr-[68px] pb-2 pl-[219px]", className)}>
         <button
             type="button"
             onClick={onBack}

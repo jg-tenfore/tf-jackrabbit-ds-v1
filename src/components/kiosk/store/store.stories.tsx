@@ -4,7 +4,7 @@ import { ProductDetailDialog } from "@/components/kiosk/modals/dialog-variants";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { ProductCard } from "@/components/kiosk/store/product-card";
 import { ProductGrid } from "@/components/kiosk/store/product-grid";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { PRO_SHOP_CATEGORIES, PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
 import type { ProShopProduct } from "@/data/pro-shop-types";
 import { KioskScreen } from "@/kiosk/kiosk-frame";

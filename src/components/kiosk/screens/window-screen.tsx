@@ -1,9 +1,10 @@
 "use client";
 
 import { ChoiceCard, type ChoiceOption } from "@/components/kiosk/choice-card";
+import { LiveWeather } from "@/components/kiosk/live-weather";
 import { Marquee } from "@/components/kiosk/marquee";
 import { GET_STARTED_OPTIONS } from "@/components/kiosk/screens/get-started-screen";
-import { WEATHER_ICONS, type WeatherCondition, weatherLabel } from "@/data/weather";
+import type { WeatherCondition } from "@/data/weather";
 import { useCourseBrand } from "@/providers/course-brand";
 import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
@@ -47,6 +48,7 @@ export const WindowScreen = ({
     wind,
     options = GET_STARTED_OPTIONS,
     marqueeItems,
+    video,
     onSelect,
     className,
 }: {
@@ -57,6 +59,13 @@ export const WindowScreen = ({
     wind?: string;
     options?: ChoiceOption[];
     marqueeItems?: string[];
+    /**
+     * A muted, looping clip played over the photo (Dec 17: the golf-course
+     * montage). The photo stays underneath as the poster, so the screen is
+     * never black while the clip loads, and it is all that shows when the
+     * device asks for reduced motion.
+     */
+    video?: { src: string; poster?: string };
     onSelect?: (id: string) => void;
     className?: string;
 }) => {
@@ -76,6 +85,19 @@ export const WindowScreen = ({
                 aria-hidden="true"
                 className="absolute inset-0 size-full object-cover"
             />
+            {video && (
+                <video
+                    src={assetUrl(video.src)}
+                    poster={video.poster ? assetUrl(video.poster) : undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    className="absolute inset-0 size-full object-cover motion-reduce:hidden"
+                />
+            )}
             {/* Darkest where text sits, clearest through the middle of the frame. */}
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/70" />
 
@@ -87,17 +109,7 @@ export const WindowScreen = ({
                         <img src={ASSET("tf-logo-dark-bg.svg")} alt={`${name} — TenFore Golf`} className="h-[72px] w-[264px] object-contain object-left" />
                     )}
 
-                    <div className="flex flex-col items-end gap-2">
-                        <div className="flex items-center gap-2">
-                            <span className="text-[50px] leading-none font-bold text-white tabular-nums">{weather.temperature}&deg;</span>
-                            <img
-                                src={assetUrl(`screen-assets/weather/${WEATHER_ICONS[weather.condition]}`)}
-                                alt={weatherLabel(weather.condition)}
-                                className="size-16 shrink-0"
-                            />
-                        </div>
-                        <p className="text-[24px] leading-none text-white/90">Wind: {weather.wind}</p>
-                    </div>
+                    <LiveWeather temperature={weather.temperature} condition={weather.condition} wind={weather.wind} />
                 </header>
 
                 <div className="mt-[110px] px-16">

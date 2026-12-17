@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { KioskButton } from "@/components/kiosk/kiosk-button";
 import { formatBallCode, maskEmail, maskPhone } from "@/components/kiosk/range/contact";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { type RangeBucket, ballCountLabel } from "@/data/range-catalog";
 import { cx } from "@/utils/cx";
 

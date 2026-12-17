@@ -46,6 +46,8 @@ export const OrderSummaryNav = ({
     showWalletDrawer = false,
     /** What the wallet drawer does when tapped. The prototype opens "Do you want to log in?". */
     onLogIn,
+    /** What Log out does. Omit to sign out at once; the prototype asks first when the bag has items (Dec 17). */
+    onSignOut,
     className,
 }: {
     subtotalCents: number;
@@ -56,6 +58,7 @@ export const OrderSummaryNav = ({
     isCompleteDisabled?: boolean;
     showWalletDrawer?: boolean;
     onLogIn?: () => void;
+    onSignOut?: () => void;
     className?: string;
 }) => {
     const { member, mode, signOut, resetSession } = useKioskSession();
@@ -63,8 +66,9 @@ export const OrderSummaryNav = ({
     const [isDrawerExpanded, setIsDrawerExpanded] = useState(false);
 
     const handleStartOver = () => {
-        resetSession();
-        onStartOver?.();
+        // The screen's handler decides what Start Over clears (Dec 17).
+        if (onStartOver) onStartOver();
+        else resetSession();
     };
 
     return (
@@ -115,7 +119,7 @@ export const OrderSummaryNav = ({
                 should be able to ask for. */}
             {isAuthenticated ? (
                 <div className="absolute right-16 bottom-0">
-                    <SignedInCard firstName={member.firstName} onSignOut={signOut} />
+                    <SignedInCard firstName={member.firstName} onSignOut={onSignOut ?? signOut} />
                 </div>
             ) : (
                 showWalletDrawer && (

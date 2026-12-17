@@ -22,7 +22,7 @@ import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-sc
 import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen";
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
-import { RATES_FOR_TIME, TEE_TIMES, VENUE } from "@/data/booking";
+import { RATES_FOR_TIME, VENUE, teeSheetFor } from "@/data/booking";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -148,7 +148,7 @@ export const BookATimeWeekView: Story = {
                 </StepFooter>
             }
         >
-            <TeeTimeBooking slots={TEE_TIMES} />
+            <TeeTimeBooking slotsForDate={teeSheetFor} />
         </KioskScreen>
     ),
 };
@@ -173,7 +173,7 @@ export const BookATimeMonthView: Story = {
                 </StepFooter>
             }
         >
-            <TeeTimeBooking slots={TEE_TIMES} dateMode="month" />
+            <TeeTimeBooking slotsForDate={teeSheetFor} dateMode="month" />
         </KioskScreen>
     ),
 };
@@ -200,7 +200,7 @@ export const AvailableRates: Story = {
                     </StepFooter>
                 }
             >
-                <TeeTimeBooking slots={TEE_TIMES} />
+                <TeeTimeBooking slotsForDate={teeSheetFor} />
                 <RatePickerDialog isOpen onOpenChange={() => {}} time="11:30 AM" rates={RATES_FOR_TIME("11:30 AM")} onConfirm={setRate} />
                 {/* The confirmed rate is held so the story is a working step
                     rather than a still: tapping Confirm resolves a real value. */}

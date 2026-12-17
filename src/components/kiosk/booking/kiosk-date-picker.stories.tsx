@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { KioskDatePicker, type DayAvailability } from "@/components/kiosk/booking/kiosk-date-picker";
+import { type DayAvailability, KioskDatePicker } from "@/components/kiosk/booking/kiosk-date-picker";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame } from "@/kiosk/story-helpers";
 

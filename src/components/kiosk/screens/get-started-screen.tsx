@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { ChoiceCard, type ChoiceOption } from "@/components/kiosk/choice-card";
+import { KioskScrollbar } from "@/components/kiosk/kiosk-scrollbar";
 import { useCourseBrand } from "@/providers/course-brand";
 import { cx } from "@/utils/cx";
 
@@ -98,20 +99,30 @@ export const GetStartedScreen = ({
 }) => {
     const brand = useCourseBrand();
     const scrollRef = useRef<HTMLDivElement>(null);
+    const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
     const [hasMoreBelow, setHasMoreBelow] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
+    // Up to six cards fit in three rows under the full heading, so that hub never
+    // scrolls: no fade, no collapsing heading (Dec 17). Collapsing used to make
+    // six fit, which put the scroll back at the top, which opened the heading
+    // again, so the screen fought every scroll. Seven or more scroll as before.
+    const scrolls = options.length > 6;
 
     // The fade is a promise of more, so it shows only while there is more:
     // never on a hub that fits, and gone once the last row is in view.
     const measure = useCallback(() => {
         const el = scrollRef.current;
-        if (!el) return;
+        if (!el || !scrolls) {
+            setHasMoreBelow(false);
+            setIsCollapsed(false);
+            return;
+        }
         setHasMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
         // Collapse past 24px, expand only back at the very top. The gap between
         // the two stops the heading flickering when a scroll comes to rest
         // near the threshold — collapsing itself changes the scroller's height.
         setIsCollapsed((was) => (was ? el.scrollTop > 2 : el.scrollTop > 24));
-    }, []);
+    }, [scrolls]);
     useEffect(() => {
         const el = scrollRef.current;
         if (!el) return;
@@ -152,7 +163,14 @@ export const GetStartedScreen = ({
             </h1>
 
             <div className="relative mt-6 min-h-0 w-full flex-1">
-                <div ref={scrollRef} onScroll={measure} className="scrollbar-hide h-full overflow-y-auto overscroll-contain">
+                <div
+                    ref={(el) => {
+                        scrollRef.current = el;
+                        setScroller(el);
+                    }}
+                    onScroll={measure}
+                    className={cx("scrollbar-hide h-full overscroll-contain", scrolls ? "overflow-y-auto" : "overflow-hidden")}
+                >
                     {/* Two rows sit low in the space, as the four-card reference
                     draws them; three rows fill it and centre. Not one rule with a
                     shrinking margin — CSS has no "147 unless it does not fit" — and
@@ -166,7 +184,7 @@ export const GetStartedScreen = ({
                             className={cx(
                                 "grid w-full grid-cols-2 gap-[18px] px-16",
                                 options.length > 4 ? "my-auto py-2" : "mt-[123px] mb-auto",
-                                hasMoreBelow || options.length > 6 ? "pb-24" : "",
+                                scrolls && "pb-24",
                             )}
                         >
                             {options.map((option) => (
@@ -180,16 +198,24 @@ export const GetStartedScreen = ({
                     aria-hidden="true"
                     className={cx(
                         "pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-bg-primary via-bg-primary/80 to-transparent transition-opacity duration-200 ease-linear",
-                        hasMoreBelow ? "opacity-100" : "opacity-0",
+                        scrolls && hasMoreBelow ? "opacity-100" : "opacity-0",
                     )}
                 />
+
+                {/* Seven or more cards: a scrollbar in the right gutter, which the
+                    cards' 64px side margin already leaves free. */}
+                {scrolls && <KioskScrollbar target={scroller} size="sm" className="absolute top-2 right-3 bottom-10 z-10" />}
             </div>
 
             <button
                 type="button"
                 onClick={onBack}
                 // Outside the scroller, so it never moves and never sits under the fade.
-                className="relative z-10 mt-6 mb-[103px] h-[58px] w-[354px] shrink-0 rounded-xl bg-primary text-[24px] text-tertiary ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:bg-secondary"
+                // Six cards: a little lower (Dec 17), so the third row has room above it.
+                className={cx(
+                    "relative z-10 mt-6 h-[58px] w-[354px] shrink-0 rounded-xl bg-primary text-[24px] text-tertiary ring-1 ring-border-secondary transition duration-100 ease-linear ring-inset active:bg-secondary",
+                    options.length > 4 && !scrolls ? "mb-[72px]" : "mb-[103px]",
+                )}
             >
                 Go Back
             </button>

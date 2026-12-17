@@ -2,7 +2,8 @@
 
 import { Minus, Plus } from "@untitledui/icons";
 import { KioskKey } from "@/components/kiosk/keyboard/kiosk-key";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ScrollFade } from "@/components/kiosk/scroll-fade";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import type { MenuItem } from "@/data/menu-catalog";
 import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
@@ -66,7 +67,7 @@ export const OrderReviewScreen = ({
                 <h1 className="text-[44px] leading-none font-bold text-primary">Your Order</h1>
             </header>
 
-            <div className="mt-6 scrollbar-hide min-h-0 flex-1 overflow-y-auto px-16">
+            <ScrollFade className="mt-6" contentClassName="pr-4 pl-16" scrollbarClassName="pb-2">
                 {lines.length === 0 ? (
                     <div className="flex flex-col items-center py-20 text-center">
                         <img src={assetUrl("screen-assets/order/empty-bag.svg")} alt="" aria-hidden="true" className="h-[240px] w-[120px] object-contain" />
@@ -77,7 +78,7 @@ export const OrderReviewScreen = ({
                         <OrderLineRow key={line.item.id} line={line} onChangeQuantity={onChangeQuantity} onRemove={onRemove} onViewDetails={onViewDetails} />
                     ))
                 )}
-            </div>
+            </ScrollFade>
 
             {showTotals && (
                 <div className="shrink-0 border-t border-secondary px-16 pt-5 pb-6">

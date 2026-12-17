@@ -6,6 +6,7 @@ import { KioskSessionProvider } from "@/providers/kiosk-session";
 import { deepLinkState } from "./deep-link-state";
 import { DemoScenarioViewport, foundByCode, personaFromUrl, signsIn } from "./demo-scenarios";
 import { LogInTroubleProvider } from "./log-in-trouble";
+import { LogOutConfirmProvider } from "./log-out-confirm";
 import { NavigationProvider, type ScreenId, useNavigation } from "./navigation";
 import { PrototypeProvider } from "./prototype-state";
 import { PrototypeUrlSync } from "./prototype-url-sync";
@@ -182,7 +183,10 @@ const PrototypeSession = () => {
                         <DemoScenarioViewport initialId={entry.personaId}>
                             {/* Inside the kiosk frame, so the log-in trouble card portals into the panel. */}
                             <LogInTroubleProvider>
-                                <CurrentScreen />
+                                {/* Log out mid-order asks first (Dec 17). */}
+                                <LogOutConfirmProvider>
+                                    <CurrentScreen />
+                                </LogOutConfirmProvider>
                             </LogInTroubleProvider>
                         </DemoScenarioViewport>
                     </BookingActivityProvider>

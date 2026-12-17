@@ -43,12 +43,8 @@ export const DestructiveConfirmFullScreen = ({
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         art={
-            <img
-                src={assetUrl("screen-assets/order/cancel-icon.svg")}
-                alt=""
-                aria-hidden="true"
-                className="h-[180px] w-[160px] object-contain"
-            />
+            // Dec 17: a rendered warning sign (Higgsfield) in place of the flat SVG.
+            <img src={assetUrl("screen-assets/order/cancel-warning.webp")} alt="" aria-hidden="true" className="h-[197px] w-[240px] object-contain" />
         }
         title={title}
         subtitle={body}
@@ -116,7 +112,7 @@ export const CheckoutMethodFullScreen = ({
                         <button
                             type="button"
                             onClick={onStartOver}
-                            className="h-[45px] w-[355px] rounded-lg text-[18px] text-tertiary ring-1 ring-border-primary ring-inset transition duration-100 ease-linear active:bg-secondary"
+                            className="h-[45px] w-[355px] rounded-lg text-[18px] text-tertiary ring-1 ring-border-primary transition duration-100 ease-linear ring-inset active:bg-secondary"
                         >
                             Start Over
                         </button>

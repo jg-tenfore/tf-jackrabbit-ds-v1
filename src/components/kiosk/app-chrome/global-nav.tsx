@@ -40,6 +40,8 @@ export const GlobalNav = ({
     onHowToLogIn,
     /** What the wallet drawer does when tapped closed. Omit to open the prompt and scan in place. */
     onLogIn,
+    /** What Log out does. Omit to sign out at once; the prototype asks first when the bag has items (Dec 17). */
+    onSignOut,
     /**
      * Whether an order exists at all. Defaults to "there is something in it",
      * but must be settable independently: the reference draws the bag with a 0
@@ -63,6 +65,7 @@ export const GlobalNav = ({
     onStartOver?: () => void;
     onHowToLogIn?: () => void;
     onLogIn?: () => void;
+    onSignOut?: () => void;
     isPromptExpanded?: boolean;
     isCompact?: boolean;
     className?: string;
@@ -80,8 +83,10 @@ export const GlobalNav = ({
 
     const handleStartOver = () => {
         setIsExpandedInternal(false);
-        resetSession();
-        onStartOver?.();
+        // A screen that handles Start Over decides what it clears: signed in, the
+        // prototype keeps the person and returns to the menu (Dec 17).
+        if (onStartOver) onStartOver();
+        else resetSession();
     };
 
     return (
@@ -97,7 +102,11 @@ export const GlobalNav = ({
                     the rail reserves its width with padding instead. */}
                 <div className="absolute right-16 bottom-0">
                     {isAuthenticated ? (
-                        <SignedInCard firstName={member.firstName} onSignOut={signOut} className={isCompact ? "h-[90px] gap-1.5 pt-2.5 pb-2" : undefined} />
+                        <SignedInCard
+                            firstName={member.firstName}
+                            onSignOut={onSignOut ?? signOut}
+                            className={isCompact ? "h-[90px] gap-1.5 pt-2.5 pb-2" : undefined}
+                        />
                     ) : (
                         <WalletDrawer
                             isExpanded={isExpanded}

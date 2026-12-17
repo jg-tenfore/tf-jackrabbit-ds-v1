@@ -22,17 +22,20 @@ import {
     StepFooter,
 } from "@/components/kiosk/booking/booking-review-sections";
 import { DueBar, PriceBreakdown, VenueSummary } from "@/components/kiosk/booking/booking-summary";
+import { BookingUpdatesInfoSheet } from "@/components/kiosk/booking/booking-updates-info";
 import { GroupSizeSelector } from "@/components/kiosk/booking/segmented-selector";
 import type { TeeTimeSlot } from "@/components/kiosk/booking/slot-card";
 import type { BookingStep } from "@/components/kiosk/booking/step-rail";
 import { TeeTimeBooking } from "@/components/kiosk/booking/tee-time-booking";
 import { KioskButton } from "@/components/kiosk/kiosk-button";
-import { TEE_TIMES, VENUE, centsToUsd } from "@/data/booking";
+import { VENUE, centsToUsd, teeSheetFor } from "@/data/booking";
+import { BOOKING_IMAGES } from "@/data/booking-images";
 import { COURSES } from "@/data/sagamore";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
+import { useLogOut } from "@/prototype/log-out-confirm";
 import { useNavigation } from "@/prototype/navigation";
 import { type BookingDraft, usePrototype } from "@/prototype/prototype-state";
-import { registerSessionReset, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
+import { registerSessionReset, useOpenLogIn, useStartOver } from "@/prototype/session-lifecycle";
 
 /**
  * The booking flow — one set of screens serving a tee time, a simulator bay and
@@ -261,12 +264,14 @@ const priceLinesFor = (draft: BookingDraft, choice: BookingChoice) => {
 export const PrototypeGlobalNav = ({ isPromptExpanded, className }: { isPromptExpanded?: boolean; className?: string }) => {
     const { itemCount, totalCents } = usePrototype();
     const { go } = useNavigation();
-    const endSession = useEndSession();
+    const endSession = useStartOver();
+    const logOut = useLogOut();
     // Log In from inside a task asks the same question as from the attract screen.
     const openLogIn = useOpenLogIn();
 
     return (
         <GlobalNav
+            onSignOut={logOut}
             cartCount={itemCount}
             cartTotal={totalCents / 100}
             hasOrder={itemCount > 0}
@@ -300,7 +305,7 @@ const formatDate = (date: Date) => date.toLocaleDateString("en-US", { weekday: "
  * is certainly correct rather than rendering an empty summary.
  */
 const NoBookingScreen = () => {
-    const endSession = useEndSession();
+    const endSession = useStartOver();
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
@@ -347,13 +352,13 @@ export const BookingWhenRoute = () => {
                 scroll={false}
                 footer={
                     <StepFooter>
-                        <BookingActionBar backLabel="Back" onBack={back} />
+                        <ActivityBackBar onBack={back} className="pl-[232px]" />
                         <PrototypeGlobalNav />
                     </StepFooter>
                 }
             >
                 <TeeTimeBooking
-                    slots={TEE_TIMES}
+                    slotsForDate={teeSheetFor}
                     onSelectSlot={(rate, selectedDate) => {
                         setTeeRate(rate);
                         setBooking({ ...draft, date: selectedDate, startTime: rate.time });
@@ -571,6 +576,8 @@ export const BookingReviewRoute = () => {
     const { go, goBack, canGoBack } = useNavigation();
 
     const [wantsUpdates, setWantsUpdates] = useState(true);
+
+    const [isUpdatesInfoOpen, setIsUpdatesInfoOpen] = useState(false);
     const [occasion, setOccasion] = useState<string | null>(null);
 
     if (!booking) return <NoBookingScreen />;
@@ -609,6 +616,7 @@ export const BookingReviewRoute = () => {
                         date={formatDate(booking.date)}
                         duration={booking.durationLabel}
                         startTime={booking.startTime}
+                        image={BOOKING_IMAGES[booking.kind]}
                     />
                 </BookingReviewSection>
 
@@ -636,7 +644,8 @@ export const BookingReviewRoute = () => {
                 </BookingReviewSection>
 
                 <BookingReviewSection>
-                    <BookingUpdatesToggle isSelected={wantsUpdates} onChange={setWantsUpdates} />
+                    <BookingUpdatesToggle isSelected={wantsUpdates} onChange={setWantsUpdates} onLearnMore={() => setIsUpdatesInfoOpen(true)} />
+                    <BookingUpdatesInfoSheet isOpen={isUpdatesInfoOpen} onOpenChange={setIsUpdatesInfoOpen} />
                 </BookingReviewSection>
 
                 <BookingReviewSection>

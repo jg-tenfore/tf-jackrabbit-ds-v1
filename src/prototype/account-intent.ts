@@ -1,5 +1,7 @@
 import type { DemoPersona } from "@/data/demo-personas";
 import type { Member } from "@/data/members";
+import type { Reservation } from "@/data/reservations";
+import { registerSessionReset } from "./session-lifecycle";
 
 /**
  * Whether the email and code screens are creating an account or logging in (Dec 16).
@@ -12,8 +14,19 @@ import type { Member } from "@/data/members";
  */
 let intent: boolean | null = null;
 
-export const startCreatingAccount = () => {
+/** A booking found by its confirmation number, to check in once the account exists (Dec 17). */
+let checkInAfter: Reservation | null = null;
+
+export const startCreatingAccount = (thenCheckIn?: Reservation) => {
     intent = true;
+    checkInAfter = thenCheckIn ?? null;
+};
+
+/** Read and clear the booking to check in after the account is made. */
+export const takeCheckInAfter = () => {
+    const reservation = checkInAfter;
+    checkInAfter = null;
+    return reservation;
 };
 
 export const startLoggingIn = () => {
@@ -35,6 +48,7 @@ export const emailedAddress = () => emailedTo;
 export const finishAccountIntent = () => {
     intent = null;
     emailedTo = null;
+    checkInAfter = null;
 };
 
 /** A just-made account for someone who had none: named from the email, nothing booked. */
@@ -52,3 +66,6 @@ export const newAccountFor = (email: string): Member => {
         email,
     };
 };
+
+// A session that ends partway through leaves no intent behind for the next person.
+registerSessionReset(() => finishAccountIntent());

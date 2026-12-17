@@ -3,7 +3,7 @@
 import { Calendar, Check, GraduationHat02, Plus, Star01 } from "@untitledui/icons";
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { KioskButton } from "@/components/kiosk/kiosk-button";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import type { MenuItem } from "@/data/menu-catalog";
 import { cx } from "@/utils/cx";
 

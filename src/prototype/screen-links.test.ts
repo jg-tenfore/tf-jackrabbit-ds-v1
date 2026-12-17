@@ -46,7 +46,10 @@ describe("prototype feedback links", () => {
 
     it("seeds the checkout cart but leaves ordinary entry and browsing screens empty", () => {
         const seed = (screen: string) => deepLinkState(readScreenLink(new URL(`${base}?screen=${screen}`)));
-        expect(seed("checkout-method").lines).toHaveLength(1);
+        // The review and checkout carry a bucket of range balls beside the food (Dec 17).
+        expect(seed("checkout-method").lines.map((l) => l.kind)).toEqual(["menu", "range"]);
+        expect(seed("order-review").lines.map((l) => l.kind)).toEqual(["menu", "range"]);
+        expect(seed("enter-name").lines).toHaveLength(1);
         expect(seed("enter-name").lines[0].priceCents).toBeGreaterThan(0);
         expect(seed("menu").lines).toEqual([]);
         expect(seed("attract").lines).toEqual([]);

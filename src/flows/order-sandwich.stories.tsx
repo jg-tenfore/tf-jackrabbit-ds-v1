@@ -13,7 +13,7 @@ import { CustomizeItemScreen } from "@/components/kiosk/order/customize-item-scr
 import { FollowInstructionsScreen } from "@/components/kiosk/order/follow-instructions-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { TakeoutChoiceScreen } from "@/components/kiosk/order/takeout-choice-screen";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
 import { MEMBERS } from "@/data/members";
 import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";

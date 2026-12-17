@@ -10,7 +10,7 @@ import { HomeScreen } from "@/components/kiosk/screens/home-screen";
 import { OrderReviewScreen, type OrderLine } from "@/components/kiosk/order/order-review-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { TakeoutChoiceScreen } from "@/components/kiosk/order/takeout-choice-screen";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
 import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";

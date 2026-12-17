@@ -43,41 +43,45 @@ export const StepRail = ({
         // their inner edge shows, exactly as drawn in the references.
         className={cx("absolute top-0 -left-16 z-10 flex w-[272px] flex-col", className)}
     >
-        {steps.map((step) => {
-            const isComplete = completedStepIds.includes(step.id);
-            const isCurrent = step.id === currentStepId;
-            const isReachable = isComplete || isCurrent;
+        {/* One card with hairline rules, like the menu rail (Dec 17) — a stack
+            of separately rounded cards read as jagged at the right edge. */}
+        <RailGroup>
+            {steps.map((step) => {
+                const isComplete = completedStepIds.includes(step.id);
+                const isCurrent = step.id === currentStepId;
+                const isReachable = isComplete || isCurrent;
 
-            return (
-                <button
-                    key={step.id}
-                    type="button"
-                    disabled={!isReachable}
-                    onClick={() => onStepSelect?.(step.id)}
-                    aria-current={isCurrent ? "step" : undefined}
-                    className={cx(
-                        "flex h-[68px] items-center gap-3 rounded-r-2xl bg-primary pr-6 pl-20 text-left shadow-sm ring-1 ring-border-secondary transition duration-100 ease-linear",
-                        !isReachable && "cursor-not-allowed",
-                    )}
-                >
-                    <StepMarker state={stepStateFor(step.id, currentStepId, completedStepIds)} />
-                    <span
+                return (
+                    <button
+                        key={step.id}
+                        type="button"
+                        disabled={!isReachable}
+                        onClick={() => onStepSelect?.(step.id)}
+                        aria-current={isCurrent ? "step" : undefined}
                         className={cx(
-                            // nowrap: a two-word step label ("Bay location")
-                            // wraps and breaks the rail's fixed row height.
-                            "text-lg whitespace-nowrap",
-                            isCurrent
-                                ? "font-semibold text-brand-secondary underline decoration-2 underline-offset-8"
-                                : isComplete
-                                  ? "text-primary"
-                                  : "text-quaternary",
+                            "flex h-[68px] items-center gap-3 pr-6 pl-20 text-left transition duration-100 ease-linear active:bg-secondary",
+                            !isReachable && "cursor-not-allowed",
                         )}
                     >
-                        {step.label}
-                    </span>
-                </button>
-            );
-        })}
+                        <StepMarker state={stepStateFor(step.id, currentStepId, completedStepIds)} />
+                        <span
+                            className={cx(
+                                // nowrap: a two-word step label ("Bay location")
+                                // wraps and breaks the rail's fixed row height.
+                                "text-lg whitespace-nowrap",
+                                isCurrent
+                                    ? "font-semibold text-brand-secondary underline decoration-[3px] underline-offset-[10px]"
+                                    : isComplete
+                                      ? "text-primary"
+                                      : "text-quaternary",
+                            )}
+                        >
+                            {step.label}
+                        </span>
+                    </button>
+                );
+            })}
+        </RailGroup>
     </nav>
 );
 
@@ -98,7 +102,8 @@ export const FilterRail = ({
 }) => (
     <nav aria-label="Tee sheet filters" className={cx("absolute top-0 -left-16 z-10 flex w-[272px] flex-col gap-5", className)}>
         {groups.map((group) => (
-            <div key={group.id} className="flex flex-col">
+            // One card per group with hairline rules, matching the menu rail.
+            <RailGroup key={group.id}>
                 {group.options.map((option) => {
                     const isActive = values[group.id] === option.id;
                     return (
@@ -107,12 +112,12 @@ export const FilterRail = ({
                             type="button"
                             onClick={() => onChange(group.id, option.id)}
                             aria-pressed={isActive}
-                            className="flex h-16 items-center rounded-r-2xl bg-primary pr-6 pl-20 text-left shadow-sm ring-1 ring-border-secondary transition duration-100 ease-linear active:bg-secondary"
+                            className="flex h-16 items-center pr-6 pl-20 text-left transition duration-100 ease-linear active:bg-secondary"
                         >
                             <span
                                 className={cx(
                                     "text-lg whitespace-nowrap",
-                                    isActive ? "font-semibold text-brand-secondary underline decoration-2 underline-offset-8" : "text-primary",
+                                    isActive ? "font-semibold text-brand-secondary underline decoration-[3px] underline-offset-[10px]" : "text-primary",
                                 )}
                             >
                                 {option.label}
@@ -120,7 +125,7 @@ export const FilterRail = ({
                         </button>
                     );
                 })}
-            </div>
+            </RailGroup>
         ))}
     </nav>
 );
@@ -173,6 +178,8 @@ export const CategoryRail = ({
     const brand = useCourseBrand();
 
     return (
+        // Never scrolls: the catalogue is kept to seven categories so every row
+        // is visible at once (see MENU_CATEGORIES).
         <nav aria-label="Menu categories" className={cx("absolute top-0 -left-16 z-10 flex w-[272px] flex-col gap-5", className)}>
             {/* Centred in the *visible* tile, as the store references draw it.
                 `pl-16` is the 64px the canvas clips off the left, so centring
@@ -224,7 +231,7 @@ const RailRow = ({ entry, isActive = false, onPress }: { entry: RailEntry; isAct
             // Full row height. The exports are 128x128 with the artwork inset in
             // its box, so a 32px slot was drawing a ~24px glyph — which is why
             // these read as small next to their labels at any label size.
-            <img src={entry.iconSrc} alt="" aria-hidden="true" className="size-16 shrink-0 object-contain" />
+            <img src={entry.iconSrc} alt="" aria-hidden="true" className="size-16 shrink-0 object-contain mix-blend-multiply" />
         ) : (
             <span data-placeholder-asset="category-icon" className="size-7 shrink-0 rounded bg-secondary" aria-hidden="true" />
         )}

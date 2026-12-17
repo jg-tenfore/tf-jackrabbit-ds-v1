@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { CalendarCheck01, Clock, Flag01, Hourglass01 } from "@untitledui/icons";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { cx } from "@/utils/cx";
 
 export interface SummaryLine {
@@ -33,9 +34,12 @@ export const VenueSummary = ({
     date,
     duration,
     startTime,
+    image,
     className,
 }: {
     venueName: string;
+    /** The activity's product shot (tee time, simulator bay…), beside the venue name. */
+    image?: string;
     address?: string;
     resource?: string;
     date?: string;
@@ -44,9 +48,12 @@ export const VenueSummary = ({
     className?: string;
 }) => (
     <div className={cx("flex flex-col gap-4", className)}>
-        <div className="flex flex-col gap-1">
-            <h2 className="text-4xl font-bold text-primary">{venueName}</h2>
-            {address && <p className="text-lg text-tertiary">{address}</p>}
+        <div className="flex items-center gap-5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h2 className="text-4xl font-bold text-primary">{venueName}</h2>
+                {address && <p className="text-lg text-tertiary">{address}</p>}
+            </div>
+            {image && <ProductImage src={image} alt="" className="size-24 shrink-0 rounded-2xl bg-primary ring-1 ring-border-secondary" />}
         </div>
 
         <dl className="flex flex-col gap-3">

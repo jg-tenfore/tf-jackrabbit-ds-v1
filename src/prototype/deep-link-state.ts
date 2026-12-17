@@ -41,6 +41,7 @@ export const deepLinkState = (link: ScreenLink, checkIn?: Reservation) => {
     // The ball code screen issues codes for the range lines in the cart, so a
     // direct link to it brings a medium bucket along.
     const medium = RANGE_BUCKETS[1];
+    const withBucket = link.screen === "order-review" || link.screen === "checkout-method";
     // A direct link to the upsell arrives already checking in: to the linked
     // scenario's first booking (`?who=`), else the demo member's 10:30 tee time.
     const today = checkIn ?? TODAY_RESERVATIONS[0];
@@ -80,6 +81,23 @@ export const deepLinkState = (link: ScreenLink, checkIn?: Reservation) => {
                           quantity: 1,
                           image: item.image,
                       },
+                      // The review shows a mixed bag (Dec 17): food plus a bucket
+                      // of range balls, so bucket details and Order More back to
+                      // the range can be tried from a direct link.
+                      ...(withBucket
+                          ? [
+                                {
+                                    lineId: "demo-bucket",
+                                    kind: "range" as const,
+                                    name: medium.name,
+                                    priceCents: medium.priceCents,
+                                    quantity: 1,
+                                    image: medium.image,
+                                    modifiers: [`About ${medium.ballCount} balls`],
+                                    rangeBucketId: medium.id,
+                                },
+                            ]
+                          : []),
                   ]
                 : [];
 
