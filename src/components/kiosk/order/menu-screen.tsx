@@ -26,6 +26,7 @@ export const MenuScreen = ({
     initialCategoryId = "sandwiches",
     onSelectItem,
     onCategoryChange,
+    onHome,
     soldOutIds = [],
     favoriteIds = DEMO_FAVORITE_IDS,
     recentIds = DEMO_RECENT_IDS,
@@ -41,6 +42,11 @@ export const MenuScreen = ({
      * snapping to Sandwiches.
      */
     onCategoryChange?: (categoryId: string) => void;
+    /**
+     * Home in the rail. Set, it leaves the menu for the store's front page (Dec 17), which
+     * is Home for a guest and a member alike; unset, Home stays a menu collection.
+     */
+    onHome?: () => void;
     soldOutIds?: string[];
     favoriteIds?: string[];
     recentIds?: string[];
@@ -59,6 +65,7 @@ export const MenuScreen = ({
                 categories={[...MENU_CATEGORIES]}
                 activeCategoryId={categoryId}
                 onSelect={(id) => {
+                    if (id === "home" && onHome) return onHome();
                     if ([...MENU_CATEGORIES, ...MENU_DESTINATIONS].some((c) => c.id === id)) {
                         setCategoryId(id);
                         setSubFilter("All");

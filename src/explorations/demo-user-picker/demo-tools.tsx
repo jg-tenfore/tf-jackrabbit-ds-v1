@@ -2,25 +2,16 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, RefreshCcw01 } from "@untitledui/icons";
+import { Badge } from "@/components/base/badges/badges";
+import { Button } from "@/components/base/buttons/button";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
 import { ATTRACT_OPTIONS_WITH_ACTIVITIES_AND_RANGE } from "@/components/kiosk/screens/get-started-screen";
 import { HomeScreen } from "@/components/kiosk/screens/home-screen";
 import { WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
-import { Badge } from "@/components/base/badges/badges";
-import { Button } from "@/components/base/buttons/button";
-import {
-    DEFAULT_PERSONA,
-    DEMO_CLOCK,
-    DEMO_PERSONAS,
-    type DemoPersona,
-    PERSONA_GROUPS,
-    accountLabel,
-    dueLabel,
-    landingLabel,
-} from "@/data/demo-personas";
-import { MENU_ITEMS } from "@/data/menu-catalog";
+import { DEFAULT_PERSONA, DEMO_CLOCK, DEMO_PERSONAS, type DemoPersona, PERSONA_GROUPS, accountLabel, dueLabel, landingLabel } from "@/data/demo-personas";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KIOSK_HEIGHT, KIOSK_WIDTH } from "@/kiosk/constants";
 import { KioskFrame, KioskScreen } from "@/kiosk/kiosk-frame";
 import { useKioskSession } from "@/providers/kiosk-session";
@@ -33,8 +24,6 @@ import { useKioskSession } from "@/providers/kiosk-session";
  * kiosk scaled into the window on a dark backdrop, with room for a tool beside or
  * over it). Each option only differs in how the presenter picks.
  */
-
-const FEATURED = MENU_ITEMS.filter((item) => ["cheeseburger", "chicken-sandwich", "soft-pretzel"].includes(item.id));
 
 /** Sign in as a scenario, by scan or at once, and remember where it lands. */
 export const useDemoRun = (initial: DemoPersona = DEFAULT_PERSONA) => {
@@ -96,7 +85,7 @@ export const DemoKiosk = ({ landed, onLogIn, onStartOver }: { landed: DemoPerson
     if (landed.lands === "home") {
         return (
             <KioskScreen scroll={false} footer={nav}>
-                <HomeScreen featuredTitle="New This Week" featuredItems={FEATURED} />
+                <HomeScreen sections={STORE_HOME_SECTIONS} />
             </KioskScreen>
         );
     }
@@ -130,7 +119,10 @@ export const DemoStage = ({ children, rail, railWidth = 0, floating }: { childre
                 </div>
             )}
             <div className="flex min-w-0 flex-1 items-center justify-center">
-                <div className="relative shrink-0 overflow-hidden rounded-2xl shadow-2xl" style={{ width: KIOSK_WIDTH * scale, height: KIOSK_HEIGHT * scale, visibility: scale ? "visible" : "hidden" }}>
+                <div
+                    className="relative shrink-0 overflow-hidden rounded-2xl shadow-2xl"
+                    style={{ width: KIOSK_WIDTH * scale, height: KIOSK_HEIGHT * scale, visibility: scale ? "visible" : "hidden" }}
+                >
                     <div className="absolute top-0 left-0 origin-top-left" style={{ width: KIOSK_WIDTH, height: KIOSK_HEIGHT, transform: `scale(${scale})` }}>
                         <KioskFrame target="design">
                             <div className="relative size-full">{children}</div>
@@ -259,7 +251,11 @@ export const PresenterPill = ({
     }
 
     return (
-        <div role="region" aria-label="Demo user" className="fixed right-4 bottom-4 z-50 w-[360px] rounded-2xl bg-primary p-4 shadow-xl ring-1 ring-secondary_alt">
+        <div
+            role="region"
+            aria-label="Demo user"
+            className="fixed right-4 bottom-4 z-50 w-[360px] rounded-2xl bg-primary p-4 shadow-xl ring-1 ring-secondary_alt"
+        >
             <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-primary">Demo user</p>
                 <button
@@ -317,8 +313,8 @@ export const PresenterPill = ({
             </Button>
 
             <p className="mt-3 border-t border-secondary pt-3 text-xs leading-snug text-quaternary">
-                Or tap Log In on the kiosk: it signs in as whoever is picked here. Demo clock {DEMO_CLOCK}. Add <code className="font-mono">?presenter=0</code> to
-                hide this panel.
+                Or tap Log In on the kiosk: it signs in as whoever is picked here. Demo clock {DEMO_CLOCK}. Add <code className="font-mono">?presenter=0</code>{" "}
+                to hide this panel.
             </p>
         </div>
     );

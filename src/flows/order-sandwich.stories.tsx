@@ -6,17 +6,17 @@ import { SignedOutCard } from "@/components/kiosk/app-chrome/wallet-drawer";
 import { ProductDetailDialog } from "@/components/kiosk/modals/dialog-variants";
 import { CheckoutMethodFullScreen, DestructiveConfirmFullScreen } from "@/components/kiosk/modals/full-screen-variants";
 import { AddedToBagScreen } from "@/components/kiosk/order/added-to-bag-screen";
-import { MenuScreen } from "@/components/kiosk/order/menu-screen";
-import { HomeScreen } from "@/components/kiosk/screens/home-screen";
-import { OrderReviewScreen, type OrderLine } from "@/components/kiosk/order/order-review-screen";
 import { CustomizeItemScreen } from "@/components/kiosk/order/customize-item-screen";
 import { FollowInstructionsScreen } from "@/components/kiosk/order/follow-instructions-screen";
+import { MenuScreen } from "@/components/kiosk/order/menu-screen";
+import { type OrderLine, OrderReviewScreen } from "@/components/kiosk/order/order-review-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { TakeoutChoiceScreen } from "@/components/kiosk/order/takeout-choice-screen";
 import { ProductImage } from "@/components/kiosk/product-image/product-image";
-import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
+import { HomeScreen } from "@/components/kiosk/screens/home-screen";
 import { MEMBERS } from "@/data/members";
-import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
+import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -49,11 +49,6 @@ const line = (id: string, quantity: number, modifiers?: string[]): OrderLine => 
     modifiers,
 });
 
-/** Merchandise with real pack shots, so the featured row is reviewable today. */
-const FEATURED = ["titleist-pro-v1-sleeve", "taylormade-tp5-sleeve", "titleist-avx-sleeve"]
-    .map((id) => PRO_SHOP_PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is (typeof PRO_SHOP_PRODUCTS)[number] => Boolean(p));
-
 /**
  * The store landing — where "Shop Food & Gear" arrives.
  *
@@ -74,7 +69,7 @@ export const StoreHome: Story = {
     decorators: [withKioskSession({ member: MEMBERS[0] }), withKioskFrame()],
     render: () => (
         <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} />}>
-            <HomeScreen featuredTitle="New Arrivals" featuredItems={FEATURED} />
+            <HomeScreen sections={STORE_HOME_SECTIONS} />
         </KioskScreen>
     ),
 };
@@ -205,15 +200,7 @@ export const YourOrder: Story = {
         return (
             <KioskScreen
                 scroll={false}
-                footer={
-                    <OrderSummaryNav
-                        subtotalCents={subtotal}
-                        taxCents={tax}
-                        onCompleteOrder={() => {}}
-                        onOrderMore={() => {}}
-                        onStartOver={() => {}}
-                    />
-                }
+                footer={<OrderSummaryNav subtotalCents={subtotal} taxCents={tax} onCompleteOrder={() => {}} onOrderMore={() => {}} onStartOver={() => {}} />}
             >
                 <OrderReviewScreen
                     lines={lines}
@@ -454,11 +441,7 @@ export const CustomizeItem: Story = {
     decorators: [withKioskSession({ member: MEMBERS[0] }), withKioskFrame()],
     render: () => (
         <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={1} cartTotal={13.99} />}>
-            <CustomizeItemScreen
-                item={MENU_ITEMS.find((i) => i.id === "chicken-sandwich")!}
-                onSave={() => {}}
-                onCancel={() => {}}
-            />
+            <CustomizeItemScreen item={MENU_ITEMS.find((i) => i.id === "chicken-sandwich")!} onSave={() => {}} onCancel={() => {}} />
         </KioskScreen>
     ),
 };

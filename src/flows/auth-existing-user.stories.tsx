@@ -12,7 +12,7 @@ import { WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-scree
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
 import { personaById } from "@/data/demo-personas";
 import { MANUAL_ENTRY_CODES, MEMBERS } from "@/data/members";
-import { MENU_ITEMS } from "@/data/menu-catalog";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -257,9 +257,6 @@ export const InvalidCode: Story = {
     ),
 };
 
-/** Three merchandised items under the shortcuts, standing in for "New Hats". */
-const FEATURED = MENU_ITEMS.filter((item) => ["cheeseburger", "chicken-sandwich", "soft-pretzel"].includes(item.id));
-
 /**
  * Where the flow lands: recognised, greeted, and put in front of the shop.
  *
@@ -275,7 +272,7 @@ export const SignedInHome: Story = {
     decorators: [withKioskSession({ member: MEMBERS[0] }), withKioskFrame()],
     render: () => (
         <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} onViewOrder={() => {}} onStartOver={() => {}} />}>
-            <HomeScreen featuredTitle="New This Week" featuredItems={FEATURED} onSelectCategory={() => {}} onSelectItem={() => {}} />
+            <HomeScreen sections={STORE_HOME_SECTIONS} onSelectCategory={() => {}} onSelectItem={() => {}} />
         </KioskScreen>
     ),
 };

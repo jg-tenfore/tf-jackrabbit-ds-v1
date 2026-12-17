@@ -70,7 +70,7 @@ export const WelcomeBackRoute = () => {
                 onGetHelp={() => setIsHelpOpen(true)}
                 onSeeAll={() => go("reservations")}
                 onBookTeeTime={bookAnother}
-                onOrderFood={() => go("menu")}
+                onOrderFood={() => go("home")}
             />
         </KioskScreen>
     );

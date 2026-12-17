@@ -162,6 +162,7 @@ export const MenuRoute = () => {
         <KioskScreen scroll={false} footer={<BrowseNav />}>
             <MenuScreen
                 initialCategoryId={categoryId}
+                onHome={() => go("home")}
                 favoriteIds={favoriteIds}
                 recentIds={recentIds}
                 onCategoryChange={(id) => setOrderFlow({ categoryId: id })}

@@ -117,7 +117,8 @@ const useGetStartedRouter = () => {
             if (mode === "authenticated") return go("welcome-back");
             return go(active?.noAccount ? "enter-confirmation" : "do-you-want-to-log-in");
         }
-        if (id === "shop") return go("menu");
+        // Shopping starts on Home (Dec 17), the same front page for a guest as for a member.
+        if (id === "shop") return go("home");
         if (id === "range-balls") return go("range-balls");
 
         const kind = id === "simulator" ? "simulator" : id === "pickleball" ? "pickleball" : "tee-time";
@@ -496,6 +497,8 @@ export const HomeRoute = () => {
             <HomeScreen
                 sections={STORE_HOME_SECTIONS}
                 onSelectCategory={(categoryId) => {
+                    // Home in the rail is this screen: nothing to open.
+                    if (categoryId === "home") return;
                     setOrderFlow({ categoryId });
                     go("menu");
                 }}

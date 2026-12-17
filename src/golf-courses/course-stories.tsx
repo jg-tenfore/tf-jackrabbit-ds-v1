@@ -11,16 +11,11 @@ import { StandbyBoardScreen } from "@/components/kiosk/screens/standby-board-scr
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
 import type { CourseBrand } from "@/data/courses";
 import { MEMBERS } from "@/data/members";
-import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withCourseBrand, withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
 type Story = StoryObj;
-
-/** The sleeves with real pack shots, as the store home story uses. */
-const FEATURED = ["titleist-pro-v1-sleeve", "taylormade-tp5-sleeve", "titleist-avx-sleeve"]
-    .map((id) => PRO_SHOP_PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is (typeof PRO_SHOP_PRODUCTS)[number] => Boolean(p));
 
 /**
  * The branded screens, built once for any course.
@@ -93,7 +88,7 @@ export const courseStories = (brand: CourseBrand) => {
             {
                 render: () => (
                     <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} />}>
-                        <HomeScreen featuredTitle="New Arrivals" featuredItems={FEATURED} />
+                        <HomeScreen sections={STORE_HOME_SECTIONS} />
                     </KioskScreen>
                 ),
             },

@@ -4,13 +4,13 @@ import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
 import { CodeInput } from "@/components/kiosk/keyboard/code-input";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
-import { HomeScreen, POPULAR_MIX_IDS } from "@/components/kiosk/screens/home-screen";
+import { HomeScreen } from "@/components/kiosk/screens/home-screen";
 import { HowToLogInScreen } from "@/components/kiosk/screens/how-to-log-in-screen";
 import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen";
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
 import { MEMBERS } from "@/data/members";
-import { MENU_ITEMS } from "@/data/menu-catalog";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -198,12 +198,7 @@ export const SignedInHome: Story = {
     decorators: [withKioskSession({ member: MEMBERS[0] }), withKioskFrame()],
     render: () => (
         <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} onViewOrder={() => {}} />}>
-            <HomeScreen
-                featuredTitle="Popular Right Now"
-                featuredItems={POPULAR_MIX_IDS.map((id) => MENU_ITEMS.find((i) => i.id === id)).filter((i) => i !== undefined)}
-                onSelectCategory={() => {}}
-                onSelectItem={() => {}}
-            />
+            <HomeScreen sections={STORE_HOME_SECTIONS} onSelectCategory={() => {}} onSelectItem={() => {}} />
         </KioskScreen>
     ),
 };
