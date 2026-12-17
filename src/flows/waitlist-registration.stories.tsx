@@ -7,9 +7,11 @@ import { BookingActionBar, StepFooter } from "@/components/kiosk/booking/booking
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { DEFAULT_STANDBY_COLUMNS, StandbyBoardScreen } from "@/components/kiosk/screens/standby-board-screen";
+import { CoursePickerDialog } from "@/components/kiosk/waitlist/course-choice";
 import { WaitlistGroupSizeScreen } from "@/components/kiosk/waitlist/group-size-screen";
 import { PlaceInLine } from "@/components/kiosk/waitlist/place-in-line";
 import { nextPlaceInLine, useLiveStandby } from "@/components/kiosk/waitlist/use-live-standby";
+import { waitlistCourseName } from "@/data/waitlist-courses";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 import { assetUrl } from "@/utils/asset-url";
@@ -38,9 +40,9 @@ Names are **first name plus last initial**. That is what makes a public board ac
 
 The **participant detail** screens are one \`EntryScreen\` four times over — first name, last name, phone, email — differing only in field, keyboard layout and placeholder. The avatar between subtitle and field is a new \`illustration\` slot on that template rather than a fourth copy of the screen.
 
-**Group Size** collects the party size the board displays (1–8+), with Transportation and Subcourse. **Added to Waitlist** is the sign-off: it shows the guest their place in line and party size, the same two numbers the board shows beside their name.
+**Group Size** collects the party size the board displays (1–8+), with Transportation and Course (called Subcourse in TenFore; golfers don't know the word, Dec 15). **Added to Waitlist** is the sign-off: it shows the guest their place in line and party size, the same two numbers the board shows beside their name.
 
-The rest of this flow's reference screens (course and time-window pick, notifications, checkout, subcourse picker) are not built yet.`,
+The rest of this flow's reference screens (course and time-window pick, notifications, checkout) are not built yet. The course picker is; see Reviews › Dec 16 – Waitlist course for the ways to ask.`,
             },
         },
     },
@@ -105,25 +107,25 @@ export const StandbyBoardQuiet: Story = {
 // ---------------------------------------------------------------------------
 
 /**
- * Group Size, Transportation and Subcourse for the waitlist entry.
+ * Group Size, Transportation and Course for the waitlist entry.
  *
  * Group Size is where the board's "4 players" comes from, so it runs 1–8 with
  * the last segment open-ended ("8+"), matching what the board can display.
- * Continue stays disabled until a subcourse is chosen, as in the references;
- * the Select Subcourse picker is not built yet, so its button stands in by
- * choosing "Main Course Only".
+ * Continue stays disabled until a course is chosen, as in the references.
+ * Select course opens the picker.
  */
 export const GroupSize: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: function GroupSizeStep() {
         const [groupSize, setGroupSize] = useState<number | null>(2);
         const [transport, setTransport] = useState<"walking" | "cart" | null>("cart");
-        const [subcourse, setSubcourse] = useState<string | null>(null);
+        const [course, setCourse] = useState<string | null>(null);
+        const [isPickingCourse, setIsPickingCourse] = useState(false);
         return (
             <KioskScreen
                 footer={
                     <StepFooter>
-                        <BookingActionBar onBack={() => {}} onBook={() => {}} bookLabel="Continue" isBookDisabled={!groupSize || !transport || !subcourse} />
+                        <BookingActionBar onBack={() => {}} onBook={() => {}} bookLabel="Continue" isBookDisabled={!groupSize || !transport || !course} />
                         <GlobalNav />
                     </StepFooter>
                 }
@@ -133,8 +135,18 @@ export const GroupSize: Story = {
                     onGroupSizeChange={setGroupSize}
                     transport={transport}
                     onTransportChange={setTransport}
-                    subcourse={subcourse}
-                    onSelectSubcourse={() => setSubcourse("Main Course Only")}
+                    course={waitlistCourseName(course)}
+                    onSelectCourse={() => setIsPickingCourse(true)}
+                />
+                <CoursePickerDialog
+                    key={String(isPickingCourse)}
+                    isOpen={isPickingCourse}
+                    onOpenChange={setIsPickingCourse}
+                    value={course}
+                    onConfirm={(id) => {
+                        setCourse(id);
+                        setIsPickingCourse(false);
+                    }}
                 />
             </KioskScreen>
         );

@@ -22,25 +22,36 @@ import { KioskFrame } from "@/kiosk/kiosk-frame";
  * panel rather than floating at 750px in the middle of it. Nothing here is
  * raster, so scaling up stays sharp.
  */
-export const PrototypeViewport = ({ children }: { children: ReactNode }) => {
+export const PrototypeViewport = ({ children, rail, railWidth = 0 }: { children: ReactNode; rail?: ReactNode; railWidth?: number }) => {
     // Starts at 0 and paints nothing: a first frame at scale 1 would flash a
     // clipped canvas before the measurement lands.
     const [scale, setScale] = useState(0);
 
     useEffect(() => {
-        const fit = () => setScale(Math.min(window.innerWidth / KIOSK_WIDTH, window.innerHeight / KIOSK_HEIGHT));
+        const fit = () => setScale(Math.min((window.innerWidth - railWidth) / KIOSK_WIDTH, window.innerHeight / KIOSK_HEIGHT));
         fit();
         window.addEventListener("resize", fit);
         return () => window.removeEventListener("resize", fit);
-    }, []);
+    }, [railWidth]);
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-black">
-            <div
-                className="shrink-0 origin-center"
-                style={{ width: KIOSK_WIDTH, height: KIOSK_HEIGHT, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }}
-            >
-                <KioskFrame target="design">{children}</KioskFrame>
+        <div className="fixed inset-0 flex overflow-hidden bg-black">
+            {/* The demo scenario list, when shown. It takes its width out of the fit. */}
+            {rail && (
+                <div className="h-full shrink-0 transition-[width] duration-100 ease-linear" style={{ width: railWidth }}>
+                    {rail}
+                </div>
+            )}
+            <div className="flex min-w-0 flex-1 items-center justify-center">
+                {/* Sized to the scaled kiosk so the flex box centres what is seen, not the 750px original. */}
+                <div className="relative shrink-0" style={{ width: KIOSK_WIDTH * scale, height: KIOSK_HEIGHT * scale }}>
+                    <div
+                        className="absolute top-0 left-0 origin-top-left"
+                        style={{ width: KIOSK_WIDTH, height: KIOSK_HEIGHT, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }}
+                    >
+                        <KioskFrame target="design">{children}</KioskFrame>
+                    </div>
+                </div>
             </div>
         </div>
     );

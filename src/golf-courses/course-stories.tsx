@@ -73,7 +73,7 @@ export const courseStories = (brand: CourseBrand) => {
         /** An entry screen, to show the mark at the head of the auth steps. */
         EnterYourEmail: branded({
             render: () => (
-                <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+                <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
                     <EntryScreen
                         title="Enter your email"
                         subtitle="Enter your email address to get started."

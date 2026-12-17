@@ -4,14 +4,14 @@ import { MENU_CATEGORIES, MENU_DESTINATIONS, MENU_ITEMS, type MenuItem } from "@
 import { collectionItems } from "@/data/menu-collections";
 import { PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
 import { RANGE_BUCKETS } from "@/data/range-catalog";
-import { TODAY_RESERVATIONS } from "@/data/reservations";
+import { type Reservation, TODAY_RESERVATIONS } from "@/data/reservations";
 import { COURSES } from "@/data/sagamore";
 import type { BookingDraft, CartLine } from "./prototype-state";
 import type { ScreenLink } from "./screen-links";
 import type { BookingChoice } from "./screens/booking-screens";
 
 /** Fresh links supply prerequisites; ordinary navigation keeps the live session. */
-export const deepLinkState = (link: ScreenLink) => {
+export const deepLinkState = (link: ScreenLink, checkIn?: Reservation) => {
     const catalog: MenuItem[] = [...MENU_ITEMS, ...PRO_SHOP_PRODUCTS];
     const item =
         collectionItems(link.category ?? "", catalog).find((item) => item.id === link.item) ?? catalog.find((item) => item.id === link.item) ?? MENU_ITEMS[0];
@@ -41,8 +41,9 @@ export const deepLinkState = (link: ScreenLink) => {
     // The ball code screen issues codes for the range lines in the cart, so a
     // direct link to it brings a medium bucket along.
     const medium = RANGE_BUCKETS[1];
-    // A direct link to the upsell arrives already checking in to the 10:30 tee time.
-    const today = TODAY_RESERVATIONS[0];
+    // A direct link to the upsell arrives already checking in: to the linked
+    // scenario's first booking (`?who=`), else the demo member's 10:30 tee time.
+    const today = checkIn ?? TODAY_RESERVATIONS[0];
     const lines: CartLine[] =
         link.screen === "check-in-extras"
             ? [
@@ -57,30 +58,30 @@ export const deepLinkState = (link: ScreenLink) => {
                   },
               ]
             : link.screen === "ball-code"
-            ? [
-                  {
-                      lineId: "demo-bucket",
-                      kind: "range",
-                      name: medium.name,
-                      priceCents: medium.priceCents,
-                      quantity: 1,
-                      image: medium.image,
-                      modifiers: [`About ${medium.ballCount} balls`],
-                      rangeBucketId: medium.id,
-                  },
-              ]
-            : needsCart
               ? [
                     {
-                        lineId: "demo-item",
-                        kind: "menu",
-                        name: item.name,
-                        priceCents: item.priceCents,
+                        lineId: "demo-bucket",
+                        kind: "range",
+                        name: medium.name,
+                        priceCents: medium.priceCents,
                         quantity: 1,
-                        image: item.image,
+                        image: medium.image,
+                        modifiers: [`About ${medium.ballCount} balls`],
+                        rangeBucketId: medium.id,
                     },
                 ]
-              : [];
+              : needsCart
+                ? [
+                      {
+                          lineId: "demo-item",
+                          kind: "menu",
+                          name: item.name,
+                          priceCents: item.priceCents,
+                          quantity: 1,
+                          image: item.image,
+                      },
+                  ]
+                : [];
 
     return { item, categoryId, choice, booking, lines };
 };

@@ -36,8 +36,11 @@ export const WalletDrawer = ({
      * above it and so takes no rounding of its own.
      */
     isCompact = false,
+    /** What a tap does instead of opening the prompt and scanning, e.g. go to "Do you want to log in?". */
+    onLogIn,
     className,
 }: {
+    onLogIn?: () => void;
     isExpanded: boolean;
     onExpandedChange: (next: boolean) => void;
     caption?: string;
@@ -52,6 +55,7 @@ export const WalletDrawer = ({
         <button
             type="button"
             onClick={() => {
+                if (onLogIn) return onLogIn();
                 if (!isExpanded) onExpandedChange(true);
                 beginScan();
             }}
@@ -63,7 +67,10 @@ export const WalletDrawer = ({
                 // illustration; repeating it in the drawer would say the same
                 // thing twice in the same glance. Collapsed, the illustration is
                 // the whole affordance, so the card grows to hold it.
-                isCompact ? "h-[90px] gap-1 rounded-t-2xl" : isExpanded ? "h-[114px]" : "h-[214px] rounded-t-2xl",
+                // Expanded, the tab is 2px taller than the 114px rail so it reaches up
+                // under the band. Flush, a scaled canvas lands the two edges on
+                // fractional pixels and a hairline of white shows between them.
+                isCompact ? "h-[90px] gap-1 rounded-t-2xl" : isExpanded ? "h-[116px] pt-0.5" : "h-[214px] rounded-t-2xl",
                 hasError ? "bg-error-solid" : "bg-brand-solid active:bg-brand-solid_hover",
                 className,
             )}
@@ -83,9 +90,7 @@ export const WalletDrawer = ({
             <span className={cx("leading-tight text-white/90", isCompact ? "text-[12px]" : "text-[14px]")}>
                 {isScanning ? "Reading your wallet…" : hasError ? "Try again" : caption}
             </span>
-            <span className={cx("leading-none font-bold", isCompact ? "text-[20px]" : "text-[27px]")}>
-                {hasError ? "Not recognized" : "Log In"}
-            </span>
+            <span className={cx("leading-none font-bold", isCompact ? "text-[20px]" : "text-[27px]")}>{hasError ? "Not recognized" : "Log In"}</span>
             {/* Always points down. It is not a disclosure triangle — it points at
                 the physical scanner below the screen, which is where "tap your
                 wallet below" is telling the user to reach. */}
@@ -104,10 +109,7 @@ export const WalletDrawer = ({
  */
 export const SignedInCard = ({ firstName, onSignOut, className }: { firstName: string; onSignOut?: () => void; className?: string }) => (
     <div
-        className={cx(
-            "flex h-[100px] w-[174px] flex-col items-center gap-2 rounded-t-2xl bg-primary px-4 pt-3.5 pb-3 ring-1 ring-border-secondary",
-            className,
-        )}
+        className={cx("flex h-[100px] w-[174px] flex-col items-center gap-2 rounded-t-2xl bg-primary px-4 pt-3.5 pb-3 ring-1 ring-border-secondary", className)}
     >
         <button
             type="button"
@@ -132,10 +134,7 @@ export const SignedInCard = ({ firstName, onSignOut, className }: { firstName: s
  */
 export const SignedOutCard = ({ label = "Logged out", className }: { label?: string; className?: string }) => (
     <div
-        className={cx(
-            "flex h-[110px] w-[174px] flex-col items-center justify-center gap-3 rounded-t-2xl bg-primary ring-1 ring-border-secondary",
-            className,
-        )}
+        className={cx("flex h-[110px] w-[174px] flex-col items-center justify-center gap-3 rounded-t-2xl bg-primary ring-1 ring-border-secondary", className)}
         role="status"
     >
         <img src={assetUrl("screen-assets/order/logged-out-tick.svg")} alt="" aria-hidden="true" className="size-8" />
@@ -171,11 +170,7 @@ export const SignInPrompt = ({
 
     return (
         <div
-            className={cx(
-                "flex w-full items-center justify-between gap-8 px-16 text-white",
-                hasError ? "bg-error-solid" : "bg-brand-solid",
-                className,
-            )}
+            className={cx("flex w-full items-center justify-between gap-8 px-16 text-white", hasError ? "bg-error-solid" : "bg-brand-solid", className)}
             style={{ height }}
             role="status"
             aria-live="polite"
@@ -205,7 +200,7 @@ export const SignInPrompt = ({
                     <button
                         type="button"
                         onClick={onHowToLogIn}
-                        className="mt-6 h-[46px] w-[184px] rounded-lg text-[16px] font-bold ring-1 ring-white ring-inset transition duration-100 ease-linear active:bg-white/15"
+                        className="mt-6 h-[46px] w-[184px] rounded-lg text-[16px] font-bold ring-1 ring-white transition duration-100 ease-linear ring-inset active:bg-white/15"
                     >
                         How do I Log In?
                     </button>

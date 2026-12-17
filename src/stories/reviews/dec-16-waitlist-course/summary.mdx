@@ -1,0 +1,57 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocLink, DocPage, DocTable, Pill, Section, Status, kioskPrototype } from "../../docs-kit/docs-kit";
+
+<Meta title="Reviews/Dec 16 – Waitlist course/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Review · Dec 16, 2026"
+    title="“Course”, not “Subcourse”, on Join Waitlist."
+    pills={<><Pill>JackRabbit kiosk</Pill><Pill tone="mint">3 options</Pill><Pill>Not on Linear yet</Pill></>}
+    actions={<><DocButton href={kioskPrototype("waitlist-group-size")}>Try it in the prototype</DocButton><DocLink to="reviews-dec-16-waitlist-course-options--today">See the options</DocLink></>}
+>
+    From the Dec 15 call with Weston: golfers don't know what a subcourse is. It's TenFore's word. Every option below says Course. They differ in how the course is picked, because today's Select Subcourse button never opened anything; it quietly chose “Main Course Only”.
+</Banner>
+
+<Section title="The options" intro="Each one is a story under Options, and you can tap through it.">
+<DocTable
+    columns={["Option", "How it works", "Trade-off", ""]}
+    widths={["22%", "38%", "28%", "12%"]}
+    rows={[
+        ["A · Select course opens a picker", "Same screen. The heading is Course and the button reads Select course; it opens a list of courses with Done.", "Smallest change. Still one tap to open and one to choose, and the choices stay hidden until you tap.", <DocLink to="reviews-dec-16-waitlist-course-options--option-a">Open A</DocLink>],
+        ["B · Course on the screen", "Course is a third joined selector, under Group Size and Transportation: Main Course, Executive 9, Either course.", "One tap, nothing hidden, and the same pattern three times. Fits two or three courses; more than four would need A.", <DocLink to="reviews-dec-16-waitlist-course-options--option-b">Open B</DocLink>],
+        ["C · Course first, its own step", "“Which course?” comes before party size, with big cards. The next step shows the course under the venue.", "Clearest, and a club with one course skips it. Adds a screen for everyone else.", <DocLink to="reviews-dec-16-waitlist-course-options--option-c-course-step">Open C</DocLink>],
+    ]}
+/>
+<Callout tone="mint" title="Recommended: B">
+    Course is asked the same way as the two questions above it, with no extra screen and no hidden list. If a club has more courses than fit across, it falls back to A's picker.
+</Callout>
+</Section>
+
+<Section title="Already changed in the prototype">
+<DocTable
+    columns={["What", "", ""]}
+    widths={["76%", "12%", "12%"]}
+    rows={[
+        ["The heading reads Course and the button Select course, which now opens A's picker instead of filling in “Main Course Only”. B or C can replace it once one is picked.", <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("waitlist-group-size")}>Open</DocButton>],
+    ]}
+/>
+</Section>
+
+<Section title="Still open">
+<DocTable
+    columns={["Question", "Notes"]}
+    widths={["36%", "64%"]}
+    rows={[
+        ["Which courses, and what are they called?", "Main Course, Executive 9 and Either course are placeholders. The list should come from the club's subcourses, with the names golfers see on the scorecard."],
+        ["Is “Either course” wanted?", "A waitlist-only choice: a group happy to play anywhere gets the first tee that opens. It needs the waitlist to hold one entry across courses."],
+        ["The step Weston felt was missing", "Right after Join Waitlist he said a step felt missing. Option C adds one (pick the course first); it may also mean choosing the day or time window, which the references draw but the prototype skips."],
+    ]}
+/>
+<Callout tone="amber" title="Nothing posted to Linear">
+    For review here first.
+</Callout>
+</Section>
+
+</DocPage>

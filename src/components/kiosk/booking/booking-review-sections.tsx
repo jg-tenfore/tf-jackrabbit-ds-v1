@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Switch as AriaSwitch } from "react-aria-components";
+import { BarFade } from "@/components/kiosk/app-chrome/bar-fade";
+import { CompactBarContext } from "@/components/kiosk/app-chrome/compact-bar";
 import { cx } from "@/utils/cx";
 
 /**
@@ -205,4 +207,11 @@ export const BookingActionBar = ({
  * box around the buttons. (The order summary rail is a different thing: a
  * totals panel, and it keeps its shadow.)
  */
-export const StepFooter = ({ children }: { children: ReactNode }) => <div className="relative z-50 bg-primary [&>nav]:shadow-none">{children}</div>;
+export const StepFooter = ({ children }: { children: ReactNode }) => (
+    // The fade goes above the action row, not between it and the bar.
+    <div className="relative z-50 bg-primary [&>nav_[data-bar-fade]]:hidden">
+        <BarFade />
+        {/* The bar below the action row is the compact one (see CompactBarContext). */}
+        <CompactBarContext.Provider value={true}>{children}</CompactBarContext.Provider>
+    </div>
+);

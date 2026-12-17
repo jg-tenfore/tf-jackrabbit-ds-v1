@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useKioskSession } from "@/providers/kiosk-session";
-import { useNavigation } from "./navigation";
+import { type ScreenId, useNavigation } from "./navigation";
 import { usePrototype } from "./prototype-state";
 
 /**
@@ -60,4 +60,45 @@ export const useEndSession = () => {
         resetSession();
         reset();
     }, [resetOrder, resetSession, reset]);
+};
+
+/**
+ * Where a successful log-in returns to, when it interrupted an order.
+ *
+ * Logging in from the checkout or the menu with something in the bag should
+ * bring the person back to that order, signed in, rather than to the home
+ * screen. With nothing in the bag they land as anyone else who logs in does.
+ * Module scope, like the reset registry, and cleared when the session ends.
+ */
+let loginReturnTo: ScreenId | null = null;
+registerSessionReset(() => {
+    loginReturnTo = null;
+});
+
+/** Read and clear where the log-in should return to. */
+export const takeLoginReturn = () => {
+    const to = loginReturnTo;
+    loginReturnTo = null;
+    return to;
+};
+
+/**
+ * Every Log In tap goes to "Do you want to log in?" first.
+ *
+ * Dec 16: Log In used to start the scan where it was tapped, so a guest whose
+ * wallet would not come up was left on a red "Try again" with no other way in.
+ * The question screen offers the scan, Enter Code for the PIN on their wallet
+ * pass, No Thanks and help, so it is the one way into logging in from anywhere.
+ * Any scan left over from an earlier tap is cleared so the screen opens clean.
+ */
+export const useOpenLogIn = () => {
+    const { dismissScan } = useKioskSession();
+    const { go, screen } = useNavigation();
+    const { lines } = usePrototype();
+
+    return useCallback(() => {
+        loginReturnTo = lines.length > 0 ? screen : null;
+        dismissScan();
+        go("do-you-want-to-log-in");
+    }, [dismissScan, go, screen, lines.length]);
 };

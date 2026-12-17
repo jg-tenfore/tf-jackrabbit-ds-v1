@@ -16,6 +16,8 @@ export interface Reservation {
     transport?: "Cart" | "Walking";
     /** What is still owed. Checking in takes it (decided Dec 9: check-in = arrive + pay). */
     due?: { label: string; amount: number };
+    /** Set once checked in ("9:55 AM"), on the phone or at the kiosk. The kiosk then says so and offers help instead of Check in. */
+    checkedInAt?: string;
 }
 
 export const TODAY_RESERVATIONS: Reservation[] = [
@@ -43,5 +45,19 @@ export const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
 /** "4 players" / "1 player". */
 export const playersLabel = (n: number) => `${n} ${n === 1 ? "player" : "players"}`;
 
-/** Today's reservations for a signed-in member. The demo member has two; everyone else none. */
-export const reservationsFor = (memberId: string | undefined | null): Reservation[] => (memberId === "member-001" ? TODAY_RESERVATIONS : []);
+/**
+ * Bookings for members who exist only for demos (see `demo-personas.ts`), filled in
+ * when that module loads. A registry rather than an import so this file does not
+ * depend on the demo data that depends on it.
+ */
+const extraReservations = new Map<string, Reservation[]>();
+
+export const registerReservations = (memberId: string, reservations: Reservation[]) => {
+    extraReservations.set(memberId, reservations);
+};
+
+/** Today's reservations for a signed-in member. The demo member has two; demo scenarios have their own; everyone else none. */
+export const reservationsFor = (memberId: string | undefined | null): Reservation[] => {
+    if (memberId === "member-001") return TODAY_RESERVATIONS;
+    return (memberId && extraReservations.get(memberId)) || [];
+};

@@ -46,6 +46,19 @@ interface KioskSessionValue {
     resetSession: () => void;
     /** Drop the scan back to idle without changing who is signed in. */
     dismissScan: () => void;
+    /**
+     * Demo only: run the scan with a chosen outcome instead of a wallet code, so a
+     * presenter can sign in as any scenario (see `src/data/demo-personas.ts`).
+     */
+    simulateScan: (outcome: Member | "not-found" | "expired") => void;
+    /** Demo only: sign in at once, with no scan, to jump straight to a scenario. */
+    signInAs: (member: Member) => void;
+    /**
+     * Demo only: what a bare `beginScan()` resolves to while a scenario is picked, so
+     * every scan target on the kiosk reads the picked person's pass. `null` restores
+     * the default fixture.
+     */
+    setDemoScanOutcome: (outcome: Member | "not-found" | "expired" | null) => void;
 }
 
 const KioskSessionContext = createContext<KioskSessionValue | null>(null);
@@ -79,12 +92,32 @@ export const KioskSessionProvider = ({
         }
     }, []);
 
+    // A ref, not state: it changes what the next tap does, not what is on screen.
+    const demoScanOutcome = useRef<Member | "not-found" | "expired" | null>(null);
+    const setDemoScanOutcome = useCallback((outcome: Member | "not-found" | "expired" | null) => {
+        demoScanOutcome.current = outcome;
+    }, []);
+
     const beginScan = useCallback(
-        (walletCode: string = defaultWalletCode) => {
+        (explicitCode?: string) => {
             clearScanTimer();
             setScanStatus("scanning");
 
+            const demo = explicitCode === undefined ? demoScanOutcome.current : null;
+            const walletCode = explicitCode ?? defaultWalletCode;
+
             scanTimer.current = setTimeout(() => {
+                if (demo) {
+                    if (demo === "not-found" || demo === "expired") {
+                        setScanStatus(demo);
+                        return;
+                    }
+                    setMember(demo);
+                    setMode("authenticated");
+                    setScanStatus("success");
+                    return;
+                }
+
                 if (walletCode === EXPIRED_WALLET_CODE) {
                     setScanStatus("expired");
                     return;
@@ -102,6 +135,33 @@ export const KioskSessionProvider = ({
             }, SCAN_DURATION_MS);
         },
         [clearScanTimer, defaultWalletCode],
+    );
+
+    const simulateScan = useCallback(
+        (outcome: Member | "not-found" | "expired") => {
+            clearScanTimer();
+            setScanStatus("scanning");
+            scanTimer.current = setTimeout(() => {
+                if (outcome === "not-found" || outcome === "expired") {
+                    setScanStatus(outcome);
+                    return;
+                }
+                setMember(outcome);
+                setMode("authenticated");
+                setScanStatus("success");
+            }, SCAN_DURATION_MS);
+        },
+        [clearScanTimer],
+    );
+
+    const signInAs = useCallback(
+        (next: Member) => {
+            clearScanTimer();
+            setMember(next);
+            setMode("authenticated");
+            setScanStatus("success");
+        },
+        [clearScanTimer],
     );
 
     const submitManualCode = useCallback((code: string) => {
@@ -141,8 +201,8 @@ export const KioskSessionProvider = ({
     }, [clearScanTimer]);
 
     const value = useMemo<KioskSessionValue>(
-        () => ({ member, mode, scanStatus, beginScan, submitManualCode, continueAsGuest, signOut, resetSession, dismissScan }),
-        [member, mode, scanStatus, beginScan, submitManualCode, continueAsGuest, signOut, resetSession, dismissScan],
+        () => ({ member, mode, scanStatus, beginScan, submitManualCode, continueAsGuest, signOut, resetSession, dismissScan, simulateScan, signInAs, setDemoScanOutcome }),
+        [member, mode, scanStatus, beginScan, submitManualCode, continueAsGuest, signOut, resetSession, dismissScan, simulateScan, signInAs, setDemoScanOutcome],
     );
 
     return <KioskSessionContext.Provider value={value}>{children}</KioskSessionContext.Provider>;

@@ -3,14 +3,16 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
 import { CodeInput } from "@/components/kiosk/keyboard/code-input";
+import { CONFIRMATION_MAX_DIGITS, ConfirmationField, EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { HomeScreen } from "@/components/kiosk/screens/home-screen";
-import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { HowToLogInScreen } from "@/components/kiosk/screens/how-to-log-in-screen";
 import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen";
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
+import { WelcomeBackScreen } from "@/components/kiosk/screens/welcome-back-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
-import { MENU_ITEMS } from "@/data/menu-catalog";
+import { personaById } from "@/data/demo-personas";
 import { MANUAL_ENTRY_CODES, MEMBERS } from "@/data/members";
+import { MENU_ITEMS } from "@/data/menu-catalog";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
 
@@ -26,9 +28,9 @@ const meta = {
 
 The field is a **slot**, not a \`type\` prop. The three fields have genuinely different shapes — six segmented cells, a wide pill, a free-text line — and expressing them through one union would push the differences *into* the template instead of removing them.
 
-The green scan band belongs to **\`GlobalNav\`**, not to this template: \`<GlobalNav isPromptExpanded />\` draws the band and the matching short wallet drawer from one flag. The screens used to render the band themselves, which left the band open above a drawer still drawing its *collapsed* 214px card — two halves of one control in different states.
+The code and email screens use the normal bottom bar (Dec 16). The green "Scan your code" band is gone from every flow: its Log In tab opens "Do you want to log in?", and a failed scan or an unknown code goes to **How to log in**.
 
-Code and email pass \`isPromptExpanded\` because the user is mid-authentication and scanning is still a faster way out; **name entry does not**, because by then they have chosen to continue as a guest and re-offering the scan reopens a settled decision.
+Name entry has no bar at all: by then the guest has chosen to continue without logging in, and re-offering the scan reopens a settled decision.
 
 Fields are display-only, like everywhere else in this kiosk — characters arrive from the on-screen keyboard, so a focused \`<input>\` would fight it for focus and risk the OS keyboard covering the UI.
 
@@ -92,26 +94,30 @@ export const HowToLogIn: Story = {
     ),
 };
 
-/** Six-digit member code. Try **482913** — it resolves to a real fixture. */
+/** Six-digit member code. Try **482913**: it resolves to a real fixture. Any other code opens How to log in (Dec 16). */
 export const EnterYourCode: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: function Code() {
         const [value, setValue] = useState("");
-        const [isInvalid, setIsInvalid] = useState(false);
+        const [isHelpShown, setIsHelpShown] = useState(false);
+        if (isHelpShown) {
+            return (
+                <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
+                    <HowToLogInScreen onDismiss={() => setIsHelpShown(false)} />
+                </KioskScreen>
+            );
+        }
         return (
-            <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+            <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
                 <EntryScreen
                     title="Enter your code"
                     subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
-                    field={<CodeInput value={value} length={6} isMasked isInvalid={isInvalid} />}
+                    field={<CodeInput value={value} length={6} isMasked />}
                     value={value}
-                    onChange={(next) => {
-                        setValue(next);
-                        setIsInvalid(false);
-                    }}
+                    onChange={setValue}
                     maxLength={6}
                     isContinueDisabled={value.length < 6}
-                    onContinue={() => setIsInvalid(!MANUAL_ENTRY_CODES[value])}
+                    onContinue={() => setIsHelpShown(!MANUAL_ENTRY_CODES[value])}
                     onBack={() => {}}
                 />
             </KioskScreen>
@@ -129,7 +135,7 @@ export const EnterYourCode: Story = {
 export const CodeFirstDigit: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
             <EntryScreen
                 title="Enter your code"
                 subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
@@ -149,7 +155,7 @@ export const CodeFirstDigit: Story = {
 export const CodeComplete: Story = {
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
             <EntryScreen
                 title="Enter your code"
                 subtitle="Enter your 6-digit code using the TenFore Golf app and earn points for your next tee time."
@@ -171,7 +177,7 @@ export const EnterYourEmail: Story = {
     render: function Email() {
         const [value, setValue] = useState("");
         return (
-            <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
+            <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
                 <EntryScreen
                     title="Enter your email"
                     subtitle="Enter your email address to get started."
@@ -187,21 +193,66 @@ export const EnterYourEmail: Story = {
     },
 };
 
-/** Rejected code — the cells and the ring share one invalid signal. */
-export const InvalidCode: Story = {
+/**
+ * Booked by phone, no account (Dec 16).
+ *
+ * How to log in → Ok leads here for someone with a booking but nothing to log in
+ * with. The confirmation number from the booking (Confirmation #538117902) goes in
+ * on the number pad: the email screen's wide field, because the six code cells
+ * can't hold nine or ten digits. Any number continues in the demo.
+ */
+export const EnterYourConfirmationNumber: Story = {
+    name: "Enter your confirmation #",
+    decorators: [withKioskSession(), withKioskFrame()],
+    render: function Confirmation() {
+        const [value, setValue] = useState("53811");
+        return (
+            <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
+                <EntryScreen
+                    title="Enter your confirmation #"
+                    subtitle="It's in the email or text you got when you booked."
+                    field={<ConfirmationField value={value} />}
+                    value={value}
+                    onChange={setValue}
+                    layout="numeric"
+                    maxLength={CONFIRMATION_MAX_DIGITS}
+                    onContinue={() => {}}
+                    onBack={() => {}}
+                />
+            </KioskScreen>
+        );
+    },
+};
+
+/**
+ * The confirmation number found the booking, but there is no account (Dec 16).
+ *
+ * The welcome-back layout, not signed in: Guest Check In stacked over Create account.
+ * Guest Check In goes on to check in as a guest; Create account takes the email
+ * and the code, then lands on Welcome back signed in.
+ */
+export const BookingFoundNoAccount: Story = {
+    name: "Booking found, no account",
     decorators: [withKioskSession(), withKioskFrame()],
     render: () => (
-        <KioskScreen scroll={false} footer={<GlobalNav isPromptExpanded onHowToLogIn={() => {}} />}>
-            <EntryScreen
-                title="Enter your code"
-                subtitle="That code wasn't recognised. Check the app and try again."
-                field={<CodeInput value="482911" length={6} isInvalid />}
-                value="482911"
-                onChange={() => {}}
-                maxLength={6}
-                onContinue={() => {}}
-                onBack={() => {}}
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
+            <WelcomeBackScreen
+                firstName="Robin"
+                reservations={personaById("booked-no-account")?.reservations ?? []}
+                onCreateAccount={() => {}}
+                onCheckIn={() => {}}
             />
+        </KioskScreen>
+    ),
+};
+
+/** A code that finds nobody: no error state, the original How to log in screen instead (Dec 16). */
+export const InvalidCode: Story = {
+    name: "Unknown code → How to log in",
+    decorators: [withKioskSession(), withKioskFrame()],
+    render: () => (
+        <KioskScreen scroll={false} footer={<GlobalNav onHowToLogIn={() => {}} />}>
+            <HowToLogInScreen onDismiss={() => {}} />
         </KioskScreen>
     ),
 };
@@ -223,16 +274,8 @@ const FEATURED = MENU_ITEMS.filter((item) => ["cheeseburger", "chicken-sandwich"
 export const SignedInHome: Story = {
     decorators: [withKioskSession({ member: MEMBERS[0] }), withKioskFrame()],
     render: () => (
-        <KioskScreen
-            scroll={false}
-            footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} onViewOrder={() => {}} onStartOver={() => {}} />}
-        >
-            <HomeScreen
-                featuredTitle="New This Week"
-                featuredItems={FEATURED}
-                onSelectCategory={() => {}}
-                onSelectItem={() => {}}
-            />
+        <KioskScreen scroll={false} footer={<GlobalNav hasOrder cartCount={0} cartTotal={0} onViewOrder={() => {}} onStartOver={() => {}} />}>
+            <HomeScreen featuredTitle="New This Week" featuredItems={FEATURED} onSelectCategory={() => {}} onSelectItem={() => {}} />
         </KioskScreen>
     ),
 };

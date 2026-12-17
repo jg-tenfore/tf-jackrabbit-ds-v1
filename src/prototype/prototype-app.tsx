@@ -4,10 +4,11 @@ import { type ComponentType, useLayoutEffect, useState, useSyncExternalStore } f
 import { MEMBERS } from "@/data/members";
 import { KioskSessionProvider } from "@/providers/kiosk-session";
 import { deepLinkState } from "./deep-link-state";
+import { DemoScenarioViewport, foundByCode, personaFromUrl, signsIn } from "./demo-scenarios";
+import { LogInTroubleProvider } from "./log-in-trouble";
 import { NavigationProvider, type ScreenId, useNavigation } from "./navigation";
 import { PrototypeProvider } from "./prototype-state";
 import { PrototypeUrlSync } from "./prototype-url-sync";
-import { PrototypeViewport } from "./prototype-viewport";
 import { readScreenLink } from "./screen-links";
 import {
     BookingActivityProvider,
@@ -17,6 +18,7 @@ import {
     BookingWhenRoute,
     useBookingActivity,
 } from "./screens/booking-screens";
+import { BookingFoundRoute, CheckInExtrasRoute, ReservationsRoute, WelcomeBackRoute } from "./screens/check-in-screens";
 import {
     AddedToBagRoute,
     CheckoutMethodRoute,
@@ -31,12 +33,12 @@ import {
     setOrderFlow,
     useOrderFlow,
 } from "./screens/order-screens";
-import { CheckInExtrasRoute, ReservationsRoute, WelcomeBackRoute } from "./screens/check-in-screens";
 import { BallCodeRoute, RangeBallsRoute } from "./screens/range-screens";
 import {
     AttractRoute,
     DoYouWantToLogInRoute,
     EnterCodeRoute,
+    EnterConfirmationRoute,
     EnterEmailRoute,
     EnterNameRoute,
     GetStartedRoute,
@@ -64,6 +66,8 @@ const SCREENS: Record<ScreenId, ComponentType> = {
     "how-to-log-in": HowToLogInRoute,
     "enter-code": EnterCodeRoute,
     "enter-email": EnterEmailRoute,
+    "enter-confirmation": EnterConfirmationRoute,
+    "booking-found": BookingFoundRoute,
     home: HomeRoute,
     "welcome-back": WelcomeBackRoute,
     reservations: ReservationsRoute,
@@ -100,6 +104,19 @@ const SCREENS: Record<ScreenId, ComponentType> = {
 /** Screens that only make sense signed in: a direct link to one starts as the demo member. */
 const SIGNED_IN_SCREENS: ScreenId[] = ["home", "welcome-back", "reservations", "check-in-extras"];
 
+/** Screens before anyone is identified: a `?who=` link to one keeps the person picked but not yet signed in. */
+const SIGNED_OUT_SCREENS: ScreenId[] = [
+    "attract",
+    "get-started",
+    "do-you-want-to-log-in",
+    "wallet-interstitial",
+    "how-to-log-in",
+    "enter-code",
+    "enter-email",
+    "enter-confirmation",
+    "booking-found",
+];
+
 const CurrentScreen = () => {
     const { screen } = useNavigation();
     const { item, categoryId, favoriteStyle } = useOrderFlow();
@@ -120,16 +137,36 @@ const CurrentScreen = () => {
  * booking draft is scoped inside all three because it is the only state that
  * belongs to one flow rather than the session.
  *
- * `KioskFrame` comes last (inside `PrototypeViewport`) because it is also the
+ * `KioskFrame` comes last (inside `PrototypeViewport`, which the demo scenario list wraps) because it is also the
  * React Aria portal container — every dialog these screens open renders into
  * it, so it has to sit under the providers those dialogs read.
  */
 const PrototypeSession = () => {
     const [entry] = useState(() => {
         const url = new URL(window.location.href);
-        const link = readScreenLink(url);
-        const seed = deepLinkState(link);
-        return { link, seed, directEntry: url.searchParams.has("screen") };
+        const asked = readScreenLink(url);
+        // `?who=` names who is at the kiosk (Demo scenarios). With no `?screen=` the
+        // link opens where that person lands after the scan; a signed-in screen for
+        // someone whose pass cannot sign in falls back to attract, where they really are.
+        const persona = personaFromUrl(url);
+        const canSignIn = persona ? signsIn(persona) : false;
+        // A link to a signed-in screen for someone a typed code finds (booked by phone,
+        // no pass) opens as if they typed it: their name, their booking.
+        const canBeFound = persona ? foundByCode(persona) : false;
+        let screen = asked.screen;
+        if (persona && !url.searchParams.has("screen")) screen = canSignIn ? persona.lands : "attract";
+        // Home is the exception: a guest reaches it too (No Thanks), so it opens as a guest.
+        if (persona && !canBeFound && SIGNED_IN_SCREENS.includes(screen) && screen !== "home") screen = "attract";
+        const link = { ...asked, screen };
+        const seed = deepLinkState(link, persona?.reservations[0]);
+        const member = persona
+            ? canBeFound && !SIGNED_OUT_SCREENS.includes(screen)
+                ? persona.member
+                : null
+            : SIGNED_IN_SCREENS.includes(screen)
+              ? MEMBERS[0]
+              : null;
+        return { link, seed, member, personaId: persona?.id ?? null, directEntry: url.searchParams.has("screen") || persona !== null };
     });
 
     useLayoutEffect(() => {
@@ -137,14 +174,17 @@ const PrototypeSession = () => {
     }, [entry]);
 
     return (
-        <KioskSessionProvider initialMember={SIGNED_IN_SCREENS.includes(entry.link.screen) ? MEMBERS[0] : null}>
+        <KioskSessionProvider initialMember={entry.member}>
             <PrototypeProvider initialLines={entry.seed.lines} initialBooking={entry.seed.booking}>
                 <NavigationProvider initial={entry.link.screen} directEntry={entry.directEntry}>
                     <BookingActivityProvider initialChoice={entry.seed.choice}>
                         <PrototypeUrlSync />
-                        <PrototypeViewport>
-                            <CurrentScreen />
-                        </PrototypeViewport>
+                        <DemoScenarioViewport initialId={entry.personaId}>
+                            {/* Inside the kiosk frame, so the log-in trouble card portals into the panel. */}
+                            <LogInTroubleProvider>
+                                <CurrentScreen />
+                            </LogInTroubleProvider>
+                        </DemoScenarioViewport>
                     </BookingActivityProvider>
                 </NavigationProvider>
             </PrototypeProvider>

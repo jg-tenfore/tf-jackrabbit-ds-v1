@@ -63,6 +63,10 @@ const preview: Preview = {
                     // Prototypes and the review stays as the record.
                     "Reviews",
                     [
+                        "Dec 16 – Log in and pay",
+                        ["Summary", "Changes", "Component audit"],
+                        "Dec 16 – Waitlist course",
+                        ["Summary", "Options"],
                         "Dec 10 – Weston feedback",
                         ["Summary", "Changes"],
                         "Dec 9 – Faster check-in",

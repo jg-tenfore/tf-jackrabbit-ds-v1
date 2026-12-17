@@ -34,22 +34,24 @@ export interface CompareProps {
     title: ReactNode;
     /** What changed and why, in a sentence or two. */
     caption: ReactNode;
-    /** Weston's point, paraphrased. */
+    /** The point being answered, paraphrased. */
     feedback: ReactNode;
+    /** Who made the point. Defaults to Weston, for the Dec 10 review. */
+    feedbackFrom?: string;
     before?: ReactNode;
     beforeLabel?: ReactNode;
     after: ReactNode;
     afterLabel?: ReactNode;
 }
 
-export const Compare = ({ title, caption, feedback, before, beforeLabel = "Before", after, afterLabel = "After" }: CompareProps) => (
+export const Compare = ({ title, caption, feedback, feedbackFrom = "Weston", before, beforeLabel = "Before", after, afterLabel = "After" }: CompareProps) => (
     <div className="jr-doc flex min-h-screen flex-col items-center gap-8 px-10 py-10" style={{ background: "#f6f7f5", fontFamily: DOC.font }}>
         <div className="flex w-full max-w-[900px] flex-col gap-2">
             <h1 className="m-0 text-[26px] leading-8 font-semibold" style={{ color: DOC.ink }}>
                 {title}
             </h1>
             <p className="m-0 text-[15px] leading-6" style={{ color: DOC.muted }}>
-                <strong style={{ color: DOC.body }}>Weston:</strong> {feedback}
+                <strong style={{ color: DOC.body }}>{feedbackFrom}:</strong> {feedback}
             </p>
             <p className="m-0 text-[16px] leading-[26px]" style={{ color: DOC.body }}>
                 {caption}

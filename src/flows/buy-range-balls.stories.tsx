@@ -212,6 +212,7 @@ export const FollowInstructions: Story = {
                         onCompleteOrder={() => {}}
                         onOrderMore={() => {}}
                         onStartOver={() => {}}
+                        showWalletDrawer
                     />
                 }
             >

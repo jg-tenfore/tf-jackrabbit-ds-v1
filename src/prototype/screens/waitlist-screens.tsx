@@ -5,9 +5,11 @@ import { BookingActionBar, StepFooter } from "@/components/kiosk/booking/booking
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { StandbyBoardScreen } from "@/components/kiosk/screens/standby-board-screen";
+import { CoursePickerDialog } from "@/components/kiosk/waitlist/course-choice";
 import { type Transport, WaitlistGroupSizeScreen } from "@/components/kiosk/waitlist/group-size-screen";
 import { PlaceInLine } from "@/components/kiosk/waitlist/place-in-line";
 import { boardName, nextPlaceInLine, useLiveStandby } from "@/components/kiosk/waitlist/use-live-standby";
+import { waitlistCourseName } from "@/data/waitlist-courses";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { useNavigation } from "@/prototype/navigation";
 import { usePrototype } from "@/prototype/prototype-state";
@@ -17,7 +19,8 @@ import { assetUrl } from "@/utils/asset-url";
 import { PrototypeGlobalNav } from "./booking-screens";
 
 /**
- * Join Waitlist, step one: party size, transport, subcourse.
+ * Join Waitlist, step one: party size, transport, course. "Course", not
+ * "Subcourse" (Weston, Dec 15); the button opens the course picker.
  *
  * A signed-in member is already named, so Continue goes straight to the
  * confirmation; a guest is asked for a name next, because the board needs one.
@@ -28,7 +31,8 @@ export const WaitlistGroupSizeRoute = () => {
     const { member } = useKioskSession();
     const [groupSize, setGroupSize] = useState<number | null>(2);
     const [transport, setTransport] = useState<Transport | null>("cart");
-    const [subcourse, setSubcourse] = useState<string | null>(null);
+    const [course, setCourse] = useState<string | null>(null);
+    const [isPickingCourse, setIsPickingCourse] = useState(false);
 
     return (
         <KioskScreen
@@ -47,7 +51,7 @@ export const WaitlistGroupSizeRoute = () => {
                             go(member ? "waitlist-added" : "waitlist-name");
                         }}
                         bookLabel="Continue"
-                        isBookDisabled={!groupSize || !transport || !subcourse}
+                        isBookDisabled={!groupSize || !transport || !course}
                     />
                     <PrototypeGlobalNav />
                 </StepFooter>
@@ -58,8 +62,18 @@ export const WaitlistGroupSizeRoute = () => {
                 onGroupSizeChange={setGroupSize}
                 transport={transport}
                 onTransportChange={setTransport}
-                subcourse={subcourse}
-                onSelectSubcourse={() => setSubcourse("Main Course Only")}
+                course={waitlistCourseName(course)}
+                onSelectCourse={() => setIsPickingCourse(true)}
+            />
+            <CoursePickerDialog
+                key={String(isPickingCourse)}
+                isOpen={isPickingCourse}
+                onOpenChange={setIsPickingCourse}
+                value={course}
+                onConfirm={(id) => {
+                    setCourse(id);
+                    setIsPickingCourse(false);
+                }}
             />
         </KioskScreen>
     );

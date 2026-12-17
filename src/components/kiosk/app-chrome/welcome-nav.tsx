@@ -29,12 +29,15 @@ const ASSET = (file: string) => assetUrl(`screen-assets/global-nav/${file}`);
  * which is @2x (1500x800) of this canvas.
  */
 export const WelcomeNav = ({
+    onLogIn,
     onStartOrder,
     onJoinWaitlist,
     /** Copy under the cards. Kept a prop because it is legal-ish text. */
     footnote = "Don't worry — logging in is optional. You can browse and buy as a guest, or connect your wallet now to save activity and check out faster. You can decide later if you want to log in.",
     className,
 }: {
+    /** What Log In does. The prototype opens "Do you want to log in?"; with none, it scans. */
+    onLogIn?: () => void;
     onStartOrder?: () => void;
     onJoinWaitlist?: () => void;
     footnote?: string;
@@ -49,7 +52,7 @@ export const WelcomeNav = ({
             <div className="flex h-full gap-[17px]">
                 <button
                     type="button"
-                    onClick={() => beginScan()}
+                    onClick={() => (onLogIn ? onLogIn() : beginScan())}
                     aria-label="Tap your wallet to log in"
                     className={cx(
                         "flex h-full w-[254px] shrink-0 flex-col items-center gap-2 rounded-t-2xl px-6 pt-8 text-center text-white transition duration-100 ease-linear",
