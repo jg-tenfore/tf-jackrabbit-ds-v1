@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DEMO_VALUES } from "@/components/kiosk/demo/demo-field";
 import { AddContactScreen } from "@/components/kiosk/range/add-contact-screen";
 import { type BallCode, BallCodeScreen, type Delivery, type DeliveryChannel, deliveriesFor } from "@/components/kiosk/range/ball-code-screen";
 import { BucketDetailDialog } from "@/components/kiosk/range/bucket-detail-dialog";
@@ -88,6 +89,7 @@ export const BallCodeRoute = () => {
                     channel={adding}
                     value={value}
                     onChange={setValue}
+                    onFill={() => setValue(adding === "text" ? DEMO_VALUES.phone : DEMO_VALUES.email)}
                     onBack={close}
                     onSend={() => {
                         (adding === "text" ? setText : setEmail)({ status: "sent", to: value });

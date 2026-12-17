@@ -47,15 +47,15 @@ export const SlotCard = ({
             onClick={onSelect}
             aria-pressed={isSelected}
             className={cx(
-                "flex w-full flex-col gap-2 rounded-xl bg-primary p-4 text-left ring-1 ring-border-secondary transition duration-100 ease-linear",
+                "flex w-full flex-col gap-2 rounded-2xl bg-primary p-4 text-left shadow-sm ring-2 ring-border-primary transition duration-100 ease-linear ring-inset",
                 isAvailable ? "active:bg-secondary" : "cursor-not-allowed opacity-50",
                 isSelected && "ring-2 ring-brand",
                 className,
             )}
         >
             <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xl font-semibold text-primary">{slot.rateName}</span>
-                <span className="text-xl font-semibold text-primary tabular-nums">{slot.time}</span>
+                <span className="text-xl font-semibold whitespace-nowrap text-primary">{slot.rateName}</span>
+                <span className="text-xl font-semibold whitespace-nowrap text-primary tabular-nums">{slot.time}</span>
             </div>
 
             <div className="flex items-end justify-between gap-2">
@@ -84,11 +84,7 @@ export const SlotMeta = ({ slot }: { slot: TeeTimeSlot }) => (
         <span aria-hidden="true">·</span>
         {/* Flag01 already denotes the hole count, so walking needs a distinct
             glyph — two flags in one line read as one repeated fact. */}
-        {slot.transport === "cart" ? (
-            <Car01 className="size-3.5 shrink-0" aria-label="Cart" />
-        ) : (
-            <Route className="size-3.5 shrink-0" aria-label="Walking" />
-        )}
+        {slot.transport === "cart" ? <Car01 className="size-3.5 shrink-0" aria-label="Cart" /> : <Route className="size-3.5 shrink-0" aria-label="Walking" />}
     </div>
 );
 
@@ -116,7 +112,7 @@ export const TimeSlotCard = ({
         onClick={onSelect}
         aria-pressed={isSelected}
         className={cx(
-            "flex h-20 w-full items-center justify-center rounded-xl bg-primary text-xl font-medium tabular-nums ring-1 ring-border-secondary transition duration-100 ease-linear",
+            "flex h-20 w-full items-center justify-center rounded-2xl bg-primary text-xl font-medium tabular-nums shadow-sm ring-2 ring-border-primary transition duration-100 ease-linear ring-inset",
             isAvailable ? "text-primary active:bg-secondary" : "cursor-not-allowed text-quaternary opacity-60",
             isSelected && "bg-brand-primary text-brand-secondary ring-2 ring-brand",
         )}

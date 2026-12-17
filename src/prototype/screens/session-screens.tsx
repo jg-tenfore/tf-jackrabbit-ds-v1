@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { WelcomeNav } from "@/components/kiosk/app-chrome/welcome-nav";
+import { DEMO_VALUES, DemoField } from "@/components/kiosk/demo/demo-field";
 import { CodeInput } from "@/components/kiosk/keyboard/code-input";
 import { CONFIRMATION_MAX_DIGITS, ConfirmationField, EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import {
@@ -15,8 +16,8 @@ import { ScanPromptScreen } from "@/components/kiosk/screens/scan-prompt-screen"
 import { WalletInterstitialScreen } from "@/components/kiosk/screens/wallet-interstitial-screen";
 import { WindowScreen } from "@/components/kiosk/screens/window-screen";
 import { MANUAL_ENTRY_CODES } from "@/data/members";
-import { MENU_ITEMS } from "@/data/menu-catalog";
 import { reservationsFor } from "@/data/reservations";
+import { STORE_HOME_SECTIONS } from "@/data/store-home";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import {
     emailedAddress,
@@ -26,6 +27,7 @@ import {
     rememberEmail,
     startCreatingAccount,
     startLoggingIn,
+    takeCheckInAfter,
 } from "@/prototype/account-intent";
 import { useDemoScenario } from "@/prototype/demo-scenarios";
 import { useShowLogInTrouble } from "@/prototype/log-in-trouble";
@@ -33,8 +35,8 @@ import { useNavigation } from "@/prototype/navigation";
 import { usePrototype } from "@/prototype/prototype-state";
 import { PrototypeGlobalNav, startBookingDraft, useBookingActivity } from "@/prototype/screens/booking-screens";
 import { useSignedInLanding } from "@/prototype/screens/check-in-screens";
-import { BrowseNav } from "@/prototype/screens/order-screens";
-import { takeLoginReturn, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
+import { BrowseNav, setOrderFlow } from "@/prototype/screens/order-screens";
+import { takeLoginReturn, useOpenLogIn, useStartOver } from "@/prototype/session-lifecycle";
 import { useKioskSession } from "@/providers/kiosk-session";
 
 /**
@@ -55,22 +57,10 @@ import { useKioskSession } from "@/providers/kiosk-session";
 const COURSE_NAME = "Sagamore Golf Club";
 
 const DEMO_INPUT = {
-    email: "justin.girard@example.com",
+    email: DEMO_VALUES.email,
     code: "482913",
-    name: "Justin Girard",
+    name: DEMO_VALUES.name,
 };
-
-/** One-tap demo entry, scoped to the prototype's fields. */
-const DemoField = ({ label, onFill, children }: { label: string; onFill: () => void; children: ReactNode }) => (
-    <button
-        type="button"
-        aria-label={label}
-        onClick={onFill}
-        className="block w-full cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-    >
-        {children}
-    </button>
-);
 
 /**
  * A completed wallet scan moves the session on.
@@ -107,6 +97,7 @@ const useGetStartedRouter = () => {
     const { setBooking } = usePrototype();
     const { setActivity, setTeeRate, setDurationHours } = useBookingActivity();
     const { active } = useDemoScenario();
+    const { mode } = useKioskSession();
 
     return (id: string) => {
         // A first-timer gets the case for the wallet before the question, which
@@ -120,7 +111,12 @@ const useGetStartedRouter = () => {
         }
         // Booked by phone, no wallet to scan: Check-in goes straight to the
         // confirmation number from the booking (Dec 16).
-        if (id === "check-in") return go(active?.noAccount ? "enter-confirmation" : "do-you-want-to-log-in");
+        // Signed in already (back on the menu after Start Over or a new account):
+        // Check-in goes straight to their booking.
+        if (id === "check-in") {
+            if (mode === "authenticated") return go("welcome-back");
+            return go(active?.noAccount ? "enter-confirmation" : "do-you-want-to-log-in");
+        }
         if (id === "shop") return go("menu");
         if (id === "range-balls") return go("range-balls");
 
@@ -141,6 +137,14 @@ const useGetStartedRouter = () => {
  * scrolls, which is what makes offering seven there honest; the range leads
  * because only the first two and a half cards show before a scroll.
  */
+/**
+ * The attract loop's background: three generated golf-course clips (golden-hour
+ * flyover, scenic montage, overhead tee to green) crossfaded into one 27s loop
+ * whose last second fades back into its first, so the loop never jumps.
+ * The source clips sit beside it in screen-assets/welcome/video.
+ */
+const ATTRACT_VIDEO = { src: "screen-assets/welcome/video/golf-montage.mp4", poster: "screen-assets/welcome/video/golf-montage-poster.webp" };
+
 export const AttractRoute = () => {
     const { go } = useNavigation();
     const { continueAsGuest } = useKioskSession();
@@ -162,7 +166,7 @@ export const AttractRoute = () => {
                 />
             }
         >
-            <WindowScreen courseName={COURSE_NAME} options={ATTRACT_OPTIONS_WITH_ACTIVITIES_AND_RANGE} onSelect={selectStart} />
+            <WindowScreen courseName={COURSE_NAME} options={ATTRACT_OPTIONS_WITH_ACTIVITIES_AND_RANGE} video={ATTRACT_VIDEO} onSelect={selectStart} />
         </KioskScreen>
     );
 };
@@ -175,16 +179,17 @@ export const AttractRoute = () => {
  */
 export const GetStartedRoute = () => {
     const { goBack, canGoBack, reset } = useNavigation();
+    const { mode } = useKioskSession();
     const selectStart = useGetStartedRouter();
+    // Signed in, there is no account to make: drop the "First time here" card (Dec 17).
+    const options =
+        mode === "authenticated"
+            ? GET_STARTED_OPTIONS_WITH_ACTIVITIES_AND_RANGE.filter((option) => option.id !== "first-time")
+            : GET_STARTED_OPTIONS_WITH_ACTIVITIES_AND_RANGE;
 
     return (
         <KioskScreen scroll={false}>
-            <GetStartedScreen
-                courseName={COURSE_NAME}
-                options={GET_STARTED_OPTIONS_WITH_ACTIVITIES_AND_RANGE}
-                onSelect={selectStart}
-                onBack={() => (canGoBack ? goBack() : reset())}
-            />
+            <GetStartedScreen courseName={COURSE_NAME} options={options} onSelect={selectStart} onBack={() => (canGoBack ? goBack() : reset())} />
         </KioskScreen>
     );
 };
@@ -200,7 +205,7 @@ export const GetStartedRoute = () => {
 export const DoYouWantToLogInRoute = () => {
     const { go } = useNavigation();
     const { continueAsGuest } = useKioskSession();
-    const endSession = useEndSession();
+    const endSession = useStartOver();
     useScanAdvance();
 
     return (
@@ -353,10 +358,14 @@ export const EnterConfirmationRoute = () => {
 export const EnterCodeRoute = () => {
     const { go, goBack, canGoBack } = useNavigation();
     const { submitManualCode, signInAs } = useKioskSession();
+    const { addCheckIn } = usePrototype();
     const { active } = useDemoScenario();
     const showHowToLogIn = useShowLogInTrouble();
     const [value, setValue] = useState("");
-    const creating = isCreatingAccount(active);
+    // Someone with no account who came in by Log in (Dec 17): the email they typed
+    // has no account, so the emailed code makes one for them rather than sending
+    // them to How to log in.
+    const creating = isCreatingAccount(active) || Boolean(active && !active.member);
     const email = emailedAddress() ?? active?.member?.email ?? NEW_ACCOUNT_EMAIL;
 
     // Logged in partway through an order goes back to it; otherwise the usual landing.
@@ -364,13 +373,20 @@ export const EnterCodeRoute = () => {
 
     const signIn = () => {
         // Making an account: the emailed code confirms it, and they are signed in to
-        // it. Someone booked by phone keeps their booking; a first-timer has nothing
-        // booked yet and lands on the shop.
+        // it. Then the Get Started menu (Dec 17), without "First time here", so they
+        // pick what they came for. Someone booked by phone keeps their booking, and
+        // Check-in on the menu takes them to it.
         if (creating) {
             const account = active?.member ?? newAccountFor(email);
+            // Made from "We found your booking": check in to it straight away (Dec 17).
+            const thenCheckIn = takeCheckInAfter();
             finishAccountIntent();
             signInAs(account);
-            return land(account.id);
+            if (thenCheckIn) {
+                addCheckIn(thenCheckIn);
+                return go("check-in-extras");
+            }
+            return go(takeLoginReturn() ?? "get-started");
         }
         // Demo: with someone picked in the scenario list, the code is theirs. It finds
         // whoever the kiosk could find for them (an account, or a booking made by phone),
@@ -434,7 +450,8 @@ export const EnterEmailRoute = () => {
     const [value, setValue] = useState("");
     const creating = isCreatingAccount(active);
     // The demo fill types the picked person's address, so the screen matches who is there.
-    const demoEmail = active?.member?.email ?? (creating ? NEW_ACCOUNT_EMAIL : DEMO_INPUT.email);
+    // No account yet (making one, or a first-timer trying to log in): a generic address.
+    const demoEmail = active?.member?.email ?? (creating || (active && !active.member) ? NEW_ACCOUNT_EMAIL : DEMO_INPUT.email);
 
     return (
         <KioskScreen scroll={false} footer={<PrototypeGlobalNav />}>
@@ -459,17 +476,15 @@ export const EnterEmailRoute = () => {
     );
 };
 
-/** Three merchandised items under the shortcuts, standing in for "New This Week". */
-const FEATURED = MENU_ITEMS.filter((item) => ["cheeseburger", "chicken-sandwich", "soft-pretzel"].includes(item.id));
-
 /**
  * The shop's front page. Where an authenticated session lands, and where a guest
  * goes after choosing not to log in.
  *
- * Every tile and every featured item leads to the menu rather than straight to
- * an item detail. The detail screen belongs to the ordering flow and reads the
- * item it is showing from that flow's own state, so jumping into it from here
- * would land on a screen with nothing to show.
+ * Under the promo and the shortcuts, thirty items in seven sections, each laid
+ * out differently (Dec 17, `STORE_HOME_SECTIONS`). An item opens its detail
+ * screen: the detail reads the item from the order flow's state, so it is set
+ * here first, with Home as where "added to bag" returns. Pro Shop picks open
+ * the Pro Shop, and a shortcut or "See all" opens that menu category.
  */
 export const HomeRoute = () => {
     const { go } = useNavigation();
@@ -478,7 +493,24 @@ export const HomeRoute = () => {
         // The shop's own bar: the bag shows from the start, at 0 and $0.00, as on
         // the menu (Dec 16), so the order is visible before anything is in it.
         <KioskScreen scroll={false} footer={<BrowseNav />}>
-            <HomeScreen featuredTitle="New This Week" featuredItems={FEATURED} onSelectCategory={() => go("menu")} onSelectItem={() => go("menu")} />
+            <HomeScreen
+                sections={STORE_HOME_SECTIONS}
+                onSelectCategory={(categoryId) => {
+                    setOrderFlow({ categoryId });
+                    go("menu");
+                }}
+                onSelectItem={(item, section) => {
+                    if (section?.source === "pro-shop") return go("pro-shop");
+                    setOrderFlow({ item, categoryId: item.category, returnTo: "home" });
+                    go("item-detail");
+                }}
+                onSeeAll={(section) => {
+                    if (!section.seeAll) return;
+                    if ("screen" in section.seeAll) return go(section.seeAll.screen);
+                    setOrderFlow({ categoryId: section.seeAll.categoryId });
+                    go("menu");
+                }}
+            />
         </KioskScreen>
     );
 };

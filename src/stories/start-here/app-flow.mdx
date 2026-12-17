@@ -1,0 +1,50 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, DocButton, DocPage, DocTable, Pill, Section, kioskPrototype } from "../docs-kit/docs-kit";
+import { FlowCanvas } from "./app-flow/flow-canvas";
+import { JOURNEYS } from "./app-flow/app-flow-data";
+import { layoutJourney } from "./app-flow/flow-layout";
+import { Code, P } from "./parts";
+
+<Meta title="Start Here/App Flow" />
+
+<DocPage>
+
+<Banner
+    eyebrow="App Flow"
+    title="Every journey through the kiosk, as a map of its real screens."
+    pills={<><Pill tone="brand">{JOURNEYS.length} journeys</Pill><Pill>Screens from the prototype</Pill><Pill>Branches = the code's own conditions</Pill></>}
+    actions={<><DocButton href={kioskPrototype("attract")}>Open the kiosk prototype</DocButton><DocButton variant="secondary" to="start-here-how-to-review--docs">How to review</DocButton></>}
+>
+    Pick a journey at the top left, or step through them with the arrows. Each screen is the prototype's own, and every fork is a condition the kiosk really checks: signed in or not, a booking today or not, what's in the bag. Click a screen to see it large and open it in the prototype.
+</Banner>
+
+<FlowCanvas />
+
+<Section title="The journeys" intro="Dashed pills on the map hand off to another journey; click one to jump there.">
+<DocTable
+    columns={["", "Journey", "What happens", "Screens", "Decisions"]}
+    widths={[56, 220, undefined, 80, 90]}
+    rows={JOURNEYS.map((j) => {
+        const l = layoutJourney(j);
+        return [<strong>{j.id}</strong>, j.name, j.summary, l.screens, l.decisions];
+    })}
+/>
+</Section>
+
+<Section title="Always there, on every screen">
+<DocTable
+    columns={["Action", "Where it goes"]}
+    widths={[220]}
+    rows={[
+        ["Start Over", "Back to Get started when someone is signed in (without the First time card), or to the welcome screen when no one is."],
+        ["Log out", "Signs out at once. With something in the bag or a booking half made, a full-screen warning asks first: Cancel keeps everything, Remove empties the bag and goes back to the welcome screen."],
+        ["A finished order", "Ends the session, like Start Over. The prototype has no idle timer, so a screen left alone stays put."],
+    ]}
+/>
+</Section>
+
+<Section title="Updating the screenshots">
+<P>The thumbnails are captured from the running prototype. With it on port 3000, run <Code>node scripts/capture-app-flow.mjs</Code>. It reads <Code>src/stories/start-here/app-flow-shots.json</Code> (one deep link per screen) and writes small images to <Code>public/docs/app-flow/</Code>. To add a screen, add a line to that file, then use its key in <Code>app-flow/app-flow-data.ts</Code>.</P>
+</Section>
+
+</DocPage>

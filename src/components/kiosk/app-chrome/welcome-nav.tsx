@@ -93,17 +93,7 @@ export const WelcomeNav = ({
  * styling one as primary would push guests toward a path they may not want.
  * The green drawer already reads as the promoted option by colour alone.
  */
-const WelcomeChoice = ({
-    title,
-    subtitle,
-    height,
-    onPress,
-}: {
-    title: ReactNode;
-    subtitle: ReactNode;
-    height: number;
-    onPress?: () => void;
-}) => (
+const WelcomeChoice = ({ title, subtitle, height, onPress }: { title: ReactNode; subtitle: ReactNode; height: number; onPress?: () => void }) => (
     <button
         type="button"
         onClick={onPress}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Star01 } from "@untitledui/icons";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import type { MenuItem } from "@/data/menu-catalog";
 import { cx } from "@/utils/cx";
 

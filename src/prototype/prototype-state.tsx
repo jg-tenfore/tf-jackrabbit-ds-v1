@@ -2,6 +2,7 @@
 
 import { type ReactNode, createContext, useCallback, useContext, useMemo, useState } from "react";
 import { MAX_BALL_CODES } from "@/components/kiosk/range/ball-code-screen";
+import { BOOKING_IMAGES, reservationImage } from "@/data/booking-images";
 import type { MenuItem } from "@/data/menu-catalog";
 import { DEMO_FAVORITE_IDS, DEMO_RECENT_IDS } from "@/data/menu-collections";
 import type { ModifierLevel } from "@/data/modifiers";
@@ -94,12 +95,15 @@ interface PrototypeValue {
     /** Puts checking in to today's reservation in the cart (at what is still owed), once. */
     addCheckIn: (reservation: Reservation) => void;
 
-    addMenuItem: (item: MenuItem, levels?: Record<string, ModifierLevel>, modifierLabels?: string[]) => void;
+    /** `surchargeCents` is what paid add-ons (bacon, beer cheese…) add to the line price. */
+    addMenuItem: (item: MenuItem, levels?: Record<string, ModifierLevel>, modifierLabels?: string[], surchargeCents?: number) => void;
     addProShopItem: (product: ProShopProduct) => void;
     /** Adds buckets of one size; the same size again raises the quantity. */
     addRangeBuckets: (bucket: RangeBucket, quantity: number) => void;
     /** Drops range lines once their codes are issued, leaving any food to finish. */
     clearRangeLines: () => void;
+    /** Swaps a bucket line to another size, keeping its count; merges into that size if it is already in the bag. */
+    changeRangeBucket: (lineId: string, bucket: RangeBucket) => void;
     waitlist: WaitlistEntry | null;
     setWaitlist: (entry: WaitlistEntry | null) => void;
     setQuantity: (lineId: string, quantity: number) => void;
@@ -140,7 +144,7 @@ export const PrototypeProvider = ({
     const rememberItem = useCallback((id: string) => setRecentIds((ids) => [id, ...ids.filter((existing) => existing !== id)].slice(0, 8)), []);
 
     const addMenuItem = useCallback(
-        (item: MenuItem, levels?: Record<string, ModifierLevel>, modifierLabels: string[] = []) => {
+        (item: MenuItem, levels?: Record<string, ModifierLevel>, modifierLabels: string[] = [], surchargeCents = 0) => {
             rememberItem(item.id);
             setLines((prev) => {
                 // An identical item with identical modifiers increments rather than
@@ -151,7 +155,8 @@ export const PrototypeProvider = ({
                 // are already the canonical list of deviations, in list order: two
                 // level maps that differ only where both sides match the default
                 // are the same sandwich and should merge.
-                const signature = lineSignature(item.name, item.priceCents, modifierLabels);
+                const priceCents = item.priceCents + surchargeCents;
+                const signature = lineSignature(item.name, priceCents, modifierLabels);
                 const existing = prev.find((l) => l.kind === "menu" && lineSignature(l.name, l.priceCents, l.modifiers) === signature);
                 if (existing) return prev.map((l) => (l.lineId === existing.lineId ? { ...l, quantity: l.quantity + 1 } : l));
                 return [
@@ -160,7 +165,7 @@ export const PrototypeProvider = ({
                         lineId: nextLineId(),
                         kind: "menu",
                         name: item.name,
-                        priceCents: item.priceCents,
+                        priceCents,
                         quantity: 1,
                         image: item.image,
                         modifiers: modifierLabels.length ? modifierLabels : undefined,
@@ -210,6 +215,8 @@ export const PrototypeProvider = ({
                 priceCents: booking.priceCents,
                 quantity: 1,
                 bookingDetail: detail,
+                // Product shots for the order row (Dec 17); simulator bays still use the placeholder.
+                image: BOOKING_IMAGES[booking.kind],
             },
         ]);
         setBooking(null);
@@ -229,6 +236,7 @@ export const PrototypeProvider = ({
                           quantity: 1,
                           bookingDetail: reservation.due?.label ?? `${reservation.course} · ${reservation.players} players`,
                           checkInReservationId: reservation.id,
+                          image: reservationImage(reservation.kind),
                       },
                   ],
         );
@@ -259,6 +267,29 @@ export const PrototypeProvider = ({
     }, []);
 
     const clearRangeLines = useCallback(() => setLines((prev) => prev.filter((l) => l.kind !== "range")), []);
+
+    const changeRangeBucket = useCallback((lineId: string, bucket: RangeBucket) => {
+        setLines((prev) => {
+            const line = prev.find((l) => l.lineId === lineId);
+            if (!line || line.rangeBucketId === bucket.id) return prev;
+            const sameSize = prev.find((l) => l.kind === "range" && l.rangeBucketId === bucket.id);
+            if (sameSize) {
+                return prev.filter((l) => l.lineId !== lineId).map((l) => (l.lineId === sameSize.lineId ? { ...l, quantity: l.quantity + line.quantity } : l));
+            }
+            return prev.map((l) =>
+                l.lineId === lineId
+                    ? {
+                          ...l,
+                          name: bucket.name,
+                          priceCents: bucket.priceCents,
+                          image: bucket.image,
+                          modifiers: [`About ${bucket.ballCount} balls`],
+                          rangeBucketId: bucket.id,
+                      }
+                    : l,
+            );
+        });
+    }, []);
 
     const setQuantity = useCallback((lineId: string, quantity: number) => {
         setLines((prev) => (quantity <= 0 ? prev.filter((l) => l.lineId !== lineId) : prev.map((l) => (l.lineId === lineId ? { ...l, quantity } : l))));
@@ -294,6 +325,7 @@ export const PrototypeProvider = ({
             addProShopItem,
             addRangeBuckets,
             clearRangeLines,
+            changeRangeBucket,
             waitlist,
             setWaitlist,
             setQuantity,
@@ -312,6 +344,7 @@ export const PrototypeProvider = ({
         addProShopItem,
         addRangeBuckets,
         clearRangeLines,
+        changeRangeBucket,
         waitlist,
         setQuantity,
         removeLine,

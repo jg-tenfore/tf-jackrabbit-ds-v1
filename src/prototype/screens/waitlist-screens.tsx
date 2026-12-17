@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BookingActionBar, StepFooter } from "@/components/kiosk/booking/booking-review-sections";
+import { DEMO_VALUES, DemoField } from "@/components/kiosk/demo/demo-field";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { EntryScreen, EntryTextField } from "@/components/kiosk/screens/entry-screen";
 import { StandbyBoardScreen } from "@/components/kiosk/screens/standby-board-screen";
@@ -98,7 +99,11 @@ export const WaitlistNameRoute = () => {
                         className="h-[82px] w-[64px] object-contain"
                     />
                 }
-                field={<EntryTextField value={value} placeholder="Enter your full name" />}
+                field={
+                    <DemoField label="Fill demo name" onFill={() => setValue(DEMO_VALUES.name)}>
+                        <EntryTextField value={value} placeholder="Enter your full name" />
+                    </DemoField>
+                }
                 value={value}
                 onChange={setValue}
                 isContinueDisabled={!value.trim()}

@@ -2,7 +2,7 @@
 
 import { ProductDetailDialog } from "@/components/kiosk/modals/dialog-variants";
 import { MAX_BALL_CODES } from "@/components/kiosk/range/ball-code-screen";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { type RangeBucket, type RangeExtra, codesPerUnit, rangeItemNote } from "@/data/range-catalog";
 
 /**

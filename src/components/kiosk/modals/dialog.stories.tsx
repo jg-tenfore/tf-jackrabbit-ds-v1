@@ -7,7 +7,7 @@ import { ProductDetailDialog, RatePickerDialog } from "@/components/kiosk/modals
 import { KioskDialog } from "@/components/kiosk/modals/kiosk-dialog";
 import type { FavoriteButtonStyle } from "@/components/kiosk/order/favorite-button";
 import { MenuScreen } from "@/components/kiosk/order/menu-screen";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import { RATES_FOR_TIME, TEE_TIMES } from "@/data/booking";
 import { MENU_ITEMS } from "@/data/menu-catalog";
 import { KioskScreen } from "@/kiosk/kiosk-frame";

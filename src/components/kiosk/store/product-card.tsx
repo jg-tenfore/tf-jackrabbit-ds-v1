@@ -1,6 +1,6 @@
 "use client";
 
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
 import type { ProShopProduct } from "@/data/pro-shop-types";
 import { cx } from "@/utils/cx";
 

@@ -51,8 +51,9 @@ export const ScanPromptScreen = ({
     const hasError = scanStatus === "not-found" || scanStatus === "expired";
 
     const handleStartOver = () => {
-        resetSession();
-        onStartOver?.();
+        // The screen's handler decides what Start Over clears (Dec 17).
+        if (onStartOver) onStartOver();
+        else resetSession();
     };
 
     return (

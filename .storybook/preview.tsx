@@ -18,7 +18,7 @@ const preview: Preview = {
                     // Where a new reader starts: the prototype link, the product
                     // mockups, the rules, and how to leave feedback.
                     "Start Here",
-                    ["Overview", "Product mockups", "Style guide", "How to review"],
+                    ["Overview", "App Flow", "Product mockups", "Style guide", "How to review"],
                     // The kiosk as a guest meets it. Flows are in the order a guest
                     // reaches them, not alphabetically, so the sidebar reads as the
                     // product does. Golf Courses is the same screens per venue.
@@ -55,6 +55,10 @@ const preview: Preview = {
                         ["Colors", "Typography", "Spacing", "Radius", "Border", "Effect Styles", "Touch Targets", "Icons", "Logos"],
                         "Components",
                         ["Kiosk Frame", "Kiosk Button", "Kiosk Keyboard", "Kiosk Overlays", "Kiosk Booking", "Kiosk Store", "Marquee"],
+                        // Every item photo, one story each, and every placeholder
+                        // still waiting for its picture (Dec 17).
+                        "Product Images",
+                        ["Placeholders", "Menu", "Pro Shop", "Range", "Check-in extras", "Bookings"],
                         "App Chrome",
                     ],
                     // One dated folder per call or feedback round, newest first, each

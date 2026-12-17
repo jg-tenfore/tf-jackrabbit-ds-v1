@@ -2,6 +2,7 @@
 
 import { BrandMark } from "@/components/kiosk/brand-mark";
 import { MenuItemCard } from "@/components/kiosk/order/menu-item-card";
+import { ScrollFade } from "@/components/kiosk/scroll-fade";
 import type { RangeBucket, RangeExtra } from "@/data/range-catalog";
 import { cx } from "@/utils/cx";
 
@@ -41,12 +42,12 @@ export const BucketPickerScreen = ({
             </p>
         </div>
 
-        <div className="mt-8 scrollbar-hide min-h-0 flex-1 overflow-y-auto px-12 pb-8">
+        <ScrollFade className="mt-8" contentClassName="pr-4 pb-8 pl-12">
             <div className="grid grid-cols-3 gap-4">
                 {items.map((item) => (
                     <MenuItemCard key={item.id} item={item} isUnavailable={soldOutIds.includes(item.id)} onSelect={() => onSelect(item)} />
                 ))}
             </div>
-        </div>
+        </ScrollFade>
     </div>
 );

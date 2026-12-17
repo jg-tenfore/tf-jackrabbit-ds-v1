@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ScrollFade } from "@/components/kiosk/scroll-fade";
 import { ProductCard } from "@/components/kiosk/store/product-card";
 import type { ProShopProduct } from "@/data/pro-shop-types";
 import { cx } from "@/utils/cx";
@@ -29,17 +30,14 @@ export const ProductGrid = ({
 }) => {
     const [activeCategory, setActiveCategory] = useState<string>("all");
 
-    const visible = useMemo(
-        () => (activeCategory === "all" ? products : products.filter((p) => p.category === activeCategory)),
-        [products, activeCategory],
-    );
+    const visible = useMemo(() => (activeCategory === "all" ? products : products.filter((p) => p.category === activeCategory)), [products, activeCategory]);
 
     const tabs = categories ? [{ id: "all", label: "All" }, ...categories] : [];
 
     return (
         <div className={cx("flex h-full flex-col gap-5", className)}>
             {tabs.length > 0 && (
-                <div className="flex shrink-0 gap-3 overflow-x-auto px-8 scrollbar-hide" role="tablist">
+                <div className="scrollbar-hide flex shrink-0 gap-3 overflow-x-auto px-8" role="tablist">
                     {tabs.map((tab) => {
                         const isActive = tab.id === activeCategory;
                         return (
@@ -61,22 +59,17 @@ export const ProductGrid = ({
                 </div>
             )}
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-8 scrollbar-hide">
+            <ScrollFade contentClassName="pr-4 pb-8 pl-8">
                 {visible.length === 0 ? (
                     <p className="py-16 text-center text-lg text-tertiary">Nothing in this category yet.</p>
                 ) : (
                     <div className="grid grid-cols-2 gap-4">
                         {visible.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                onSelect={onSelect}
-                                isUnavailable={unavailableIds.includes(product.id)}
-                            />
+                            <ProductCard key={product.id} product={product} onSelect={onSelect} isUnavailable={unavailableIds.includes(product.id)} />
                         ))}
                     </div>
                 )}
-            </div>
+            </ScrollFade>
         </div>
     );
 };

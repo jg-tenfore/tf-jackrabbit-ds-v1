@@ -37,11 +37,7 @@ export const SegmentedSelector = <T extends string | number>({
     <div className={cx("flex w-full flex-col gap-4", className)}>
         {label && <h3 className="text-2xl font-bold text-primary">{label}</h3>}
 
-        <div
-            role="group"
-            aria-label={label}
-            className="flex w-full overflow-hidden rounded-lg ring-1 ring-border-primary"
-        >
+        <div role="group" aria-label={label} className="flex w-full overflow-hidden rounded-lg ring-1 ring-border-primary">
             {options.map((option, index) => {
                 const isSelected = option.value === value;
                 return (

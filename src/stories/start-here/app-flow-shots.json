@@ -1,0 +1,146 @@
+{
+    "attract": {
+        "query": "screen=attract",
+        "title": "Welcome"
+    },
+    "get-started": {
+        "query": "screen=get-started&who=first-time",
+        "title": "Get started"
+    },
+    "do-you-want-to-log-in": {
+        "query": "screen=do-you-want-to-log-in&who=customer-tee-time",
+        "title": "Do you want to log in?"
+    },
+    "how-to-log-in": {
+        "query": "screen=how-to-log-in&who=first-time",
+        "title": "How to log in"
+    },
+    "enter-email": {
+        "query": "screen=enter-email&who=customer-tee-time",
+        "title": "Enter email"
+    },
+    "enter-email-new": {
+        "query": "screen=enter-email&who=first-time",
+        "title": "Enter email (new account)"
+    },
+    "enter-code": {
+        "query": "screen=enter-code&who=customer-tee-time",
+        "title": "Enter code"
+    },
+    "enter-confirmation": {
+        "query": "screen=enter-confirmation&who=booked-no-account",
+        "title": "Confirmation #"
+    },
+    "booking-found": {
+        "query": "screen=booking-found&who=booked-no-account",
+        "title": "Booking found"
+    },
+    "welcome-back": {
+        "query": "screen=welcome-back&who=member-tee-time",
+        "title": "Welcome back"
+    },
+    "reservations": {
+        "query": "screen=reservations&who=member-two-bookings",
+        "title": "All reservations"
+    },
+    "check-in-extras": {
+        "query": "screen=check-in-extras&who=member-tee-time",
+        "title": "Check-in extras"
+    },
+    "home": {
+        "query": "screen=home&who=member-nothing",
+        "title": "Shop home"
+    },
+    "menu": {
+        "query": "screen=menu&who=first-time",
+        "title": "Menu"
+    },
+    "item-detail": {
+        "query": "screen=item-detail&item=cheeseburger&category=sandwiches&who=first-time",
+        "title": "Item detail"
+    },
+    "customize": {
+        "query": "screen=customize&item=cheeseburger&category=sandwiches&who=first-time",
+        "title": "Customize"
+    },
+    "added-to-bag": {
+        "query": "screen=added-to-bag&item=cheeseburger&category=sandwiches&who=first-time",
+        "title": "Added to bag"
+    },
+    "pro-shop": {
+        "query": "screen=pro-shop&who=first-time",
+        "title": "Pro shop"
+    },
+    "range-balls": {
+        "query": "screen=range-balls&who=first-time",
+        "title": "Range balls"
+    },
+    "booking-when-tee": {
+        "query": "screen=booking-when&who=first-time&activity=tee-time",
+        "title": "Book a time"
+    },
+    "booking-when-bay": {
+        "query": "screen=booking-when&who=first-time&activity=simulator",
+        "title": "Start time"
+    },
+    "booking-duration": {
+        "query": "screen=booking-duration&who=first-time&activity=simulator",
+        "title": "Duration"
+    },
+    "booking-resource-tee": {
+        "query": "screen=booking-resource&who=first-time&activity=tee-time",
+        "title": "Select your course"
+    },
+    "booking-resource-bay": {
+        "query": "screen=booking-resource&who=first-time&activity=simulator",
+        "title": "Bay location"
+    },
+    "booking-review": {
+        "query": "screen=booking-review&who=first-time&activity=tee-time",
+        "title": "Booking review"
+    },
+    "order-review": {
+        "query": "screen=order-review&who=first-time",
+        "title": "Order review"
+    },
+    "takeout-choice": {
+        "query": "screen=takeout-choice&who=first-time",
+        "title": "Here or to go"
+    },
+    "enter-name": {
+        "query": "screen=enter-name&who=first-time",
+        "title": "Name for the order"
+    },
+    "checkout-method": {
+        "query": "screen=checkout-method&who=first-time",
+        "title": "How to pay"
+    },
+    "follow-instructions": {
+        "query": "screen=follow-instructions&who=first-time",
+        "title": "Pay on the reader"
+    },
+    "order-successful": {
+        "query": "screen=order-successful&who=first-time",
+        "title": "Order successful"
+    },
+    "ball-code": {
+        "query": "screen=ball-code&who=first-time",
+        "title": "Ball code"
+    },
+    "waitlist-group-size": {
+        "query": "screen=waitlist-group-size",
+        "title": "Group size"
+    },
+    "waitlist-name": {
+        "query": "screen=waitlist-name",
+        "title": "Waitlist name"
+    },
+    "waitlist-added": {
+        "query": "screen=waitlist-added",
+        "title": "On the list"
+    },
+    "standby-board": {
+        "query": "screen=standby-board",
+        "title": "Standby board"
+    }
+}

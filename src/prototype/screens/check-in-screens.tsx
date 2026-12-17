@@ -97,8 +97,10 @@ export const BookingFoundRoute = () => {
             <WelcomeBackScreen
                 firstName={persona?.member?.firstName ?? "there"}
                 reservations={persona?.reservations ?? []}
+                // Dec 17: once the account is made, carry on checking in to this booking
+                // (check-in-extras), as Guest Check In does, instead of the menu.
                 onCreateAccount={() => {
-                    startCreatingAccount();
+                    startCreatingAccount(persona?.reservations[0]);
                     go("enter-email");
                 }}
                 onCheckIn={(reservation) => {
@@ -161,7 +163,9 @@ export const CheckInExtrasRoute = () => {
                 addedIds={addedIds}
                 onToggle={toggle}
                 total={`$${(totalCents / 100).toFixed(2)}`}
-                onContinue={() => go("checkout-method")}
+                // Dec 17: with extras added, review the order first (Your Order), where
+                // they can change or remove them; nothing added goes straight to paying.
+                onContinue={() => go(addedIds.length > 0 ? "order-review" : "checkout-method")}
                 onSkip={skip}
                 onMembership={() => go("menu")}
                 // A member is not offered the membership they already have.

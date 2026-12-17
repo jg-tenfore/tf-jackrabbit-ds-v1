@@ -14,16 +14,18 @@ import { MenuScreen } from "@/components/kiosk/order/menu-screen";
 import { type OrderLine, OrderReviewScreen } from "@/components/kiosk/order/order-review-screen";
 import { OrderSuccessfulScreen } from "@/components/kiosk/order/order-successful-screen";
 import { TakeoutChoiceScreen } from "@/components/kiosk/order/takeout-choice-screen";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
+import { BucketSizeDialog } from "@/components/kiosk/range/bucket-size-dialog";
 import { ProductGrid } from "@/components/kiosk/store/product-grid";
-import { ProductImage } from "@/components/kiosk/store/product-image";
 import { MENU_ITEMS, type MenuItem } from "@/data/menu-catalog";
-import { SANDWICH_MODIFIERS, summariseModifiers } from "@/data/modifiers";
+import { canCustomizeItem, modifiersFor, summariseModifiers } from "@/data/modifiers";
 import { PRO_SHOP_CATEGORIES, PRO_SHOP_PRODUCTS } from "@/data/pro-shop-catalog";
 import type { ProShopProduct } from "@/data/pro-shop-types";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
+import { useLogOut } from "@/prototype/log-out-confirm";
 import { type ScreenId, useNavigation } from "@/prototype/navigation";
 import { type CartLine, usePrototype } from "@/prototype/prototype-state";
-import { registerSessionReset, useEndSession, useOpenLogIn } from "@/prototype/session-lifecycle";
+import { registerSessionReset, useEndSession, useOpenLogIn, useStartOver } from "@/prototype/session-lifecycle";
 import { useKioskSession } from "@/providers/kiosk-session";
 
 /**
@@ -118,17 +120,20 @@ const toDollars = (cents: number) => cents / 100;
  * a greyed control invites a tap and then explains nothing, and a bottle of
  * water has no modifiers, so the row simply is not there.
  */
-const canCustomize = (item: MenuItem) => item.category === "sandwiches";
+/** Only items made to order have a Customize button — not packaged chips, candy or drinks. */
+const canCustomize = (item: MenuItem) => canCustomizeItem(item.id);
 
 /** The rail as it appears on every browse screen: bag, running total, Start Over. */
 export const BrowseNav = () => {
     const { itemCount, totalCents } = usePrototype();
     const { go } = useNavigation();
-    const startOver = useEndSession();
+    const startOver = useStartOver();
+    const logOut = useLogOut();
     const openLogIn = useOpenLogIn();
 
     return (
         <GlobalNav
+            onSignOut={logOut}
             // Always on: once the user is browsing, an order exists even at
             // zero, and the reference draws the bag with a 0 badge for exactly
             // that state.
@@ -242,8 +247,8 @@ export const CustomizeRoute = () => {
             <CustomizeItemScreen
                 item={item}
                 onCancel={goBack}
-                onSave={(levels) => {
-                    addMenuItem(item, levels, summariseModifiers(SANDWICH_MODIFIERS, levels));
+                onSave={(levels, surchargeCents) => {
+                    addMenuItem(item, levels, summariseModifiers(modifiersFor(item.id), levels), surchargeCents);
                     go("added-to-bag");
                 }}
             />
@@ -367,6 +372,19 @@ const toOrderLine = (line: CartLine): OrderLine => ({
 });
 
 /**
+ * Where Order More goes: back to wherever the last thing in the bag came from.
+ * Someone who just added a bucket wants the range, not the sandwich menu; a
+ * pro-shop line goes back to the shop. Food, bookings and an empty bag go to
+ * the menu, as before.
+ */
+export const orderMoreTarget = (lines: CartLine[]): ScreenId => {
+    const last = lines[lines.length - 1];
+    if (last?.kind === "range") return "range-balls";
+    if (last?.kind === "pro-shop") return "pro-shop";
+    return "menu";
+};
+
+/**
  * The cart, with whatever overlay the current step puts on top of it.
  *
  * Shared by the review and the checkout-method screens because the checkout
@@ -378,16 +396,20 @@ const toOrderLine = (line: CartLine): OrderLine => ({
  * not a redundancy a user forgives.
  */
 const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
-    const { lines, subtotalCents, taxCents, setQuantity, removeLine } = usePrototype();
+    const { lines, subtotalCents, taxCents, setQuantity, removeLine, changeRangeBucket } = usePrototype();
     const { go } = useNavigation();
-    const startOver = useEndSession();
+    const startOver = useStartOver();
+    const logOut = useLogOut();
     const openLogIn = useOpenLogIn();
+    const [bucketLineId, setBucketLineId] = useState<string | null>(null);
+    const bucketLine = lines.find((l) => l.lineId === bucketLineId && l.kind === "range");
 
     return (
         <KioskScreen
             scroll={false}
             footer={
                 <OrderSummaryNav
+                    onSignOut={logOut}
                     subtotalCents={subtotalCents}
                     taxCents={taxCents}
                     isCompleteDisabled={lines.length === 0}
@@ -395,7 +417,7 @@ const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
                     // kitchen. An order with no food — a bucket of balls, a tee
                     // time — goes straight to paying.
                     onCompleteOrder={() => go(lines.some((l) => l.kind === "menu") ? "takeout-choice" : "checkout-method")}
-                    onOrderMore={() => go("menu")}
+                    onOrderMore={() => go(orderMoreTarget(lines))}
                     onStartOver={startOver}
                     // Ignored when signed in, where the identity card takes the
                     // corner instead — see OrderSummaryNav.
@@ -411,6 +433,9 @@ const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
                 onChangeQuantity={setQuantity}
                 onRemove={removeLine}
                 onViewDetails={(item) => {
+                    // A bucket's only detail is its size, so it opens the size
+                    // picker over the order rather than leaving the review.
+                    if (lines.some((l) => l.lineId === item.id && l.kind === "range")) return setBucketLineId(item.id);
                     // The row carries a line id, not a product id, so the
                     // catalogue is matched by name. A pro-shop line or a booking
                     // has no menu detail to open and correctly does nothing.
@@ -420,6 +445,15 @@ const OrderReviewSurface = ({ overlay }: { overlay?: ReactNode }) => {
                     go("item-detail");
                 }}
             />
+
+            {bucketLine && (
+                <BucketSizeDialog
+                    currentId={bucketLine.rangeBucketId}
+                    quantity={bucketLine.quantity}
+                    onClose={() => setBucketLineId(null)}
+                    onChange={(bucket) => changeRangeBucket(bucketLine.lineId, bucket)}
+                />
+            )}
 
             {overlay}
         </KioskScreen>
@@ -440,11 +474,15 @@ export const OrderReviewRoute = () => <OrderReviewSurface />;
 export const TakeoutChoiceRoute = () => {
     const { go, goBack } = useNavigation();
     const { member } = useKioskSession();
-    const startOver = useEndSession();
+    const startOver = useStartOver();
+    const logOut = useLogOut();
     const openLogIn = useOpenLogIn();
 
     return (
-        <KioskScreen scroll={false} footer={<GlobalNav onStartOver={startOver} onHowToLogIn={() => go("how-to-log-in")} onLogIn={openLogIn} />}>
+        <KioskScreen
+            scroll={false}
+            footer={<GlobalNav onSignOut={logOut} onStartOver={startOver} onHowToLogIn={() => go("how-to-log-in")} onLogIn={openLogIn} />}
+        >
             {/* A guest has to be asked what to call out; a member was asked
                 nothing because the wallet scan already answered it. Sending
                 everyone through the name step would ask a signed-in customer
@@ -464,7 +502,7 @@ export const TakeoutChoiceRoute = () => {
  */
 export const CheckoutMethodRoute = () => {
     const { go, goBack } = useNavigation();
-    const startOver = useEndSession();
+    const startOver = useStartOver();
 
     return (
         <OrderReviewSurface
@@ -501,7 +539,8 @@ export const FollowInstructionsRoute = () => {
     // Paid for buckets get their codes before anything else.
     const paidTo = lines.some((l) => l.kind === "range") ? "ball-code" : "order-successful";
     const { replace, go } = useNavigation();
-    const startOver = useEndSession();
+    const startOver = useStartOver();
+    const logOut = useLogOut();
     const openLogIn = useOpenLogIn();
 
     return (
@@ -509,10 +548,11 @@ export const FollowInstructionsRoute = () => {
             scroll={false}
             footer={
                 <OrderSummaryNav
+                    onSignOut={logOut}
                     subtotalCents={subtotalCents}
                     taxCents={taxCents}
                     onCompleteOrder={() => replace(paidTo)}
-                    onOrderMore={() => go("menu")}
+                    onOrderMore={() => go(orderMoreTarget(lines))}
                     onStartOver={startOver}
                     showWalletDrawer
                     onLogIn={openLogIn}

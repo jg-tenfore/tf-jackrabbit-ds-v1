@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CategoryRail } from "@/components/kiosk/booking/step-rail";
 import { MenuItemCard } from "@/components/kiosk/order/menu-item-card";
+import { ScrollFade } from "@/components/kiosk/scroll-fade";
 import { MENU_CATEGORIES, MENU_DESTINATIONS, MENU_ITEMS, MENU_SUBFILTERS, type MenuItem } from "@/data/menu-catalog";
 import { DEMO_FAVORITE_IDS, DEMO_RECENT_IDS, menuCollection } from "@/data/menu-collections";
 import { assetUrl } from "@/utils/asset-url";
@@ -96,34 +97,38 @@ export const MenuScreen = ({
                 )}
             </div>
 
-            <div className="mt-5 scrollbar-hide min-h-0 flex-1 overflow-y-auto pr-8 pb-8 pl-[232px]">
-                {collection.groups.map((group) => (
-                    <section key={group.id} aria-label={group.title ?? collection.title} className="mb-8">
-                        {group.title && <h2 className="mb-4 text-2xl font-semibold text-primary">{group.title}</h2>}
-                        {group.items.length === 0 ? (
-                            <p className="py-8 text-[17px] text-tertiary">
-                                {group.id === "favorites"
-                                    ? "Tap the star on any item to save it here."
-                                    : group.id === "recent"
-                                      ? "Items you order will appear here."
-                                      : "Nothing in this category yet."}
-                            </p>
-                        ) : (
-                            <div className="grid grid-cols-2 gap-4">
-                                {group.items.map((item) => (
-                                    <MenuItemCard
-                                        key={item.id}
-                                        item={item}
-                                        onSelect={onSelectItem}
-                                        isFavorite={favoriteIds.includes(item.id)}
-                                        isUnavailable={soldOutIds.includes(item.id)}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                    </section>
-                ))}
-            </div>
+            <ScrollFade className="mt-5" contentClassName="pr-4 pb-8 pl-[232px]">
+                {collection.groups.map((group) => {
+                    // A sub-filter chip narrows the grid to items tagged with it; All shows everything.
+                    const shown = subFilter === "All" ? group.items : group.items.filter((item) => item.group === subFilter);
+                    return (
+                        <section key={group.id} aria-label={group.title ?? collection.title} className="mb-8">
+                            {group.title && <h2 className="mb-4 text-2xl font-semibold text-primary">{group.title}</h2>}
+                            {shown.length === 0 ? (
+                                <p className="py-8 text-[17px] text-tertiary">
+                                    {group.id === "favorites"
+                                        ? "Tap the star on any item to save it here."
+                                        : group.id === "recent"
+                                          ? "Items you order will appear here."
+                                          : "Nothing in this category yet."}
+                                </p>
+                            ) : (
+                                <div className="grid grid-cols-2 gap-4">
+                                    {shown.map((item) => (
+                                        <MenuItemCard
+                                            key={item.id}
+                                            item={item}
+                                            onSelect={onSelectItem}
+                                            isFavorite={favoriteIds.includes(item.id)}
+                                            isUnavailable={soldOutIds.includes(item.id)}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    );
+                })}
+            </ScrollFade>
         </div>
     );
 };

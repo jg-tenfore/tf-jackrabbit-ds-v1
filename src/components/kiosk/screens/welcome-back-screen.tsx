@@ -5,6 +5,8 @@ import { BrandMark } from "@/components/kiosk/brand-mark";
 import { KioskKey } from "@/components/kiosk/keyboard/kiosk-key";
 import { KioskButton } from "@/components/kiosk/kiosk-button";
 import { KioskDialog } from "@/components/kiosk/modals/kiosk-dialog";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
+import { reservationImage } from "@/data/booking-images";
 import { type Reservation, formatMoney, playersLabel } from "@/data/reservations";
 import { useCourseBrand } from "@/providers/course-brand";
 import { assetUrl } from "@/utils/asset-url";
@@ -258,6 +260,8 @@ export const ReservationsScreen = ({
         <ul className="mt-8 flex w-full flex-col gap-4">
             {reservations.map((r) => (
                 <li key={r.id} className="flex items-center gap-6 rounded-3xl bg-secondary px-8 py-7 text-left ring-1 ring-border-secondary ring-inset">
+                    {/* Same shot the order line uses, so the booking reads as one thing from list to bag. */}
+                    <ProductImage src={reservationImage(r.kind)} alt="" className="size-24 shrink-0 rounded-2xl bg-primary ring-1 ring-border-secondary" />
                     <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-[17px] font-semibold text-brand-secondary">{r.kind}</span>
                         <span className="text-[44px] leading-tight font-bold text-primary tabular-nums">{r.time}</span>

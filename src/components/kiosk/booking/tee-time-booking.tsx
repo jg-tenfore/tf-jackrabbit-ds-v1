@@ -6,7 +6,7 @@ import { SlotCard, type TeeTimeSlot } from "@/components/kiosk/booking/slot-card
 import { FilterRail } from "@/components/kiosk/booking/step-rail";
 import { RatePickerDialog } from "@/components/kiosk/modals/dialog-variants";
 import { ScrollFade } from "@/components/kiosk/scroll-fade";
-import { RATES_FOR_TIME } from "@/data/booking";
+import { ratesForSlot } from "@/data/booking";
 import { cx } from "@/utils/cx";
 
 /**
@@ -24,7 +24,7 @@ import { cx } from "@/utils/cx";
 
 const HOLE_FILTERS = [
     { id: "18", label: "18 holes" },
-    { id: "9", label: "9 Holes" },
+    { id: "9", label: "9 holes" },
 ];
 
 const TIME_FILTERS = [
@@ -53,7 +53,12 @@ const IN_WINDOW: Record<string, (minutes: number) => boolean> = {
 };
 
 export const TeeTimeBooking = ({
-    slots,
+    slots: fixedSlots = [],
+    /**
+     * The tee sheet for the day picked (Dec 17). Given, it replaces `slots`, so
+     * each day and each filter shows its own number of times.
+     */
+    slotsForDate,
     /**
      * Which state the date picker opens in. It stays interactive either way —
      * this only chooses the starting state, so the month view is reachable as a
@@ -64,7 +69,8 @@ export const TeeTimeBooking = ({
     onSelectSlot,
     className,
 }: {
-    slots: TeeTimeSlot[];
+    slots?: TeeTimeSlot[];
+    slotsForDate?: (date: Date) => TeeTimeSlot[];
     dateMode?: "week" | "month";
     /** The bookable window. Defaults to the date picker's next 14 days. */
     days?: DayAvailability[];
@@ -83,6 +89,7 @@ export const TeeTimeBooking = ({
     const [filters, setFilters] = useState<Record<string, string>>({ holes: "18", time: "all" });
     const [openSlot, setOpenSlot] = useState<TeeTimeSlot | null>(null);
     const isMonth = mode === "month";
+    const slots = useMemo(() => (slotsForDate ? slotsForDate(selectedDate) : fixedSlots), [slotsForDate, selectedDate, fixedSlots]);
 
     const visible = useMemo(
         () =>
@@ -122,7 +129,7 @@ export const TeeTimeBooking = ({
 
             {/* Fades out at the foot while more tee times are below, rather
                 than slicing the last visible row of cards in half. */}
-            <ScrollFade className="mt-6" contentClassName="flex flex-col gap-6 pr-8 pb-8 pl-[232px]">
+            <ScrollFade className="mt-6" contentClassName="flex flex-col gap-6 pr-4 pb-8 pl-[232px]">
                 {isMonth && <KioskDatePicker selected={selectedDate} onSelect={setSelectedDate} days={days} mode={mode} onModeChange={setMode} />}
 
                 {/* The month grid replaces the day strip, and with it the label
@@ -136,7 +143,13 @@ export const TeeTimeBooking = ({
                 )}
 
                 {visible.length === 0 ? (
-                    <p className="py-16 text-center text-lg text-tertiary">No tee times match these filters.</p>
+                    <p className="py-16 text-center text-lg text-tertiary">
+                        {filters.holes === "18" && filters.time === "twilight"
+                            ? "No 18-hole times this late. Try 9 Holes for twilight."
+                            : selectedDate.toDateString() === new Date().toDateString()
+                              ? "No tee times left today for these filters. Try another day."
+                              : "No tee times match these filters."}
+                    </p>
                 ) : (
                     <div className="grid grid-cols-2 gap-3">
                         {visible.map((slot) => (
@@ -151,7 +164,7 @@ export const TeeTimeBooking = ({
                     isOpen={Boolean(openSlot)}
                     onOpenChange={(open) => !open && setOpenSlot(null)}
                     time={openSlot.time}
-                    rates={RATES_FOR_TIME(openSlot.time)}
+                    rates={ratesForSlot(openSlot, selectedDate)}
                     onConfirm={(rate) => {
                         setOpenSlot(null);
                         onSelectSlot?.(rate, selectedDate);

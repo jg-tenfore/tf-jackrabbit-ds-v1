@@ -96,9 +96,7 @@ export const ActivityBooking = ({
                 />
             )}
 
-            {step === "review" && (
-                <ActivityReview config={config} duration={duration} date={date} startTime={startTime} resourceId={resourceId} />
-            )}
+            {step === "review" && <ActivityReview config={config} duration={duration} date={date} startTime={startTime} resourceId={resourceId} />}
         </ActivityStepFrame>
     );
 };

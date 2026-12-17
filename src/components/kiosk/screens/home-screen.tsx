@@ -2,8 +2,11 @@
 
 import { CategoryRail } from "@/components/kiosk/booking/step-rail";
 import { MenuItemCard } from "@/components/kiosk/order/menu-item-card";
-import { ProductImage } from "@/components/kiosk/store/product-image";
+import { ProductImage } from "@/components/kiosk/product-image/product-image";
+import { HomeSectionView } from "@/components/kiosk/screens/home-sections";
+import { ScrollFade } from "@/components/kiosk/scroll-fade";
 import { MENU_CATEGORIES, MENU_DESTINATIONS, type MenuItem } from "@/data/menu-catalog";
+import type { HomeSection } from "@/data/store-home";
 import { assetUrl } from "@/utils/asset-url";
 import { cx } from "@/utils/cx";
 
@@ -50,7 +53,10 @@ export interface HomePromo {
  * being treated as one.
  */
 const DEFAULT_PROMO: HomePromo = {
-    banner: "screen-assets/store/promo-transfusion.png",
+    // Cropped to the photo (Dec 17): the supplied file had its own rounded
+    // frame, drop shadow and transparent margin, which showed as a frame
+    // inside the card's frame.
+    banner: "screen-assets/store/promo-transfusion-clean.webp",
     alt: "Links Drinks Transfusion — ready-to-drink cocktail, for the course and beyond",
     categoryId: "alcohol",
 };
@@ -63,21 +69,37 @@ const DEFAULT_PROMO: HomePromo = {
  * the first row alone already spans food, drink and alcohol.
  */
 export const POPULAR_MIX_IDS = [
-    "cheeseburger", "domestic-beer", "bottle-of-water",
-    "chicken-sandwich", "aperol-spritz", "soda",
-    "french-fries", "craft-beer", "coffee",
-    "soft-pretzel", "wine", "orange-juice",
-    "hot-dog", "moscow-mule", "sports-drink",
-    "potato-chips", "transfusion-classic", "iced-tea",
-    "cookie", "old-fashioned", "energy-drink",
-    "mms", "mango-margarita", "milkshake",
+    "cheeseburger",
+    "domestic-beer",
+    "bottle-of-water",
+    "chicken-sandwich",
+    "aperol-spritz",
+    "soda",
+    "french-fries",
+    "craft-beer",
+    "coffee",
+    "soft-pretzel",
+    "wine",
+    "orange-juice",
+    "hot-dog",
+    "moscow-mule",
+    "sports-drink",
+    "potato-chips",
+    "transfusion-classic",
+    "iced-tea",
+    "cookie",
+    "old-fashioned",
+    "energy-drink",
+    "mms",
+    "mango-margarita",
+    "milkshake",
 ] as const;
 
 const DEFAULT_TILES: HomeTile[] = [
-    { categoryId: "alcohol", label: "Alcohol", image: "menu-images/domestic-beer.webp" },
-    { categoryId: "sandwiches", label: "Quick Eats", image: "menu-images/mms.webp" },
+    { categoryId: "alcohol", label: "Bar", image: "menu-images/domestic-beer.webp" },
+    { categoryId: "snacks", label: "Quick Eats", image: "menu-images/kettle-chips.webp" },
     { categoryId: "sandwiches", label: "Sandwiches", image: "menu-images/chicken-sandwich.webp" },
-    { categoryId: "beverages", label: "Beverages", image: "menu-images/bottle-of-water.webp" },
+    { categoryId: "beverages", label: "Drinks", image: "menu-images/bottle-of-water.webp" },
 ];
 
 export const HomeScreen = ({
@@ -87,8 +109,10 @@ export const HomeScreen = ({
     tiles = DEFAULT_TILES,
     featuredTitle,
     featuredItems = [],
+    sections,
     onSelectCategory,
     onSelectItem,
+    onSeeAll,
     className,
 }: {
     greeting?: string;
@@ -97,8 +121,11 @@ export const HomeScreen = ({
     tiles?: HomeTile[];
     featuredTitle?: string;
     featuredItems?: MenuItem[];
+    /** The full shop window (see `STORE_HOME_SECTIONS`). Replaces the single featured row when set. */
+    sections?: HomeSection[];
     onSelectCategory?: (categoryId: string) => void;
-    onSelectItem?: (item: MenuItem) => void;
+    onSelectItem?: (item: MenuItem, section?: HomeSection) => void;
+    onSeeAll?: (section: HomeSection) => void;
     className?: string;
 }) => (
     <div className={cx("relative flex h-full w-full flex-col", className)}>
@@ -115,7 +142,7 @@ export const HomeScreen = ({
             <p className="text-[17px] text-tertiary">{subtitle}</p>
         </div>
 
-        <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-8 pb-8 pl-[232px] scrollbar-hide">
+        <ScrollFade className="mt-5" contentClassName="pr-4 pb-8 pl-[232px]">
             {promo && (
                 <button
                     type="button"
@@ -148,7 +175,11 @@ export const HomeScreen = ({
                 ))}
             </div>
 
-            {featuredItems.length > 0 && (
+            {sections?.map((section) => (
+                <HomeSectionView key={section.id} section={section} onSelectItem={onSelectItem} onSeeAll={onSeeAll} />
+            ))}
+
+            {!sections && featuredItems.length > 0 && (
                 <>
                     <h2 className="mt-8 text-[26px] leading-none font-bold text-primary">{featuredTitle ?? "Featured"}</h2>
                     {/* Three across, so a long list reads as a browsable grid
@@ -161,6 +192,6 @@ export const HomeScreen = ({
                     </div>
                 </>
             )}
-        </div>
+        </ScrollFade>
     </div>
 );

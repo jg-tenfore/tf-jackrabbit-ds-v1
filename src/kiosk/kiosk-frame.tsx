@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { UNSAFE_PortalProvider } from "react-aria";
+import { KioskScrollbar } from "@/components/kiosk/kiosk-scrollbar";
 import { KIOSK_HEIGHT, KIOSK_TARGETS, KIOSK_WIDTH, type KioskTarget } from "@/kiosk/constants";
 import { cx } from "@/utils/cx";
 
@@ -125,12 +126,25 @@ interface KioskScreenProps {
 
 // overflow-x-hidden: a kiosk panel has no way to scroll sideways, so any
 // horizontal overflow is a defect rather than something to expose.
-export const KioskScreen = ({ header, footer, children, scroll = true, className }: KioskScreenProps) => (
-    <div className={cx("flex h-full w-full flex-col overflow-x-hidden bg-primary", className)}>
-        {header && <div className="relative z-20 shrink-0">{header}</div>}
+//
+// A scrolling body gets a kiosk scrollbar laid over its right margin, drawn
+// only while the body is taller than the screen. Screens keep a 64px side
+// margin, so the rail sits in the gutter instead of narrowing the content.
+export const KioskScreen = ({ header, footer, children, scroll = true, className }: KioskScreenProps) => {
+    const [body, setBody] = useState<HTMLDivElement | null>(null);
 
-        <div className={cx("relative min-h-0 flex-1", scroll ? "scrollbar-hide overflow-y-auto" : "overflow-hidden")}>{children}</div>
+    return (
+        <div className={cx("flex h-full w-full flex-col overflow-x-hidden bg-primary", className)}>
+            {header && <div className="relative z-20 shrink-0">{header}</div>}
 
-        {footer && <div className="relative z-30 shrink-0">{footer}</div>}
-    </div>
-);
+            <div className="relative min-h-0 flex-1">
+                <div ref={setBody} className={cx("relative h-full", scroll ? "scrollbar-hide overflow-y-auto" : "overflow-hidden")}>
+                    {children}
+                </div>
+                {scroll && <KioskScrollbar target={body} size="sm" className="absolute top-6 right-3 bottom-6 z-10" />}
+            </div>
+
+            {footer && <div className="relative z-30 shrink-0">{footer}</div>}
+        </div>
+    );
+};

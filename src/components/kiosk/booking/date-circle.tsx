@@ -84,16 +84,11 @@ export const DateCircle = ({
                 )}
 
                 {day.hasInventory && isAvailable && (
-                    <span
-                        className={cx("absolute rounded-full", style.dot, isSelected ? "bg-brand-solid" : "bg-fg-quaternary")}
-                        aria-hidden="true"
-                    />
+                    <span className={cx("absolute rounded-full", style.dot, isSelected ? "bg-brand-solid" : "bg-fg-quaternary")} aria-hidden="true" />
                 )}
             </button>
 
-            {showWeekday && (
-                <span className={cx("text-base", isSelected ? "font-semibold text-primary" : "text-tertiary")}>{WEEKDAY[day.date.getDay()]}</span>
-            )}
+            {showWeekday && <span className={cx("text-base", isSelected ? "font-semibold text-primary" : "text-tertiary")}>{WEEKDAY[day.date.getDay()]}</span>}
         </div>
     );
 };

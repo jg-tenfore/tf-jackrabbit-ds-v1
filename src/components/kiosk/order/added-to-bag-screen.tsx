@@ -20,23 +20,10 @@ import { cx } from "@/utils/cx";
  * only dynamic thing here — and it is the same pair the nav rail shows, so the
  * number seen on this screen is the number seen there a moment later.
  */
-export const AddedToBagScreen = ({
-    itemCount,
-    totalCents,
-    className,
-}: {
-    itemCount: number;
-    totalCents: number;
-    className?: string;
-}) => (
+export const AddedToBagScreen = ({ itemCount, totalCents, className }: { itemCount: number; totalCents: number; className?: string }) => (
     <div className={cx("flex h-full w-full flex-col items-center justify-center px-16 text-center", className)}>
         <div className="relative">
-            <img
-                src={assetUrl("screen-assets/order/golf-bag-large.svg")}
-                alt=""
-                aria-hidden="true"
-                className="h-[330px] w-[143px] object-contain"
-            />
+            <img src={assetUrl("screen-assets/order/golf-bag-large.svg")} alt="" aria-hidden="true" className="h-[330px] w-[143px] object-contain" />
             {/* Straddles the bag's right edge rather than sitting inside it —
                 the badge is an annotation *on* the bag, and tucking it within
                 the silhouette reads as part of the artwork. */}
