@@ -359,9 +359,12 @@ export const BookingWhenRoute = () => {
             >
                 <TeeTimeBooking
                     slotsForDate={teeSheetFor}
-                    onSelectSlot={(rate, selectedDate) => {
+                    onSelectSlot={(rate, selectedDate, golfers) => {
                         setTeeRate(rate);
-                        setBooking({ ...draft, date: selectedDate, startTime: rate.time });
+                        // The number picked beside the times carries to the review;
+                        // with "Any group" the usual two, or fewer when fewer fit.
+                        const groupSize = golfers ?? Math.min(draft.groupSize, rate.players[1]);
+                        setBooking({ ...draft, date: selectedDate, startTime: rate.time, groupSize });
                         go("booking-resource");
                     }}
                 />
@@ -623,7 +626,8 @@ export const BookingReviewRoute = () => {
                 <BookingReviewSection>
                     <GroupSizeSelector
                         value={booking.groupSize}
-                        max={config.maxGroupSize}
+                        // A tee time takes only as many as it has spots open.
+                        max={booking.kind === "tee-time" ? (choice.teeRate?.players[1] ?? config.maxGroupSize) : config.maxGroupSize}
                         onChange={(groupSize) => setBooking({ ...booking, groupSize, priceCents: preTaxCents(booking.kind, groupSize, choice) })}
                     />
                 </BookingReviewSection>

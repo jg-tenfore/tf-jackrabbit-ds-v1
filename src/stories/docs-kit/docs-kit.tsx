@@ -64,7 +64,7 @@ export interface LinkTarget {
     href?: string;
 }
 
-const linkProps = ({ to, href }: LinkTarget) =>
+export const linkProps = ({ to, href }: LinkTarget) =>
     to
         ? { href: `${managerBase()}${storyPath(to)}`, onClick: go(to), target: "_top" as const }
         : { href, target: "_blank" as const, rel: "noreferrer" };

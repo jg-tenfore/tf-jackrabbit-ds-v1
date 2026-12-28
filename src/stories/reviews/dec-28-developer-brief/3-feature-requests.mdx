@@ -1,0 +1,22 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, DocLink, DocPage, Pill, Section } from "../../docs-kit/docs-kit";
+import { DownloadCsv, RequestTable, count } from "./parts";
+
+<Meta title="Reviews/Dec 28 – Developer brief/Feature requests" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Feature requests"
+    title="Every request, in one list."
+    pills={<><Pill tone="mint">{count((r) => r.release === "first")} first release</Pill><Pill>{count((r) => r.release === "range")} range launch</Pill><Pill>{count((r) => r.release === "later")} later</Pill></>}
+    actions={<><DownloadCsv /><DocLink to="reviews-dec-28-developer-brief-summary--docs">Summary</DocLink><DocLink to="reviews-dec-28-developer-brief-build-guide--docs">What the labels mean</DocLink></>}
+>
+    One row is one ticket. Open a request to see what to build and when it's done, or copy it as Markdown from its PRD. None of these are on Linear yet.
+</Banner>
+
+<Section title="The list">
+<RequestTable />
+</Section>
+
+</DocPage>

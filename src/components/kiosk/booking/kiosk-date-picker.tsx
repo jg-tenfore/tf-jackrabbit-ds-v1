@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp } from "@untitledui/icons";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown } from "@untitledui/icons";
 import { DateCircle } from "@/components/kiosk/booking/date-circle";
 import { KioskKey } from "@/components/kiosk/keyboard/kiosk-key";
 import { cx } from "@/utils/cx";
@@ -44,6 +44,8 @@ interface KioskDatePickerProps {
     stripLength?: number;
     mode?: "week" | "month";
     onModeChange?: (mode: "week" | "month") => void;
+    /** Picking a day in the calendar closes it, so the times for that day are back on screen. */
+    closeOnSelect?: boolean;
     className?: string;
 }
 
@@ -58,11 +60,161 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 const defaultDays = (from: Date, count: number): DayAvailability[] =>
     Array.from({ length: count }, (_, i) => ({ date: addDays(from, i), isAvailable: true, hasInventory: true }));
 
-export const KioskDatePicker = ({ selected, onSelect, days, stripLength = 5, mode: modeProp, onModeChange, className }: KioskDatePickerProps) => {
+/** How long the calendar takes to open. Closing runs the same movement backwards, a little faster. */
+const OPEN_MS = 460;
+const CLOSE_RATE = 1.2;
+/** The same shape forwards and backwards, so closing never starts sluggishly. */
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+/** Long enough to see the check land on the day before the calendar closes. */
+const PICKED_PAUSE_MS = 240;
+
+/** Where an element sits inside `root`, in the kiosk's own pixels (the frame around it may be scaled). */
+const placeIn = (el: HTMLElement, root: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    let node: HTMLElement | null = el;
+    while (node && node !== root) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+    }
+    return { x: x + el.offsetWidth / 2, y: y + el.offsetHeight / 2, size: el.offsetWidth };
+};
+
+/** Bring the top of the picker back into view when the list around it has been scrolled past it. */
+const revealTop = (root: HTMLElement, behavior: ScrollBehavior) => {
+    let scroller = root.parentElement;
+    while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    if (!scroller) return;
+    const box = scroller.getBoundingClientRect();
+    const scale = box.height / scroller.offsetHeight || 1;
+    const above = (root.getBoundingClientRect().top - box.top) / scale;
+    if (above < 0) scroller.scrollBy({ top: above - 80, behavior });
+};
+
+/**
+ * Opening and closing.
+ *
+ * The days in the strip are the same days in the calendar, so they travel: each
+ * circle moves from the strip to its own place in the month while the rest of
+ * the month fades in around it and the times below slide down. Closing is the
+ * same movement in reverse. The arrow stays under the finger in both states.
+ *
+ * Everything runs on one set of animations, so a second tap halfway through
+ * turns them round from where they are instead of jumping. With reduced motion
+ * switched on, the two states simply swap.
+ */
+const useOpenClose = (mode: "week" | "month") => {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const weekRef = useRef<HTMLDivElement>(null);
+    const monthRef = useRef<HTMLDivElement>(null);
+    const running = useRef<Animation[]>([]);
+    // True from the tap until the movement lands. Set while rendering, so the
+    // very first frame of a change already has both states on the page.
+    const [seenMode, setSeenMode] = useState(mode);
+    const [isMoving, setIsMoving] = useState(false);
+    if (seenMode !== mode) {
+        setSeenMode(mode);
+        setIsMoving(true);
+    }
+
+    // Let go only once the resting layout is in place, so nothing flashes.
+    useLayoutEffect(() => {
+        if (isMoving) return;
+        running.current.forEach((a) => a.cancel());
+        running.current = [];
+    }, [isMoving]);
+
+    const lastMode = useRef(mode);
+    useLayoutEffect(() => {
+        if (lastMode.current === mode) return;
+        lastMode.current = mode;
+
+        const root = rootRef.current;
+        const week = weekRef.current;
+        const month = monthRef.current;
+        const finish = () => setIsMoving(false);
+        const isStill = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (!root || !week || !month || !root.animate || isStill) {
+            finish();
+            if (root) revealTop(root, "auto");
+            return;
+        }
+
+        const isOpening = mode === "month";
+        revealTop(root, isOpening ? "auto" : "smooth");
+
+        if (running.current.length === 0) {
+            const add = (el: Element, frames: Keyframe[], easing = EASE) => {
+                const animation = el.animate(frames, { duration: OPEN_MS, easing, fill: "both" });
+                animation.pause();
+                if (!isOpening) animation.currentTime = OPEN_MS;
+                running.current.push(animation);
+            };
+
+            add(root, [
+                { height: `${week.offsetHeight}px`, overflow: "clip", overflowClipMargin: "8px" },
+                { height: `${month.offsetHeight}px`, overflow: "clip", overflowClipMargin: "8px" },
+            ]);
+
+            const cells = new Map([...month.querySelectorAll<HTMLElement>("[data-day]")].map((el) => [el.dataset.day, el]));
+            const travelling = new Set<HTMLElement>();
+            week.querySelectorAll<HTMLElement>("[data-day]").forEach((from) => {
+                const to = cells.get(from.dataset.day);
+                if (!to) return;
+                travelling.add(to);
+                const a = placeIn(from, root);
+                const b = placeIn(to, root);
+                add(to, [{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.size / b.size})` }, { transform: "none" }]);
+                // Its twin in the strip steps aside: one circle moves, not two.
+                add(from, [{ opacity: 0 }, { opacity: 0 }]);
+            });
+
+            week.querySelectorAll("[data-weekday]").forEach((el) => add(el, [{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], "linear"));
+            month.querySelectorAll<HTMLElement>("[data-day], [data-fade]").forEach((el) => {
+                if (!travelling.has(el)) add(el, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], "linear");
+            });
+        }
+
+        const group = running.current;
+        group.forEach((a) => {
+            a.updatePlaybackRate(isOpening ? 1 : -CLOSE_RATE);
+            a.play();
+        });
+        // A turned-round run resolves through its newest call only.
+        let isCurrent = true;
+        Promise.all(group.map((a) => a.finished)).then(
+            () => isCurrent && finish(),
+            () => {},
+        );
+        return () => {
+            isCurrent = false;
+        };
+    }, [mode]);
+
+    useEffect(() => () => running.current.forEach((a) => a.cancel()), []);
+
+    return { rootRef, weekRef, monthRef, isMoving };
+};
+
+export const KioskDatePicker = ({
+    selected,
+    onSelect,
+    days,
+    stripLength = 5,
+    mode: modeProp,
+    onModeChange,
+    closeOnSelect = true,
+    className,
+}: KioskDatePickerProps) => {
     const [internalMode, setInternalMode] = useState<"week" | "month">("week");
     const mode = modeProp ?? internalMode;
+    const { rootRef, weekRef, monthRef, isMoving } = useOpenClose(mode);
+    const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => () => clearTimeout(closing.current), []);
 
     const setMode = (next: "week" | "month") => {
+        clearTimeout(closing.current);
         setInternalMode(next);
         onModeChange?.(next);
     };
@@ -70,61 +222,80 @@ export const KioskDatePicker = ({ selected, onSelect, days, stripLength = 5, mod
     const availability = useMemo(() => days ?? defaultDays(new Date(), 14), [days]);
     const lookup = useMemo(() => new Map(availability.map((d) => [startOfDay(d.date).getTime(), d])), [availability]);
 
+    // The strip starts at today, and moves only when the day picked in the
+    // calendar is not on it: closing on Jan 7 has to show Jan 7.
+    const [stripStart, setStripStart] = useState(0);
+    const picked = availability.findIndex((d) => isSameDay(d.date, selected));
+    const isOnStrip = picked >= stripStart && picked < stripStart + stripLength;
+    if (picked >= 0 && !isOnStrip) {
+        const last = Math.max(0, availability.length - stripLength);
+        setStripStart(picked < stripLength ? 0 : Math.min(last, picked - Math.floor(stripLength / 2)));
+    }
+
+    const pickFromMonth = (date: Date) => {
+        onSelect(date);
+        if (!closeOnSelect) return;
+        clearTimeout(closing.current);
+        closing.current = setTimeout(() => setMode("week"), PICKED_PAUSE_MS);
+    };
+
+    const isWeek = mode === "week";
+    // At rest only one of the two is in the flow; while moving, the calendar
+    // lies over the strip and the picker's height is animated.
+    const showsMonth = !isWeek || isMoving;
+
     return (
-        <div className={cx("flex w-full flex-col gap-5", className)}>
-            {mode === "month" ? (
-                <MonthGrid selected={selected} onSelect={onSelect} lookup={lookup} onToday={() => onSelect(new Date())} />
-            ) : (
-                <div className="flex items-center gap-3">
-                    {/* A scroller clips on every side, and the selected day draws
-                        past its own box: a 2px ring, and a check badge 4px out at
-                        the top right. The padding gives them room inside the
-                        clip; the matching negative margin keeps the strip exactly
-                        where it was. */}
-                    <div className="-mx-1.5 -my-2 scrollbar-hide flex flex-1 gap-3 overflow-x-auto px-1.5 py-2">
-                        {availability.slice(0, stripLength).map((day) => (
-                            <DateCircle
-                                key={day.date.toISOString()}
-                                day={day}
-                                isSelected={isSameDay(day.date, selected)}
-                                onSelect={() => onSelect(day.date)}
-                                showWeekday
-                            />
-                        ))}
-                    </div>
+        <div ref={rootRef} className={cx("relative w-full", className)}>
+            <div
+                ref={weekRef}
+                inert={!isWeek}
+                className={cx((!isWeek || isMoving) && "absolute inset-x-0 top-0", !isWeek && !isMoving && "invisible", "flow-root pr-[76px]")}
+            >
+                {/* A scroller clips on every side, and the selected day draws
+                    past its own box: a 2px ring, and a check badge 4px out at
+                    the top right. The padding gives them room inside the
+                    clip; the matching negative margin keeps the strip exactly
+                    where it was. */}
+                <div className="-mx-1.5 -my-2 scrollbar-hide flex gap-3 overflow-x-auto px-1.5 py-2">
+                    {availability.slice(stripStart, stripStart + stripLength).map((day) => (
+                        <DateCircle
+                            key={day.date.toISOString()}
+                            day={day}
+                            isSelected={isSameDay(day.date, selected)}
+                            onSelect={() => onSelect(day.date)}
+                            showWeekday
+                        />
+                    ))}
+                </div>
+            </div>
 
-                    <ExpandToggle mode={mode} onPress={() => setMode("month")} />
+            {showsMonth && (
+                <div ref={monthRef} inert={isWeek} className={cx(isMoving && "absolute inset-x-0 top-0")}>
+                    <MonthGrid selected={selected} onSelect={pickFromMonth} lookup={lookup} onToday={() => pickFromMonth(new Date())} />
                 </div>
             )}
 
-            {mode === "month" && (
-                <div className="flex justify-center">
-                    <ExpandToggle mode={mode} onPress={() => setMode("week")} />
-                </div>
-            )}
+            {/* One button for both states, in one place: the finger that opened
+                the calendar can close it without moving. */}
+            <button
+                type="button"
+                onClick={() => setMode(isWeek ? "month" : "week")}
+                aria-label={isWeek ? "Show full month" : "Show week"}
+                aria-expanded={!isWeek}
+                className="absolute top-0 right-0 flex size-16 items-center justify-center rounded-full bg-primary ring-1 ring-border-primary transition duration-100 ease-linear active:bg-secondary"
+            >
+                <ChevronDown
+                    aria-hidden="true"
+                    className={cx(
+                        "size-6 text-fg-secondary transition-transform duration-[400ms] ease-in-out motion-reduce:transition-none",
+                        !isWeek && "rotate-180",
+                    )}
+                />
+            </button>
         </div>
     );
 };
 
-const ExpandToggle = ({ mode, onPress }: { mode: "week" | "month"; onPress: () => void }) => (
-    <button
-        type="button"
-        onClick={onPress}
-        aria-label={mode === "week" ? "Show full month" : "Show week"}
-        aria-expanded={mode === "month"}
-        className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary ring-1 ring-border-primary transition duration-100 ease-linear active:bg-secondary"
-    >
-        {mode === "week" ? <ChevronDown className="size-6 text-fg-secondary" /> : <ChevronUp className="size-6 text-fg-secondary" />}
-    </button>
-);
-
-/**
- * A single day cell.
- *
- * Selection is carried by a ring plus a check badge rather than a fill, because
- * the unavailable state already owns "filled grey" — two states competing for
- * fill would be ambiguous at arm's length.
- */
 /**
  * The expanded calendar: every month the bookable window touches, stacked.
  *
@@ -188,14 +359,16 @@ const MonthBlock = ({
 
     return (
         <div className="flex w-full flex-col gap-6">
-            <div className="flex min-h-[52px] items-center justify-between">
-                <h3 className="text-3xl font-bold text-primary">
+            {/* The first month shares its row with the open/close button, which
+                sits over the right-hand 76px. */}
+            <div data-fade className={cx("flex min-h-[52px] items-center justify-between gap-3", onToday && "min-h-16 pr-[76px]")}>
+                <h3 className="text-3xl font-bold whitespace-nowrap text-primary">
                     {MONTH[month]} {year}
                 </h3>
                 {/* span 0 means content-width, so it needs an explicit floor to stay a
                     pill rather than collapsing toward square. */}
                 {onToday && (
-                    <KioskKey size="md" variant="action" span={0} onPress={onToday} className="w-[160px]">
+                    <KioskKey size="md" variant="action" span={0} onPress={onToday} className="w-[104px]">
                         Today
                     </KioskKey>
                 )}
@@ -206,7 +379,7 @@ const MonthBlock = ({
                     circle, but a month grid cannot repeat that 31 times, so the
                     day-of-week has to be readable off the column instead. */}
                 {WEEKDAY.map((name) => (
-                    <span key={name} aria-hidden="true" className="pb-2 text-lg font-semibold text-secondary">
+                    <span key={name} data-fade aria-hidden="true" className="pb-2 text-lg font-semibold text-secondary">
                         {name.charAt(0)}
                     </span>
                 ))}

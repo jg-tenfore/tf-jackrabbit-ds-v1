@@ -4,7 +4,7 @@ import { GlobalNav } from "@/components/kiosk/app-chrome/global-nav";
 import { DueBar, PriceBreakdown, VenueSummary } from "@/components/kiosk/booking/booking-summary";
 import type { DayAvailability } from "@/components/kiosk/booking/kiosk-date-picker";
 import { GroupSizeSelector, SegmentedSelector, TransportSelector } from "@/components/kiosk/booking/segmented-selector";
-import { SlotCard, TimeSlotCard } from "@/components/kiosk/booking/slot-card";
+import { AllSlotCards } from "@/components/kiosk/booking/slot-cards-board";
 import { TeeTimeBooking } from "@/components/kiosk/booking/tee-time-booking";
 import { TEE_TIMES, VENUE } from "@/data/booking";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
@@ -74,21 +74,11 @@ export const BookATimeThroughMidDecember: Story = {
     ),
 };
 
-/** A single slot card in isolation — available, selected and sold out. */
+/** Every booking card in one place, today's beside the new one. Also under Kiosk Booking › Slot Cards. */
 export const SlotCards: Story = {
     args: { slots: [] },
-    render: () => (
-        <div className="flex w-[420px] flex-col gap-4 p-8">
-            <SlotCard slot={TEE_TIMES[0]} />
-            <SlotCard slot={TEE_TIMES[1]} isSelected />
-            <SlotCard slot={{ ...TEE_TIMES[2], isAvailable: false }} />
-            <div className="grid grid-cols-3 gap-3 pt-4">
-                <TimeSlotCard time="6:00 AM" />
-                <TimeSlotCard time="6:30 AM" isSelected />
-                <TimeSlotCard time="7:00 AM" isAvailable={false} />
-            </div>
-        </div>
-    ),
+    parameters: { layout: "fullscreen" },
+    render: () => <AllSlotCards />,
 };
 
 /** The joined selectors: continuous bars with no dead gaps between targets. */

@@ -1,0 +1,143 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocLink, DocPage, DocTable, Pill, Section, Steps, Timeline, kioskPrototype } from "../../docs-kit/docs-kit";
+import { Bullets, DownloadCsv, FeatureCards, FeatureTable, KindPill, count, featurePage, FEATURES } from "./parts";
+
+<Meta title="Reviews/Dec 28 – Developer brief/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Developer brief · Dec 28, 2026"
+    title="The JackRabbit redesign, split into features you can build."
+    pills={<><Pill>JackRabbit kiosk</Pill><Pill tone="mint">{FEATURES.length} features</Pill><Pill tone="mint">{count()} requests</Pill><Pill tone="amber">Draft for review</Pill><Pill>No tickets yet</Pill></>}
+    actions={<><DocButton href={kioskPrototype("attract")}>Try the prototype</DocButton><DocLink to="reviews-dec-28-developer-brief-build-guide--docs">Build guide</DocLink><DocLink to="reviews-dec-28-developer-brief-feature-requests--docs">All requests</DocLink></>}
+>
+    <strong>The designs are ready to go into the Android app. This brief breaks them into {FEATURES.length} features, each with its own folder: a PRD, every screen, the parts to build and the files to build them with.</strong> The first release is {count((r) => r.release === "first")} requests, and {count((r) => r.release === "first" && (r.kind === "restyle" || r.kind === "change"))} of them change screens the app already has. The other {count((r) => r.release === "first" && r.kind !== "restyle" && r.kind !== "change")} need something new: an app feature, a back-end call or a design decision.
+</Banner>
+
+<Section title="The features" intro="In build order. Each one leans on the ones above it.">
+<FeatureCards />
+</Section>
+
+<Section title="This is more than a new coat of paint">
+<p className="m-0 mb-4 text-md" style={{ lineHeight: "26px", maxWidth: 760 }}>
+    The plan was to update the look and flow, with no added functionality. We read a copy of the Android app beside the designs, and that holds for most of the first release. These are the places where it doesn't.
+</p>
+<DocTable
+    columns={["What the design shows", "What the app has", "What it takes", "Where"]}
+    widths={["28%", "34%", "20%", "18%"]}
+    rows={[
+        [<strong>Golfer is checked in</strong>, "Takes the fee. Nothing marks the golfer as arrived.", <KindPill kind="backend" />, <DocLink to={featurePage(FEATURES[3], "prd")}>CHK-3</DocLink>],
+        [<strong>Every way a payment can end</strong>, "The design only shows a payment that works.", <KindPill kind="design" />, <DocLink to={featurePage(FEATURES[5], "prd")}>PAY-3</DocLink>],
+        [<strong>Scan a wallet pass</strong>, "We found no scanner in our copy. A newer build may have one.", <KindPill kind="app" />, <DocLink to={featurePage(FEATURES[2], "prd")}>SIG-2</DocLink>],
+        [<strong>Customize food</strong>, "Built in an older part of the app that golfers can't reach now.", <KindPill kind="app" />, <DocLink to={featurePage(FEATURES[4], "prd")}>SHO-4</DocLink>],
+        [<strong>Hold a tee time while paying</strong>, "Books first, and the kiosk can't undo it.", <KindPill kind="backend" />, <DocLink to={featurePage(FEATURES[7], "prd")}>TEE-6</DocLink>],
+        [<strong>Range balls</strong>, "Not in the app.", <KindPill kind="backend" />, <DocLink to={featurePage(FEATURES[6], "prd")}>RNG-2</DocLink>],
+        [<strong>Bays, courts and the waitlist</strong>, "Not in our copy of the app.", <KindPill kind="backend" />, <DocLink to={featurePage(FEATURES[8], "prd")}>Features 9 and 10</DocLink>],
+    ]}
+/>
+<Callout tone="amber" title="Check this against the current build.">
+    Our copy of the app is about a year old. Every “today” in this brief comes from reading it, not from running it. If the current build already does something, the request gets smaller or goes away.
+</Callout>
+</Section>
+
+<Section title="What we heard">
+<DocTable
+    columns={["Who", "What was said", "What it means here"]}
+    widths={["16%", "46%", "38%"]}
+    rows={[
+        [<strong>Weston</strong>, "Feels good about the designs. Wants them turned into tickets for Igor, and in the app before the PGA Show.", "Each request here is written so it can become one ticket."],
+        [<strong>A course operator</strong>, "Close to half of golfers would rather not talk to the counter. Some courses would send whole leagues to the kiosk.", "Check-in comes first, and it has to be quick."],
+        [<strong>Weston</strong>, "Even a third of check-ins moving to the kiosk helps.", "That's the first number to measure."],
+        [<strong>A course launching in January</strong>, "Needs range balls on the kiosk.", "Range balls run on their own track, beside the first release."],
+    ]}
+/>
+</Section>
+
+<Section title="Scope, in short">
+<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div className="flex flex-col gap-3 rounded-2xl p-5" style={{ background: "#e8f3ec" }}>
+        <strong style={{ color: "#14211a" }}>First release</strong>
+        <Bullets items={["The new look on everything the app does now", "Sign in, check-in, shop, checkout, tee times", "Start Over, Log out and the idle warning", "Course name and logo"]} />
+    </div>
+    <div className="flex flex-col gap-3 rounded-2xl p-5" style={{ background: "#fdf3e1" }}>
+        <strong style={{ color: "#14211a" }}>Range launch, January</strong>
+        <Bullets items={["Buy a bucket", "A code for each one", "Codes by text and email", "What happens when a code doesn't come"]} />
+    </div>
+    <div className="flex flex-col gap-3 rounded-2xl p-5" style={{ background: "#eef1ed" }}>
+        <strong style={{ color: "#14211a" }}>Later</strong>
+        <Bullets items={["Bays and courts, waitlist and board", "New accounts, confirmation numbers", "Pay at the counter, sold out, member deals", "Course photos and colour"]} />
+    </div>
+</div>
+<p className="m-0 mt-4 text-sm" style={{ lineHeight: "22px" }}>
+    Not in this brief at all: the add-ons step at check-in, and tapping a phone or card to sign in. Both are still being explored.
+</p>
+</Section>
+
+<Section title="If January is too short" intro="A smaller cut that still shows well and is safe to leave running. Everything else in the first release follows it.">
+<DocTable
+    columns={["Order", "Build", "Why"]}
+    widths={["10%", "46%", "44%"]}
+    rows={[
+        ["1", "KIT-1, KIT-2, KIT-3, KIT-4: the shared kit", "Most of what people will notice, on every screen at once."],
+        ["2", "WEL-1, WEL-2, WEL-3, BRD-1: welcome, menu and the course's logo", "It's what the booth sees from across the aisle."],
+        ["3", "SIG-1, SIG-3, SIG-4, SIG-5: sign in with a code", "It works today. Scanning can join when it's ready."],
+        ["4", "CHK-1, CHK-3, CHK-4, CHK-5: check-in", "The reason to have a kiosk."],
+        ["5", "PAY-1, PAY-2, PAY-3, PAY-5, KIT-5, KIT-6: pay, then clear", "Nobody is charged twice, and nobody sees the last golfer."],
+        ["Then", "Shop and tee times", "Until then they keep working as they do now, in the new colours from KIT-1."],
+    ]}
+/>
+</Section>
+
+<Section title="What's in each folder">
+<DocTable
+    columns={["Page", "What it holds"]}
+    widths={["24%", "76%"]}
+    rows={[
+        [<strong>PRD</strong>, "The problem, what's in and out, the flow, the app today, feature requests with “done when” lists, edge cases, data and open questions."],
+        [<strong>Screens</strong>, "Every screen and state, each linked to the live screen and to the prototype. Then a list of what isn't drawn."],
+        [<strong>Elements and assets</strong>, "The parts to build, with their states, and the original artwork to download."],
+        [<strong>Download</strong>, "The same folder as a zip: prd.md, screens and assets."],
+    ]}
+/>
+<div className="mt-6"><FeatureTable /></div>
+<div className="mt-4"><DownloadCsv /></div>
+</Section>
+
+<Section title="Dates">
+<Timeline
+    items={[
+        { date: "Dec 28", status: "now", title: "This brief", body: "Read it, change it, and settle the questions below." },
+        { date: "Early January", status: "next", title: "Tickets and sizes", body: "Development checks the brief against the current build and confirms sizes. Then tickets are written." },
+        { date: "January", status: "next", title: "Range balls at the first course", body: "On its own track. It depends on which ball machines the course has.", link: { to: featurePage(FEATURES[6], "prd"), label: "Buy range balls" } },
+        { date: "Jan 26–29, 2027", status: "next", title: "PGA Show", body: "The first release, or the smaller cut above." },
+    ]}
+/>
+</Section>
+
+<Section title="Questions to settle first" intro="Each feature has its own list. These five hold up the most work.">
+<DocTable
+    columns={["Question", "Recommended", "Who decides", "Holds up"]}
+    widths={["32%", "38%", "14%", "16%"]}
+    rows={[
+        [<strong>Can the back end mark a golfer as arrived from the kiosk?</strong>, "Yes, with the time and “kiosk” as the source.", "Igor", "CHK-3, CHK-4"],
+        [<strong>What does the reader report when a card is declined or cancelled?</strong>, "Find out on a real reader before the screens are drawn.", "Igor", "PAY-3"],
+        [<strong>First release for the show: all of it, or the smaller cut?</strong>, "The smaller cut, unless the current build is well ahead of our copy.", "Weston", "Everything"],
+        [<strong>Which ball machines does the January course use?</strong>, "Settle it this week. It decides how codes are made.", "Weston and Igor", "RNG-2"],
+        [<strong>Photo after sign-in, or name only?</strong>, "Name only. MOB-215 asks for a photo and the designs don't have one.", "Weston", "SIG-2, KIT-3"],
+    ]}
+/>
+</Section>
+
+<Section title="What to do next">
+<Steps
+    steps={[
+        { label: "Step 1", status: "now", title: "Read and correct", body: "Start with the features, then the questions above.", owner: "Justin and Weston" },
+        { label: "Step 2", status: "next", title: "Check against the build", body: "Go through “The app today” in each PRD and mark what's changed.", owner: "Igor" },
+        { label: "Step 3", status: "next", title: "Draw what's missing", body: `${count((r) => r.kind === "design")} requests need a design. Payment outcomes first.`, owner: "Justin" },
+        { label: "Step 4", status: "next", title: "Write the tickets", body: "One for each request, once this is agreed. Nothing is on Linear yet.", owner: "Justin" },
+    ]}
+/>
+</Section>
+
+</DocPage>
