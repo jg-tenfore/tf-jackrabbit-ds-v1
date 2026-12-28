@@ -55,8 +55,8 @@ const GROUPS: { title: string; icons: [string, string, (props: BookingIconProps)
             ["All day", "", AllDayIcon],
             ["Morning", "Until noon", MorningIcon],
             ["Afternoon", "Noon to 5", AfternoonIcon],
-            ["Evening", "5 to 7", EveningIcon],
-            ["Twilight", "After 7", TwilightIcon],
+            ["Evening", "After 5, bays and courts", EveningIcon],
+            ["Twilight", "After 5, golf", TwilightIcon],
         ],
     },
     {

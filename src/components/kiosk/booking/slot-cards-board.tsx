@@ -49,16 +49,14 @@ const TodayRate = ({ rate, isSelected }: { rate: TeeTimeSlot; isSelected?: boole
 const PRICES = {
     morning: { cart: { cents: 12000 }, walking: { cents: 9500 } },
     afternoon: { cart: { cents: 9500 }, walking: { cents: 7000 } },
-    evening: { cart: { cents: 7500 }, walking: { cents: 5000 } },
-    twilight: { cart: { cents: 2600 }, walking: { cents: 1100 } },
+    twilight: { cart: { cents: 5500 }, walking: { cents: 3000 } },
 } satisfies Record<string, DayRates>;
-const TWILIGHT_DEAL = { cart: { cents: 7500, wasCents: 12000 }, walking: { cents: 5000, wasCents: 9500 } } satisfies DayRates;
+const TWILIGHT_DEAL = { cart: { cents: 5500, wasCents: 12000 }, walking: { cents: 3000, wasCents: 9500 } } satisfies DayRates;
 
 const DAY = [
     { slot: tee("d1", "10:48 AM", 4), saving: 0 },
     { slot: tee("d2", "1:18 PM", 3, { priceCents: 9500 }), saving: 2500 },
-    { slot: tee("d3", "5:24 PM", 2, { priceCents: 7500 }), saving: 4500 },
-    { slot: tee("d4", "7:32 PM", 2, { priceCents: 2600, holes: 9, rateName: "9 Holes" }), saving: 0 },
+    { slot: tee("d3", "5:24 PM", 2, { priceCents: 5500 }), saving: 6500 },
 ];
 
 const HAPPY_HOUR_CENTS = 3000;
@@ -248,9 +246,11 @@ const DAY_KINDS: Kind[] = [
             <div className="flex flex-col gap-4">
                 {DAY_PARTS.map((part, i) => {
                     const rates = PRICES[part.id as keyof typeof PRICES];
+                    // The flame and usual prices sit on the heading only, so the rows stay plain.
+                    const heading = part.id === "twilight" ? { icon: undefined, rates: TWILIGHT_DEAL } : { rates };
                     return (
                         <div key={part.id}>
-                            <RateHeading {...part} hint={part.id === "twilight" ? "After 7, 9 holes" : part.hint} rates={rates} savingCents={DAY[i].saving} />
+                            <RateHeading {...part} {...heading} savingCents={DAY[i].saving} />
                             <TimeRateRow slot={DAY[i].slot} rates={rates} />
                         </div>
                     );
@@ -291,20 +291,20 @@ const DEAL_KINDS: Kind[] = [
         note: "One warm panel, and the banner that leads to it",
         next: (
             <div className="flex flex-col gap-4">
-                <DealBanner title="Twilight deal" detail="18 holes from 5 PM · 8 times" priceCents={7500} wasCents={12000} />
+                <DealBanner title="Twilight deal" detail="18 holes from 5 PM · 8 times" priceCents={5500} wasCents={12000} />
                 <DealPanel
                     title="Twilight deal"
                     hint="From 5 PM"
                     aside={
                         <span className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold text-utility-orange-700 tabular-nums">$75</span>
+                            <span className="text-2xl font-bold text-utility-orange-700 tabular-nums">$55</span>
                             <WasPrice cents={12000} className="text-base" />
                         </span>
                     }
                 >
                     <div className="grid grid-cols-3 gap-2.5">
                         {[tee("p1", "5:06 PM", 4), tee("p2", "5:18 PM", 2), tee("p3", "5:24 PM", 1)].map((slot, i) => (
-                            <TeeTimeTile key={slot.id} slot={{ ...slot, priceCents: 7500 }} size="sm" showPrice={false} isSelected={i === 1} />
+                            <TeeTimeTile key={slot.id} slot={{ ...slot, priceCents: 5500 }} size="sm" showPrice={false} isSelected={i === 1} />
                         ))}
                     </div>
                 </DealPanel>
@@ -319,7 +319,7 @@ const DEAL_KINDS: Kind[] = [
                 <div className="grid grid-cols-3 gap-2.5">
                     <DealPick name="Last minute" time="10:30 AM" cents={9000} was={12000} isSelected />
                     <DealPick name="Last minute" time="10:42 AM" cents={9000} was={12000} />
-                    <DealPick name="From" time="5:00 PM" cents={7500} was={12000} />
+                    <DealPick name="From" time="5:00 PM" cents={5500} was={12000} />
                 </div>
             </DealPanel>
         ),
@@ -387,7 +387,7 @@ const DEAL_KINDS: Kind[] = [
         note: "Twilight, last minute, early bird",
         next: (
             <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-                <TeeTimeTile slot={tee("l1", "5:06 PM", 4, { priceCents: 7500 })} deal={{ kind: "flame", label: "Twilight deal", wasCents: 12000 }} />
+                <TeeTimeTile slot={tee("l1", "5:06 PM", 4, { priceCents: 5500 })} deal={{ kind: "flame", label: "Twilight deal", wasCents: 12000 }} />
                 <TeeTimeTile slot={tee("l2", "10:48 AM", 3, { priceCents: 9000 })} deal={{ kind: "flame", label: "Last minute", wasCents: 12000 }} />
                 <TeeTimeTile slot={tee("l3", "6:12 AM", 4, { priceCents: 9500 })} deal={{ kind: "flame", label: "Early bird", wasCents: 12000 }} />
             </div>
@@ -416,8 +416,8 @@ const DEAL_KINDS: Kind[] = [
                 {RATES.map((r, i) => (
                     <RateRow
                         key={r.id}
-                        rate={{ ...r, priceCents: r.priceCents - 4500 }}
-                        deal={{ kind: "flame", label: "Save $45", wasCents: r.priceCents }}
+                        rate={{ ...r, priceCents: r.priceCents - 6500 }}
+                        deal={{ kind: "flame", label: "Save $65", wasCents: r.priceCents }}
                         isSelected={i === 0}
                     />
                 ))}
@@ -428,7 +428,11 @@ const DEAL_KINDS: Kind[] = [
 
 const GROUPS: { title: string; note: string; kinds: Kind[] }[] = [
     { title: "Every card", note: "Open, chosen and not bookable.", kinds: KINDS },
-    { title: "Rates through the day", note: "Morning, afternoon, evening and twilight each show their own price.", kinds: DAY_KINDS },
+    {
+        title: "Rates through the day",
+        note: "Morning, afternoon and twilight each show their own price. Twilight is a deal, so its heading gets the flame.",
+        kinds: DAY_KINDS,
+    },
     {
         title: "Deals and specials",
         note: "Orange with a flame is a lower price right now. Green is something extra, or depends on who is booking. None of these are on the kiosk today.",

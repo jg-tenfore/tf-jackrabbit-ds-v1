@@ -7,7 +7,7 @@ import { type BookingDeal, DealBanner, DealPanel, WasPrice } from "@/components/
 import { CartIcon, FlameIcon, WalkingIcon } from "@/components/kiosk/booking/booking-icons";
 import type { TeeTimeSlot } from "@/components/kiosk/booking/slot-card";
 import { fitsGroup, toMinutes } from "@/components/kiosk/booking/tee-time-booking";
-import { ratesForSlot, teeSheetFor } from "@/data/booking";
+import { TWILIGHT_FROM, ratesForSlot, teeSheetFor } from "@/data/booking";
 import { PARTS, PartHeading, type Sheet, WithRates, demoSheet } from "./layouts";
 
 /**
@@ -18,8 +18,6 @@ import { PARTS, PartHeading, type Sheet, WithRates, demoSheet } from "./layouts"
  * last-minute price is the one exception, and is only an example.
  */
 
-/** Twilight starts at 5 PM in these screens, so 18 holes get the deal too. */
-export const TWILIGHT_FROM = 17 * 60;
 const isTwilight = (slot: TeeTimeSlot) => toMinutes(slot.time) >= TWILIGHT_FROM;
 
 /** What a round costs that day before any deal: its highest cart price. */

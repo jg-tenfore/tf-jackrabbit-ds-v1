@@ -6,7 +6,7 @@ import { SlotCard, type TeeTimeSlot } from "@/components/kiosk/booking/slot-card
 import { FilterRail } from "@/components/kiosk/booking/step-rail";
 import { RatePickerDialog } from "@/components/kiosk/modals/dialog-variants";
 import { ScrollFade } from "@/components/kiosk/scroll-fade";
-import { ratesForSlot } from "@/data/booking";
+import { TWILIGHT_FROM, ratesForSlot } from "@/data/booking";
 import { cx } from "@/utils/cx";
 
 /**
@@ -40,7 +40,6 @@ const TIME_FILTERS = [
     { id: "all", label: "All Times" },
     { id: "morning", label: "Morning" },
     { id: "afternoon", label: "Afternoon" },
-    { id: "evening", label: "Evening" },
     { id: "twilight", label: "Twilight" },
 ];
 
@@ -48,7 +47,7 @@ export type TeeTimeFilters = { golfers: string; holes: string; time: string };
 
 /** Says which filter to change, rather than only that nothing matched. */
 const emptyMessage = ({ golfers, holes, time }: TeeTimeFilters, isToday: boolean) => {
-    if (holes === "18" && time === "twilight") return "No 18-hole times this late. Try 9 Holes for twilight.";
+    if (holes === "18" && time === "twilight" && !(Number(golfers) > 1)) return "No 18-hole times this late. Try 9 Holes for twilight.";
     if (Number(golfers) > 1) return `No times for ${golfers} golfers. Try fewer golfers, another time or another day.`;
     return isToday ? "No tee times left today for these filters. Try another day." : "No tee times match these filters.";
 };
@@ -69,15 +68,11 @@ export const toMinutes = (time: string) => {
 /** The pinned day strip, with room for the check above it and the space under it. */
 const DAY_STRIP_HEIGHT = 124;
 
-/** 7 PM, unless the club starts it earlier. */
-const TWILIGHT_FROM = 19 * 60;
-
-const IN_WINDOW: Record<string, (minutes: number, twilightFrom: number) => boolean> = {
+const IN_WINDOW: Record<string, (minutes: number) => boolean> = {
     all: () => true,
     morning: (m) => m < 12 * 60,
-    afternoon: (m, twilight) => m >= 12 * 60 && m < Math.min(17 * 60, twilight),
-    evening: (m, twilight) => m >= 17 * 60 && m < twilight,
-    twilight: (m, twilight) => m >= twilight,
+    afternoon: (m) => m >= 12 * 60 && m < TWILIGHT_FROM,
+    twilight: (m) => m >= TWILIGHT_FROM,
 };
 
 export const TeeTimeBooking = ({
@@ -96,7 +91,6 @@ export const TeeTimeBooking = ({
     days,
     onSelectSlot,
     renderSlots,
-    twilightFrom = TWILIGHT_FROM,
     initialFilters,
     nineOffEighteen = false,
     timeIcons,
@@ -128,8 +122,6 @@ export const TeeTimeBooking = ({
         /** How far down a heading sticks while its times scroll: under the day strip, or at the top when the month is open. */
         stickyTop: number;
     }) => ReactNode;
-    /** When twilight starts, in minutes from midnight. At 5 PM or before, it takes Evening's place. */
-    twilightFrom?: number;
     /** Opens with these filters already on, for a story or a link from a deal. */
     initialFilters?: Partial<TeeTimeFilters>;
     /**
@@ -153,11 +145,11 @@ export const TeeTimeBooking = ({
             if (!fitsGroup(slot, filters.golfers)) return false;
             if (filters.holes === "9" && slot.holes !== 9 && !nineOffEighteen) return false;
             if (filters.holes === "18" && slot.holes !== 18) return false;
-            return IN_WINDOW[filters.time]?.(toMinutes(slot.time), twilightFrom) ?? true;
+            return IN_WINDOW[filters.time]?.(toMinutes(slot.time)) ?? true;
         });
         // An 18-hole and a 9-hole start can share a time: once is enough.
         return nineOffEighteen ? matching.filter((slot, i) => matching.findIndex((s) => s.time === slot.time) === i) : matching;
-    }, [slots, filters, twilightFrom, nineOffEighteen]);
+    }, [slots, filters, nineOffEighteen]);
 
     const pickRate = (rate: TeeTimeSlot) => {
         setOpenSlot(null);
@@ -172,7 +164,7 @@ export const TeeTimeBooking = ({
                     { id: "holes", options: HOLE_FILTERS },
                     {
                         id: "time",
-                        options: TIME_FILTERS.filter(({ id }) => id !== "evening" || twilightFrom > 17 * 60).map((o) => ({ ...o, icon: timeIcons?.[o.id] })),
+                        options: TIME_FILTERS.map((o) => ({ ...o, icon: timeIcons?.[o.id] })),
                     },
                 ]}
                 values={filters}

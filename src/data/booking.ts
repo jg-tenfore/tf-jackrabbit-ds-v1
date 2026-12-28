@@ -53,7 +53,7 @@ export const RATES_FOR_TIME = (time: string): TeeTimeSlot[] =>
  * A tee sheet for one day (Dec 17).
  *
  * The fixed list above is one morning of 18-hole times at one price, the same on
- * every day, so 9 Holes, Evening and Twilight always came up empty. This builds a
+ * every day, so 9 Holes and Twilight always came up empty. This builds a
  * sheet per day that a real course would plausibly have:
  *
  * - 18 holes off the 1st tee every 6 minutes until 5:48 PM; later than that is 9 holes only.
@@ -67,21 +67,26 @@ export const RATES_FOR_TIME = (time: string): TeeTimeSlot[] =>
  * Seeded by the date, so a day always shows the same sheet and the counts change
  * from day to day and filter to filter.
  */
-type Daypart = "morning" | "afternoon" | "evening" | "twilight";
+type Daypart = "morning" | "afternoon" | "twilight";
 
-const daypartOf = (minutes: number): Daypart => (minutes < 12 * 60 ? "morning" : minutes < 17 * 60 ? "afternoon" : minutes < 19 * 60 ? "evening" : "twilight");
+/** Twilight starts at 5 PM everywhere (decided Dec 28), so 18 holes get its price too. In minutes from midnight. */
+export const TWILIGHT_FROM = 17 * 60;
+/** The last 18-hole start. Anything later is 9 holes only. */
+export const LAST_18_START = 17 * 60 + 48;
+
+const daypartOf = (minutes: number): Daypart => (minutes < 12 * 60 ? "morning" : minutes < TWILIGHT_FROM ? "afternoon" : "twilight");
 
 /** Cart price in cents by holes and part of the day; weekends add $15 to 18 holes before noon. */
 const PRICE: Record<9 | 18, Record<Daypart, number>> = {
-    18: { morning: 12000, afternoon: 9500, evening: 7500, twilight: 5500 },
-    9: { morning: 4600, afternoon: 4000, evening: 3200, twilight: 2600 },
+    18: { morning: 12000, afternoon: 9500, twilight: 5500 },
+    9: { morning: 4600, afternoon: 4000, twilight: 2600 },
 };
 
 /** Walking saves the cart fee. */
 const CART_FEE: Record<9 | 18, number> = { 18: 2500, 9: 1500 };
 
 /** Share of times already fully booked, by part of the day. */
-const BOOKED: Record<Daypart, number> = { morning: 0.42, afternoon: 0.3, evening: 0.22, twilight: 0.35 };
+const BOOKED: Record<Daypart, number> = { morning: 0.42, afternoon: 0.3, twilight: 0.25 };
 
 /** Small seeded generator, so each date always draws the same sheet. */
 const seeded = (seed: number) => () => {
@@ -105,7 +110,7 @@ export const teeSheetFor = (date: Date, now: Date = new Date()): TeeTimeSlot[] =
     const earliest = isToday ? now.getHours() * 60 + now.getMinutes() + 10 : 0;
 
     const starts: { minutes: number; holes: 9 | 18 }[] = [
-        ...startsBetween(5 * 60 + 54, 17 * 60 + 48, 6).map((minutes) => ({ minutes, holes: 18 as const })),
+        ...startsBetween(5 * 60 + 54, LAST_18_START, 6).map((minutes) => ({ minutes, holes: 18 as const })),
         ...startsBetween(6 * 60 + 30, 10 * 60 + 30, 10).map((minutes) => ({ minutes, holes: 9 as const })),
         ...startsBetween(15 * 60, 19 * 60 + 40, 8).map((minutes) => ({ minutes, holes: 9 as const })),
     ];

@@ -63,7 +63,7 @@ export const OptionB: Story = {
     ),
 };
 
-/** **C · One row per time.** Cart and walking are both on the row, so one tap picks the time and how you play. No rates step. Each time says who fits, like “1-4 golfers” or “1 golfer”. Morning, Afternoon, Evening and Twilight each show their own rates, and the heading stays in view as you scroll. Pick golfers or holes on the left and the prices change on the same rows. */
+/** **C · One row per time.** Cart and walking are both on the row, so one tap picks the time and how you play. No rates step. Each time says who fits, like “1-4 golfers” or “1 golfer”. Morning, Afternoon and Twilight each show their own rates, and the heading stays in view as you scroll. Twilight is a deal: its heading has a flame and the morning price crossed out. Pick golfers or holes on the left and the prices change on the same rows. */
 export const OptionC: Story = {
     name: "C · One row per time",
     render: () => (

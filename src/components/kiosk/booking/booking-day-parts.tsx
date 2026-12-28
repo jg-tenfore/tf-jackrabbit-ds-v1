@@ -6,6 +6,7 @@ import { WasPrice } from "@/components/kiosk/booking/booking-deals";
 import type { BookingIconProps } from "@/components/kiosk/booking/booking-icons";
 import { AfternoonIcon, CartIcon, EveningIcon, FlameIcon, MorningIcon, OnHoldIcon, TwilightIcon, WalkingIcon } from "@/components/kiosk/booking/booking-icons";
 import type { TeeTimeSlot } from "@/components/kiosk/booking/slot-card";
+import { TWILIGHT_FROM } from "@/data/booking";
 import { cx } from "@/utils/cx";
 
 /**
@@ -17,10 +18,12 @@ import { cx } from "@/utils/cx";
 /** The parts of the day the price follows, in minutes from midnight. */
 export const DAY_PARTS = [
     { id: "morning", label: "Morning", hint: "Until noon", icon: MorningIcon, from: 0, to: 12 * 60 },
-    { id: "afternoon", label: "Afternoon", hint: "Noon to 5", icon: AfternoonIcon, from: 12 * 60, to: 17 * 60 },
-    { id: "evening", label: "Evening", hint: "5 to 7", icon: EveningIcon, from: 17 * 60, to: 19 * 60 },
-    { id: "twilight", label: "Twilight", hint: "After 7", icon: TwilightIcon, from: 19 * 60, to: 24 * 60 },
+    { id: "afternoon", label: "Afternoon", hint: "Noon to 5", icon: AfternoonIcon, from: 12 * 60, to: TWILIGHT_FROM },
+    { id: "twilight", label: "Twilight", hint: "After 5", icon: TwilightIcon, from: TWILIGHT_FROM, to: 24 * 60 },
 ];
+
+/** The same day for bays and courts. Twilight is a golf rate, so theirs ends in Evening. */
+export const ACTIVITY_DAY_PARTS = DAY_PARTS.map((part) => (part.id === "twilight" ? { ...part, id: "evening", label: "Evening", icon: EveningIcon } : part));
 
 /** A price, and the usual one when a deal lowers it. */
 export interface Rate {
@@ -76,7 +79,9 @@ export const RateHeading = ({
             <span className="text-2xl font-bold text-primary">{label}</span>
             <span className="text-base text-tertiary">{hint}</span>
             {savingCents > 0 && (
-                <span className="text-sm font-semibold whitespace-nowrap text-brand-secondary">{wholePrice(savingCents)} less than morning</span>
+                <span className={cx("text-sm font-semibold whitespace-nowrap", Icon === FlameIcon ? "text-utility-orange-700" : "text-brand-secondary")}>
+                    {wholePrice(savingCents)} less than morning
+                </span>
             )}
         </span>
         {WAYS.map(({ id, name, icon: Way }) => {
