@@ -70,7 +70,7 @@ export const teeTimes: Feature = {
             why: "Turns sixty times into eight.",
             build: [
                 "Any group, or 1 to 4 golfers. A time shows only when it has that many spots open.",
-                "18 or 9 holes, then morning, afternoon, evening or twilight.",
+                "18 or 9 holes, then morning, afternoon or twilight. Twilight starts at 5 PM.",
                 "Filters stay on when the day changes.",
             ],
             accept: ["The number of golfers carries through to the review.", "A filter with no times says so and offers to clear it."],

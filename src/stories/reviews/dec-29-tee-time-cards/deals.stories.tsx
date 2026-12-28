@@ -13,7 +13,7 @@ import { TeeTimeBooking } from "@/components/kiosk/booking/tee-time-booking";
 import { ACTIVITY_START_TIMES } from "@/data/booking";
 import { KioskScreen } from "@/kiosk/kiosk-frame";
 import { withKioskFrame, withKioskSession } from "@/kiosk/story-helpers";
-import { DealsByPartOfDay, DealsTimeFirst, TWILIGHT_FROM } from "./deals";
+import { DealsByPartOfDay, DealsTimeFirst } from "./deals";
 import { StartTimesByPart, demoSheet } from "./layouts";
 
 /**
@@ -41,7 +41,6 @@ const Screen = (props: Partial<Parameters<typeof TeeTimeBooking>[0]>) => (
     >
         <TeeTimeBooking
             slotsForDate={demoSheet}
-            twilightFrom={TWILIGHT_FROM}
             timeIcons={{ twilight: <FlameIcon isFilled aria-label="Deal" className="size-6 text-utility-orange-600" /> }}
             {...props}
         />
@@ -186,7 +185,7 @@ const tee = (time: string, priceCents: number, open = 4): TeeTimeSlot => ({
 });
 
 const TYPES: { name: string; when: string; tag: string; kind: BookingDeal["kind"]; slot: TeeTimeSlot; short?: string; was?: number }[] = [
-    { name: "Twilight", when: "Late in the day, every day", tag: "Twilight deal", kind: "flame", slot: tee("5:06 PM", 7500), was: 12000 },
+    { name: "Twilight", when: "From 5 PM, every day", tag: "Twilight deal", kind: "flame", slot: tee("5:06 PM", 5500), was: 12000 },
     { name: "Last minute", when: "Goes out soon, with spots to fill", tag: "Last minute", kind: "flame", slot: tee("10:48 AM", 9000), was: 12000 },
     { name: "Early bird", when: "First times out, quiet weekdays", tag: "Early bird", kind: "flame", slot: tee("6:12 AM", 9500), was: 12000 },
     {

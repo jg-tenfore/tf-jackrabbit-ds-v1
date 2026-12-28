@@ -3,7 +3,7 @@
 import { type ReactNode, useMemo, useState } from "react";
 import { ChevronRight } from "@untitledui/icons";
 import { BookingCard, CardTime, RateRow, StartTimeTile, TeeTimeTile, golfersLabel, wholePrice } from "@/components/kiosk/booking/booking-card";
-import { DAY_PARTS, type DayRates, RateHeading, TimeRateRow } from "@/components/kiosk/booking/booking-day-parts";
+import { ACTIVITY_DAY_PARTS, DAY_PARTS, type DayRates, RateHeading, TimeRateRow } from "@/components/kiosk/booking/booking-day-parts";
 import type { BookingDeal } from "@/components/kiosk/booking/booking-deals";
 import { AllDayIcon, type BookingIconProps, CartIcon, HolesIcon, WalkingIcon } from "@/components/kiosk/booking/booking-icons";
 import { KioskDatePicker } from "@/components/kiosk/booking/kiosk-date-picker";
@@ -11,7 +11,7 @@ import type { TeeTimeSlot } from "@/components/kiosk/booking/slot-card";
 import { TeeTimeBooking, fitsGroup, toMinutes } from "@/components/kiosk/booking/tee-time-booking";
 import { DialogSplitFooter, KioskDialog } from "@/components/kiosk/modals/kiosk-dialog";
 import { ScrollFade } from "@/components/kiosk/scroll-fade";
-import { ratesForSlot, teeSheetFor } from "@/data/booking";
+import { LAST_18_START, ratesForSlot, teeSheetFor } from "@/data/booking";
 import { cx } from "@/utils/cx";
 
 /**
@@ -229,32 +229,38 @@ const asRates = ({ cart, walking }: ReturnType<typeof ratesFor>): DayRates => ({
     walking: walking && { cents: walking.priceCents },
 });
 
-/** The morning's cart price that day, which the later parts are compared with. */
-const morningPrice = (holes: number, date: Date) => {
+/** The morning's rates that day, which the later parts are compared with. */
+const morningRates = (holes: number, date: Date) => {
     const first = teeSheetFor(date, new Date(date.getFullYear(), date.getMonth(), date.getDate())).find((s) => toMinutes(s.time) < 12 * 60 && s.holes >= holes);
-    return first && ratesFor(first, holes, date).cart?.priceCents;
+    return first ? asRates(ratesFor(first, holes, date)) : {};
 };
+
+/** The same rates with the usual price beside each. */
+const withUsual = (rates: DayRates, usual: DayRates): DayRates => ({
+    cart: rates.cart && { ...rates.cart, wasCents: usual.cart?.cents },
+    walking: rates.walking && { ...rates.walking, wasCents: usual.walking?.cents },
+});
 
 /**
  * C: one row per time with both prices to tap, so there is no rate step.
  *
- * Morning, Afternoon, Evening and Twilight each head their own times with what
- * a golfer pays then. The rows follow the left panel: the holes picked, and the
+ * Morning, Afternoon and Twilight each head their own times with what a golfer
+ * pays then. Twilight is a deal, so its heading has the flame and the morning
+ * price crossed out; its rows stay plain. The rows follow the left panel: the holes picked, and the
  * total for the golfers picked. A price already chosen stays chosen and changes too.
  */
 export const RowPerTime = (sheet: Sheet) => {
     const [chosen, setChosen] = useState<{ slotId: string; way: "cart" | "walking" }>();
     const holes = Number(sheet.filters.holes);
     const golfers = sheet.filters.golfers === "any" ? 1 : Number(sheet.filters.golfers);
-    const morning = useMemo(() => morningPrice(holes, sheet.date), [holes, sheet.date]);
-    // 18 holes stop before twilight, so the last heading offers 9 instead of leaving it out.
-    const twilight = PARTS[PARTS.length - 1];
-    const twilightNines = useMemo(
+    const morning = useMemo(() => morningRates(holes, sheet.date), [holes, sheet.date]);
+    // 18 holes stop partway through twilight, so its last row offers the 9-hole times after that.
+    const lateNines = useMemo(
         () =>
-            holes === 18 && sheet.filters.time === "all"
-                ? demoSheet(sheet.date).filter((s) => toMinutes(s.time) >= twilight.from && s.isAvailable !== false && fitsGroup(s, sheet.filters.golfers))
+            holes === 18
+                ? demoSheet(sheet.date).filter((s) => toMinutes(s.time) > LAST_18_START && s.isAvailable !== false && fitsGroup(s, sheet.filters.golfers))
                 : [],
-        [holes, sheet.filters.golfers, sheet.filters.time, sheet.date, twilight.from],
+        [holes, sheet.filters.golfers, sheet.date],
     );
 
     return (
@@ -262,13 +268,16 @@ export const RowPerTime = (sheet: Sheet) => {
             {PARTS.map((part) => {
                 const slots = sheet.slots.filter((s) => toMinutes(s.time) >= part.from && toMinutes(s.time) < part.to);
                 if (slots.length === 0) return null;
-                const rates = ratesFor(slots[0], holes, sheet.date);
+                const rates = asRates(ratesFor(slots[0], holes, sheet.date));
+                const saving = morning.cart && rates.cart ? morning.cart.cents - rates.cart.cents : 0;
+                const isDeal = part.id === "twilight" && saving > 0;
                 return (
                     <section key={part.id} aria-label={part.label}>
                         <RateHeading
                             {...part}
-                            rates={asRates(rates)}
-                            savingCents={morning && rates.cart ? morning - rates.cart.priceCents : 0}
+                            icon={isDeal ? undefined : part.icon}
+                            rates={isDeal ? withUsual(rates, morning) : rates}
+                            savingCents={saving}
                             stickyTop={sheet.stickyTop}
                         />
                         <div className="flex flex-col gap-3">
@@ -293,30 +302,27 @@ export const RowPerTime = (sheet: Sheet) => {
                                     />
                                 );
                             })}
+                            {part.id === "twilight" && lateNines.length > 0 && (
+                                <BookingCard
+                                    onSelect={() => sheet.setFilters({ holes: "9", time: "twilight" })}
+                                    label="After 5:48, 9 holes only. See 9-hole times"
+                                    className="items-center gap-4 px-4 py-4"
+                                >
+                                    <HolesIcon holes={9} className="size-9 text-fg-brand-primary" />
+                                    <span className="flex flex-1 flex-col">
+                                        <span className="text-xl font-semibold text-primary">After 5:48, 9 holes only</span>
+                                        <span className="text-base text-tertiary">
+                                            {lateNines.length} {lateNines.length === 1 ? "time" : "times"} from{" "}
+                                            {wholePrice(Math.min(...lateNines.map((s) => s.priceCents)))} per golfer
+                                        </span>
+                                    </span>
+                                    <ChevronRight aria-hidden="true" className="size-6 text-fg-quaternary" />
+                                </BookingCard>
+                            )}
                         </div>
                     </section>
                 );
             })}
-            {twilightNines.length > 0 && (
-                <section aria-label={twilight.label} className="flex flex-col gap-3">
-                    <RateHeading {...twilight} stickyTop={sheet.stickyTop} />
-                    <BookingCard
-                        onSelect={() => sheet.setFilters({ holes: "9", time: "twilight" })}
-                        label="9 holes only this late. See 9-hole times"
-                        className="items-center gap-4 px-4 py-4"
-                    >
-                        <HolesIcon holes={9} className="size-9 text-fg-brand-primary" />
-                        <span className="flex flex-1 flex-col">
-                            <span className="text-xl font-semibold text-primary">9 holes only this late</span>
-                            <span className="text-base text-tertiary">
-                                {twilightNines.length} {twilightNines.length === 1 ? "time" : "times"} from{" "}
-                                {wholePrice(Math.min(...twilightNines.map((s) => s.priceCents)))} per golfer
-                            </span>
-                        </span>
-                        <ChevronRight aria-hidden="true" className="size-6 text-fg-quaternary" />
-                    </BookingCard>
-                </section>
-            )}
         </div>
     );
 };
@@ -422,7 +428,7 @@ const Segments = <T extends string>({
     </div>
 );
 
-type PartId = "all" | "morning" | "afternoon" | "evening" | "twilight";
+type PartId = "all" | "morning" | "afternoon" | "twilight";
 const TABS: { id: PartId; label: string; icon: (props: BookingIconProps) => ReactNode }[] = [
     { id: "all", label: "All day", icon: AllDayIcon },
     ...PARTS.map((p) => ({ id: p.id as PartId, label: p.label, icon: p.icon })),
@@ -477,7 +483,7 @@ export const FiltersOnTop = ({ dateMode = "week" }: { dateMode?: "week" | "month
                             }))}
                         />
                     </div>
-                    <div role="group" aria-label="Part of the day" className="grid grid-cols-5 border-b border-secondary">
+                    <div role="group" aria-label="Part of the day" className="grid grid-cols-4 border-b border-secondary">
                         {TABS.map(({ id, label, icon: Icon }) => (
                             <button
                                 key={id}
@@ -526,7 +532,7 @@ export const StartTimesByPart = ({
     onSelect: (time: string) => void;
 }) => (
     <div className="flex flex-col gap-7">
-        {PARTS.map(({ id, label, icon: Icon, from, to }) => {
+        {ACTIVITY_DAY_PARTS.map(({ id, label, icon: Icon, from, to }) => {
             const inPart = times.filter((t) => toMinutes(t) >= from && toMinutes(t) < to);
             if (inPart.length === 0) return null;
             return (
