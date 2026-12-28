@@ -63,6 +63,8 @@ export const DateCircle = ({
         <div className={cx("flex shrink-0 flex-col items-center gap-1", className)}>
             <button
                 type="button"
+                // Lets the picker find the same day in the strip and in the calendar.
+                data-day={day.date.toDateString()}
                 disabled={!isAvailable}
                 onClick={onSelect}
                 aria-pressed={isSelected}
@@ -88,7 +90,11 @@ export const DateCircle = ({
                 )}
             </button>
 
-            {showWeekday && <span className={cx("text-base", isSelected ? "font-semibold text-primary" : "text-tertiary")}>{WEEKDAY[day.date.getDay()]}</span>}
+            {showWeekday && (
+                <span data-weekday className={cx("text-base", isSelected ? "font-semibold text-primary" : "text-tertiary")}>
+                    {WEEKDAY[day.date.getDay()]}
+                </span>
+            )}
         </div>
     );
 };

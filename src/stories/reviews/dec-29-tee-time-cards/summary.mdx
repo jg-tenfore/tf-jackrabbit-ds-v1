@@ -1,0 +1,166 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocButton, DocLink, DocPage, DocTable, Pill, Section, Status, kioskPrototype } from "../../docs-kit/docs-kit";
+
+<Meta title="Reviews/Dec 29 – Tee time cards/Summary" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Review · Dec 29, 2026"
+    title="Tee times that are easier to read."
+    pills={<><Pill>JackRabbit kiosk</Pill><Pill tone="mint">5 layouts</Pill><Pill>Deals</Pill><Pill>New icons</Pill><Pill>One card for every booking</Pill></>}
+    actions={<><DocButton to="reviews-dec-29-tee-time-cards-tee-times--option-b">Open the recommended layout</DocButton><DocLink to="design-system-components-kiosk-booking-slot-cards--today-and-new">See every card, today and new</DocLink></>}
+>
+    Five new ways to show the tee times, a new icon set, and one shared card for tee times, bays, courts, lengths and rates. Deals now have a look of their own, starting with twilight. The left panel now has the number of golfers, and the calendar opens and closes as one movement.
+</Banner>
+
+<Section title="Why today's cards feel crammed" intro="Each card is 219 wide and carries six facts. Most of them are the same on every card.">
+<DocTable
+    columns={["What is on the card", "The problem"]}
+    widths={["30%", "70%"]}
+    rows={[
+        ["18 Holes", "Said three times: the left panel, the card's title and the small flag. It takes the best spot on the card."],
+        ["The time", "The one thing people are choosing, set at the same size and weight as the title that never changes."],
+        ["1-4", "Meant as the golfers it takes. Without the word “golfers” it reads like a score."],
+        ["The cart", "Cut off on every card at $100 or more, so only a stray dot shows. The walking price stays hidden until you tap."],
+        ["$120.00", "The cents are always 00."],
+        ["A time on hold", "Faded, with no word for why it can't be tapped."],
+    ]}
+/>
+</Section>
+
+<Section title="The layouts" intro="Same day, same times. Each one works: pick golfers, open the calendar, tap a time.">
+<DocTable
+    columns={["Layout", "How it works", "Trade-off", ""]}
+    widths={["20%", "38%", "30%", "12%"]}
+    rows={[
+        ["A · Time first", "The same two columns. The time leads, the golfers it takes are in words, the price is whole dollars, and “18 holes with a cart” is said once above.", "The smallest change. The price still repeats on every card.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--option-a">Open A</DocLink>],
+        ["B · By part of the day", "Morning, Afternoon, Evening and Twilight each get a heading with the cart and walking price. Under it, three columns of times and the golfers each one takes.", "Needs one price per part of the day. A club that prices each time differently would show the price on the card, as in A.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--option-b">Open B</DocLink>],
+        ["C · One row per time", "Cart and walking prices are both buttons on the row, so one tap picks the time and how you play. Each part of the day has a heading with its own rates, and the prices change as you pick golfers and holes. The rates step goes away.", "Fewest taps, longest list: about 7 times on screen, against 14 today.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--option-c">Open C</DocLink>],
+        ["D · By the hour", "One line per hour with the price, and only the minutes to tap.", "Shows the most times at once. “:48” takes a moment to read as 10:48.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--option-d">Open D</DocLink>],
+        ["E · Filters on top", "The left panel goes. Golfers, holes and part of the day sit across the top, and the times get three wide columns.", "The roomiest. This screen would no longer match the other screens that have a left panel.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--option-e">Open E</DocLink>],
+    ]}
+/>
+<Callout tone="mint" title="Recommended: B">
+    Every card holds only what differs: the time and the golfers it takes. Both prices show before you tap, more times fit than today, and the left panel stays where it is.
+</Callout>
+<DocTable
+    columns={["Also new", ""]}
+    widths={["84%", "16%"]}
+    rows={[
+        ["The rates step: one row for each way to play, with a cart or walking icon and the price per golfer.", <DocLink to="reviews-dec-29-tee-time-cards-tee-times--rates">Open</DocLink>],
+        ["The icons: 9 and 18 holes, cart, walking, bay, court, parts of the day, on hold and deals.", <DocLink to="reviews-dec-29-tee-time-cards-icons--all-icons">Open</DocLink>],
+    ]}
+/>
+</Section>
+
+<Section title="Who a time takes" intro="Words instead of icons, on every layout. The times in these screens are mixed so each one shows.">
+<DocTable
+    columns={["On the card", "What it means", "With 1 golfer picked"]}
+    widths={["24%", "52%", "24%"]}
+    rows={[
+        ["1-4 golfers", "Nobody has booked yet, and anyone can.", "Shows"],
+        ["1-3, 1-2 golfers", "Some spots are taken.", "Shows"],
+        ["2-4 golfers", "Open, but the club does not sell this time to one golfer.", "Hidden"],
+        ["1 golfer", "Three are booked and one spot is left.", "Shows"],
+    ]}
+/>
+</Section>
+
+<Section title="Deals, starting with twilight" intro="Late tee times already cost less, but today nothing says so. A flame and the usual price crossed out make it plain. In these screens twilight starts at 5 PM.">
+<DocTable
+    columns={["Where it shows", "How it works", "Best for", ""]}
+    widths={["20%", "42%", "26%", "12%"]}
+    rows={[
+        ["1 · Banner", "One line above the times with the twilight price. Tap it to go to those times. A flame also sits beside Twilight in the left panel.", "Telling a morning visitor about tonight.", <DocLink to="reviews-dec-29-tee-time-cards-deals--twilight-banner">Open</DocLink>],
+        ["2 · Twilight times", "Where the banner leads. The times sit in one warm panel, and the heading carries the flame and both prices once. The rates step shows the saving on each rate.", "Used together with 1.", <DocLink to="reviews-dec-29-tee-time-cards-deals--twilight-times">Open</DocLink>],
+        ["3 · Hot deals row", "Up to two last-minute times beside twilight. The same times keep their flame in the list below.", "A club that also wants to fill the next hour.", <DocLink to="reviews-dec-29-tee-time-cards-deals--hot-deals">Open</DocLink>],
+        ["4 · On the cards only", "A flame on the corner and the usual price crossed out, on layout A. Nothing above the times.", "The quietest. In the morning you have to scroll to find it.", <DocLink to="reviews-dec-29-tee-time-cards-deals--on-the-cards">Open</DocLink>],
+        ["5 · Happy hour", "The same warm panel around the quiet hours for bays.", "Weekday afternoons.", <DocLink to="reviews-dec-29-tee-time-cards-deals--happy-hour">Open</DocLink>],
+        ["6 · Extras included", "A green tag on the row: paddles and balls come with the court.", "Adding something without cutting the price.", <DocLink to="reviews-dec-29-tee-time-cards-deals--included">Open</DocLink>],
+    ]}
+/>
+<Callout tone="mint" title="Recommended: 1 and 2 together, on layout B">
+    The deal shows on the first screen, takes one tap to reach, and the flame appears once per group instead of on every card.
+</Callout>
+<DocTable
+    columns={["The rules", ""]}
+    widths={["28%", "72%"]}
+    rows={[
+        ["Orange with a flame", "The price is lower right now. Nothing else gets a flame."],
+        ["Green with its own icon", "Something comes with it, or it depends on who is booking: 4 play, 3 pay, a bucket of balls, lunch, a member price."],
+        ["The crossed-out price", "Always a price the club really charges that day for the same round. For twilight, it is the morning price."],
+        ["How many", "Three at the top at most, and no countdown clocks. If everything is a deal, nothing is."],
+    ]}
+/>
+<div className="h-6" />
+<DocTable
+    columns={["Also", ""]}
+    widths={["84%", "16%"]}
+    rows={[
+        ["Seven kinds of deal, each with its tag, its icon and a card.", <DocLink to="reviews-dec-29-tee-time-cards-deals--deal-types">Open</DocLink>],
+    ]}
+/>
+<div className="h-4" />
+
+<p>The twilight prices are the prototype's own. The last-minute, happy hour, court and member prices are examples.</p>
+</Section>
+
+<Section title="One card for every booking" intro="Tee times, start times, lengths, bays, courts, courses and rates were built separately. In the new design they share one card with two shapes: a tile for times, a row for things with names.">
+<DocTable
+    columns={["", "Today", "New"]}
+    widths={["20%", "40%", "40%"]}
+    rows={[
+        ["Chosen", "A green outline. On start times, a green fill too.", "A green outline, a light fill and a check, the same as a chosen day."],
+        ["Not bookable", "Faded, no reason given.", "Grey, and it says Booked or On hold."],
+        ["Price", "Two or three sizes, always with cents.", "On the right, with cents only when there are any."],
+        ["Smallest text", "11px", "14px"],
+        ["Bays and courts", "Half-width cards; “4 Max Participants” and the hourly rate in the smallest text.", "Full-width rows: name, what it is, “up to 4 people”, and the price for the length picked."],
+        ["Length", "“2 hours bay time” and nothing else.", "When it ends and what it comes to."],
+    ]}
+/>
+
+<div className="h-6" />
+
+<DocTable
+    columns={["See it on the screens", ""]}
+    widths={["84%", "16%"]}
+    rows={[
+        ["Every card side by side, today and new, with the rates through the day and every deal", <DocLink to="design-system-components-kiosk-booking-slot-cards--today-and-new">Open</DocLink>],
+        ["Start time, under Morning, Afternoon and Evening", <DocLink to="reviews-dec-29-tee-time-cards-bays-and-courts--start-time">Open</DocLink>],
+        ["Length", <DocLink to="reviews-dec-29-tee-time-cards-bays-and-courts--length">Open</DocLink>],
+        ["Bay", <DocLink to="reviews-dec-29-tee-time-cards-bays-and-courts--bay">Open</DocLink>],
+        ["Court", <DocLink to="reviews-dec-29-tee-time-cards-bays-and-courts--court">Open</DocLink>],
+    ]}
+/>
+</Section>
+
+<Section title="Already in the prototype">
+<DocTable
+    columns={["What", "", ""]}
+    widths={["74%", "12%", "14%"]}
+    rows={[
+        [<><b>Golfers in the left panel.</b> Any group, or 1 to 4. Picking 3 hides every time with fewer than 3 spots left, and the 3 carries through to the review.</>, <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("booking-when&activity=tee-time")}>Open</DocButton>],
+        [<><b>The calendar opens and closes.</b> Each day in the strip moves to its place in the month and back. The arrow stays in one place, picking a day closes the calendar, and the strip moves to show the day picked. Bays and courts use the same calendar.</>, <Status tone="done">Done</Status>, <DocButton href={kioskPrototype("booking-when&activity=simulator")}>Open</DocButton>],
+        [<><b>The review offers only the spots that are open.</b> A time with 2 spots no longer lets you choose 4.</>, <Status tone="done">Done</Status>, ""],
+        [<><b>The new cards.</b> Waiting for a layout to be picked, so tee times, bays, courts and rates change together.</>, <Status tone="open">To decide</Status>, ""],
+    ]}
+/>
+</Section>
+
+<Section title="Still open">
+<DocTable
+    columns={["Question", "Notes"]}
+    widths={["36%", "64%"]}
+    rows={[
+        ["Which layout?", "B is recommended. Parts can be mixed: C's two price buttons can sit on A's cards, for example."],
+        ["Do clubs price by part of the day?", "The prototype does. If real tee sheets price time by time, B needs the price on each card."],
+        ["When does twilight start at each club?", "These screens use 5 PM, so 18 holes get the deal. The prototype still says 7 PM, when only 9 holes are left."],
+        ["Where do deals come from?", "The kiosk needs both prices, the deal's name and its hours from the club's own setup. It should never work out a deal by itself."],
+        ["Do clubs hold some times for pairs and up?", "“2-4 golfers” is an example. If no club does this, it goes away and the smallest group is always 1."],
+        ["Should times on hold show at all?", "They show today. Hiding them is simpler; showing them explains the gap, and the time may come back."],
+    ]}
+/>
+</Section>
+
+</DocPage>

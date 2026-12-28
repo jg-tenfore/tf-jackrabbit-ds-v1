@@ -1,0 +1,161 @@
+import { type Feature, k } from "../types";
+
+const mcg = (id: string) => `prototypes-golf-courses-montgomery-county-golf--${id}`;
+const mp = (id: string) => `prototypes-golf-courses-memorial-park--${id}`;
+
+export const branding: Feature = {
+    key: "branding",
+    n: 11,
+    title: "Course branding",
+    line: "Each course's own logo, photos and words on the same screens.",
+    brief: "The kiosk should look like the course it stands in. The screens stay the same, and a course brings a logo, photos, a tagline and a few lines of text. Anything missing falls back to TenFore's.",
+    problem: "The kiosk shows the TenFore logo everywhere. A course wants golfers to see its own name.",
+    who: "Course managers, who want it to look like theirs. Golfers, who should know where they are.",
+    success: ["A new course is set up without a new version of the app.", "Courses like showing it."],
+    inScope: ["Logo for light screens and for photos", "Course name, tagline and moving lines", "Photos for welcome, standby and Get Started"],
+    outScope: ["Different layouts for different courses", "A course's own fonts"],
+    start: "attract",
+    flow: [
+        { title: "Welcome", text: "Logo, name, tagline and the course's photo.", screen: mcg("attract") },
+        { title: "Get Started", text: "The course's own photos on the cards.", screen: mcg("get-started") },
+        { title: "Every other screen", text: "The course's mark at the top.", screen: mcg("do-you-want-to-log-in") },
+        { title: "Standby board", text: "Logo and photo.", screen: mcg("standby-board") },
+    ],
+    today: [
+        {
+            part: "Logo",
+            today: "TenFore's, built in. A logo for the course already reaches the app but isn't used.",
+            change: "Show the course's, with TenFore's as the fallback.",
+        },
+        { part: "Name", today: "Already comes with the course's details.", change: "Use it on the welcome and Get Started screens." },
+        { part: "Photos and words", today: "None.", change: "From the course's settings." },
+    ],
+    requests: [
+        {
+            id: "BRD-1",
+            title: "Course name and logo",
+            kind: "change",
+            size: "S",
+            release: "first",
+            why: "The biggest change for the least work. The logo already arrives.",
+            build: [
+                "Show the course's logo at the top of screens and in the shop's rail.",
+                "Show its name in “Welcome to…”.",
+                "Fit wide and round logos into the same height.",
+            ],
+            accept: [
+                "With no logo, TenFore's shows.",
+                "A wide logo and a round one both look right.",
+                "“Powered by TenFore Golf” stays on the done screens, using the logo.",
+            ],
+            after: ["KIT-1"],
+            screens: [mcg("store-home"), mp("store-home")],
+        },
+        {
+            id: "BRD-2",
+            title: "Logo for dark photos",
+            kind: "backend",
+            size: "S",
+            release: "later",
+            why: "Most logos disappear on a photo.",
+            build: ["A second logo, used on the welcome screen and standby board."],
+            accept: ["With only one logo, it sits on a white plate."],
+            needs: "A second logo in the course's settings.",
+            after: ["BRD-1"],
+            screens: [mcg("attract"), mp("attract")],
+        },
+        {
+            id: "BRD-3",
+            title: "Course photos",
+            kind: "backend",
+            size: "M",
+            release: "later",
+            why: "A photo of the first tee says more than any tagline.",
+            build: [
+                "Welcome photo at 750 × 898, standby at 750 × 420, and one for each Get Started card.",
+                "Keep photos on the tablet, so they show without a network.",
+            ],
+            accept: ["Missing photos fall back one at a time.", "Text over a photo is always readable."],
+            needs: "Somewhere to upload them. For the show, build in the photos for the two courses here.",
+            after: ["BRD-1"],
+            screens: [mcg("get-started"), mp("get-started"), mp("standby-board")],
+        },
+        {
+            id: "BRD-4",
+            title: "Tagline and moving lines",
+            kind: "backend",
+            size: "S",
+            release: "later",
+            why: "A place for the course's own voice.",
+            build: ["One tagline, and up to five short lines that move across the welcome screen."],
+            accept: ["With none set, TenFore's show."],
+            needs: "Two text settings for each course.",
+            after: ["BRD-1"],
+            screens: [mp("attract")],
+        },
+        {
+            id: "BRD-5",
+            title: "Course colour",
+            kind: "design",
+            size: "M",
+            release: "later",
+            why: "Both courses here have greens close to TenFore's. The next one might not.",
+            build: ["Decide whether a course can change the brand colour, and which parts it touches."],
+            accept: ["White text on a course's colour passes 4.5:1 contrast, or the colour is refused."],
+            needs: "A decision. It isn't drawn.",
+            after: ["KIT-1"],
+        },
+    ],
+    edges: [
+        { when: "No logo", then: "TenFore's." },
+        { when: "A round logo with small lettering", then: "It gets more height, so the ring stays readable.", screen: mp("get-started") },
+        { when: "No photo for a card", then: "The stock photo for that card.", screen: mp("get-started") },
+        { when: "A very long name", then: "Two lines on the welcome screen.", screen: k("welcome-screen--get-started-long-course-name") },
+    ],
+    data: [
+        { what: "Course name and logo", used: "Every screen", status: "in the app" },
+        { what: "Second logo, photos, tagline and lines", used: "Welcome, Get Started, board", status: "new" },
+    ],
+    open: [
+        { q: "Which courses do we show at the PGA Show?", recommend: "The two here. Ask both before using their logos in public.", who: "Weston" },
+        { q: "Can a course change the colour?", recommend: "Not yet. Logo and photos do most of the work.", who: "Weston" },
+    ],
+    screens: [
+        {
+            title: "Montgomery County Golf",
+            shots: ["attract", "get-started", "do-you-want-to-log-in", "store-home", "standby-board", "order-successful"].map((s, i) => ({
+                id: mcg(s),
+                title: ["Welcome", "Get Started", "Log in", "Shop home", "Standby board", "All set"][i],
+            })),
+        },
+        {
+            title: "Memorial Park",
+            shots: ["attract", "get-started", "do-you-want-to-log-in", "store-home", "standby-board", "order-successful"].map((s, i) => ({
+                id: mp(s),
+                title: ["Welcome", "Get Started", "Log in", "Shop home", "Standby board", "All set"][i],
+            })),
+        },
+    ],
+    elements: [
+        { name: "Course mark", story: mcg("get-started"), file: "brand-mark.tsx", does: "The logo at the top of a screen.", states: "Wide, round, TenFore's" },
+        {
+            name: "Welcome screen",
+            story: mp("attract"),
+            file: "screens/entry-screen.tsx",
+            does: "Reads everything from the course's branding.",
+            states: "Each course, TenFore's",
+        },
+        {
+            name: "Standby board",
+            story: mp("standby-board"),
+            file: "screens/standby-board-screen.tsx",
+            does: "Logo and photo.",
+            states: "Each course, TenFore's",
+        },
+    ],
+    assets: [
+        { title: "Montgomery County Golf", note: "Logos and photos, already cropped.", match: ["screen-assets/courses/mcg/"] },
+        { title: "Memorial Park", note: "Logo and photos, already cropped.", match: ["screen-assets/courses/memorial-park/"] },
+        { title: "TenFore fallback", note: "Used when a course has nothing.", match: ["brand/", "screen-assets/brand/", "screen-assets/window/"] },
+    ],
+};

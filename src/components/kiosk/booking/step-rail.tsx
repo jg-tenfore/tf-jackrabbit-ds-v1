@@ -95,7 +95,8 @@ export const FilterRail = ({
     onChange,
     className,
 }: {
-    groups: { id: string; options: { id: string; label: string }[] }[];
+    /** `icon` sits after the label: a flame beside a part of the day that has a deal. */
+    groups: { id: string; options: { id: string; label: string; icon?: ReactNode }[] }[];
     values: Record<string, string>;
     onChange: (groupId: string, optionId: string) => void;
     className?: string;
@@ -112,7 +113,7 @@ export const FilterRail = ({
                             type="button"
                             onClick={() => onChange(group.id, option.id)}
                             aria-pressed={isActive}
-                            className="flex h-16 items-center pr-6 pl-20 text-left transition duration-100 ease-linear active:bg-secondary"
+                            className="flex h-16 items-center gap-2 pr-6 pl-20 text-left transition duration-100 ease-linear active:bg-secondary"
                         >
                             <span
                                 className={cx(
@@ -122,6 +123,7 @@ export const FilterRail = ({
                             >
                                 {option.label}
                             </span>
+                            {option.icon}
                         </button>
                     );
                 })}

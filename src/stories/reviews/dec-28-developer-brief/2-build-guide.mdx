@@ -1,0 +1,154 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Banner, Callout, DocLink, DocPage, DocTable, Grid, Pill, Section } from "../../docs-kit/docs-kit";
+import { Swatch } from "../../start-here/parts";
+import { KindPill, featurePage, FEATURES } from "./parts";
+
+<Meta title="Reviews/Dec 28 – Developer brief/Build guide" />
+
+<DocPage>
+
+<Banner
+    eyebrow="Build guide · Read once"
+    title="How to read this brief, and the numbers every screen shares."
+    pills={<><Pill>750 × 1298 canvas</Pill><Pill>Inter</Pill><Pill>Brand button #328355</Pill></>}
+    actions={<><DocLink to="reviews-dec-28-developer-brief-summary--docs">Summary</DocLink><DocLink to={featurePage(FEATURES[0], "prd")}>Shared kit PRD</DocLink><DocLink to="start-here-app-flow--docs">Full app flow</DocLink></>}
+>
+    The prototype is React and the app is Android, so nothing here is meant to be copied line by line. Use the prototype to see how something behaves, Storybook to see one state on its own, and these numbers to match it.
+</Banner>
+
+<Section title="Where to look">
+<DocTable
+    columns={["You want to know", "Look at"]}
+    widths={["36%", "64%"]}
+    rows={[
+        [<strong>What happens when I tap this?</strong>, "The prototype. Every PRD has a button that opens it at the right step."],
+        [<strong>What does this one state look like?</strong>, "The Story link under any picture."],
+        [<strong>What comes before and after?</strong>, <DocLink to="start-here-app-flow--docs">App Flow: every journey on one canvas</DocLink>],
+        [<strong>What if the PRD and the prototype disagree?</strong>, "The PRD wins. The prototype has sample prices, sample names and stand-ins for hardware."],
+        [<strong>What if it isn't drawn?</strong>, "Don't guess. It's listed under “Not drawn yet”, and the design comes first."],
+    ]}
+/>
+</Section>
+
+<Section title="Labels on a request">
+<DocTable
+    columns={["Label", "Means"]}
+    widths={["22%", "78%"]}
+    rows={[
+        [<KindPill kind="restyle" />, "The app does this. Only the look changes."],
+        [<KindPill kind="change" />, "The app does this. The steps, layout or rules change too."],
+        [<KindPill kind="app" />, "The app doesn't do this, but it can with what the back end already offers, as far as we can tell."],
+        [<KindPill kind="backend" />, "Something has to be added or confirmed on the back end first."],
+        [<KindPill kind="design" />, "A screen or a decision is missing. Design owes you something before you start."],
+        [<strong>S, M, L</strong>, "Design's guess at relative size, to help with ordering. Development sets the real estimate."],
+        [<strong>After</strong>, "Requests that should land first."],
+    ]}
+/>
+</Section>
+
+<Section title="Canvas and scale" intro="Every screen is drawn at 750 × 1298.">
+<DocTable
+    columns={["Panel", "Multiply by", "Spare space"]}
+    widths={["34%", "26%", "40%"]}
+    rows={[
+        [<strong>1080 × 1920</strong>, "1.44", "About 51 px of height. Leave it as background."],
+        [<strong>1080 × 2560</strong>, "1.44", "About 691 px of height. Let the middle of the screen grow and keep the bar at the bottom."],
+    ]}
+/>
+<Callout title="Scale once, the same both ways.">
+    If the panel reports a density other than 1, work out the size in real pixels first, then convert. The canvas numbers below aren't dp.
+</Callout>
+</Section>
+
+<Section title="Colour" intro="Name them by job, so a course's own colour can replace the brand later.">
+<Grid cols={3}>
+    <Swatch color="#328355" name="Brand button" value="#328355" use="The one main action, chosen states. White text on it." />
+    <Swatch color="#29694B" name="Brand, pressed and text" value="#29694B" use="Pressed button, green text on white." />
+    <Swatch color="#EFF7F2" name="Brand tint" value="#EFF7F2" use="Behind good news, like “You're checked in”." />
+    <Swatch color="#D92D21" name="Danger" value="#D92D21" use="Remove, Log out, the warning screen. Never for a failed scan." />
+    <Swatch color="#171717" name="Primary text" value="#171717" use="Headings, prices, names." />
+    <Swatch color="#404040" name="Secondary text" value="#404040" use="Sentences under a heading." />
+    <Swatch color="#525252" name="Tertiary text" value="#525252" use="Labels, details, quiet buttons." />
+    <Swatch color="#D4D4D4" name="Button outline" value="#D4D4D4" use="Edge of quiet buttons and fields." />
+    <Swatch color="#E5E5E5" name="Card outline" value="#E5E5E5" use="Edge of cards and dividers." />
+</Grid>
+<Callout tone="amber" title="Two greens.">
+    The logo is #339C5D. Buttons are #328355, a little darker, because white text on the logo's green is too hard to read.
+</Callout>
+</Section>
+
+<Section title="Type" intro="Inter everywhere. Sizes are on the 750 canvas, with the 1080-wide panel beside them.">
+<DocTable
+    columns={["Use", "Canvas", "On 1080", "Weight", "Example"]}
+    widths={["26%", "12%", "12%", "14%", "36%"]}
+    rows={[
+        [<strong>The one big number</strong>, "68", "98", "Bold", "10:30 AM on Welcome back"],
+        [<strong>Screen title</strong>, "44 to 52", "63 to 75", "Bold", "Your Order, Welcome back"],
+        [<strong>Total</strong>, "32", "46", "Bold", "Total $22.45"],
+        [<strong>Subtitle</strong>, "24 to 26", "35 to 37", "Regular", "You have a 10:30 AM tee time"],
+        [<strong>Main button</strong>, "20 to 24", "29 to 35", "Bold", "Check in · $88.00"],
+        [<strong>Card title, item name</strong>, "19", "27", "Semibold", "Cheeseburger"],
+        [<strong>Detail</strong>, "17 to 18", "24 to 26", "Regular", "Start Over, category names"],
+        [<strong>Smallest</strong>, "13 to 15", "19 to 22", "Regular", "1000 cal, card labels"],
+    ]}
+/>
+</Section>
+
+<Section title="Touch and shape">
+<DocTable
+    columns={["Part", "Canvas", "On 1080", "Notes"]}
+    widths={["26%", "16%", "16%", "42%"]}
+    rows={[
+        [<strong>Full-screen buttons</strong>, "80 tall", "115", "Yes and No on a full-screen question."],
+        [<strong>Main button</strong>, "65 tall", "94", "Continue, Check in, Complete Order."],
+        [<strong>Bar button</strong>, "52 tall", "75", "Start Over."],
+        [<strong>Button in a row</strong>, "44 tall", "63", "Remove, View Details. About 16 mm on the panel, and the smallest touch area allowed."],
+        [<strong>Corners</strong>, "8, 12, 16", "12, 17, 23", "Buttons 8, fields and small cards 12, large cards 16. Pills are fully round."],
+        [<strong>Pressed</strong>, "–", "–", "Shrinks to 99% and darkens, over 100 ms. There's no hover."],
+        [<strong>Off</strong>, "–", "–", "50% opacity, and it does nothing."],
+    ]}
+/>
+</Section>
+
+<Section title="Movement" intro="Little of it, and all of it can be turned off.">
+<DocTable
+    columns={["What", "How long"]}
+    widths={["50%", "50%"]}
+    rows={[
+        ["Press and state changes", "100 ms, linear"],
+        ["Added to bag", "Closes by itself after 1.8 seconds, or on a tap"],
+        ["Moving line on the welcome screen", "40 seconds for one loop"],
+        ["When the tablet asks for less motion", "Everything holds still"],
+    ]}
+/>
+</Section>
+
+<Section title="Words">
+<DocTable
+    columns={["Do", "Don't"]}
+    widths={["50%", "50%"]}
+    rows={[
+        ["Say what the button does: Check in · $88.00", "Submit, Next, OK"],
+        ["Say what went wrong and what to do now", "Error codes, or the server's own message"],
+        ["Tee times as 10:30 AM, codes as 482 193", "10:30:00, 482193"],
+        ["Course", "Subcourse"],
+    ]}
+/>
+</Section>
+
+<Section title="Things in the prototype that aren't real">
+<DocTable
+    columns={["In the prototype", "In the app"]}
+    widths={["46%", "54%"]}
+    rows={[
+        ["Complete Order on the reader screen finishes the payment", "The reader's answer does. There's no button."],
+        ["Tapping Log In counts as a good scan", "The scanner does"],
+        ["8.25% tax, a $5 booking fee and every price", "The course's own"],
+        ["The clock is always 10:10 AM", "The real time"],
+        ["Any six digits sign you in", "Only the right code does"],
+        ["The panel on the left that picks a golfer", "Not part of the kiosk"],
+    ]}
+/>
+</Section>
+
+</DocPage>
